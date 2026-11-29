@@ -1,0 +1,105 @@
+// Tests du moteur : node tests/engine.test.mjs
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { createEngine, STAGES } from "../js/engine.js";
+
+const load = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url)));
+const db = { champions: load("champions.json"), traits: load("traits.json"), items: load("items.json"), augments: load("augments.json"), comps: load("comps.json").comps };
+const E = createEngine(db);
+let n = 0;
+const t = (name, fn) => { fn(); n++; console.log("ok -", name); };
+
+t("intégrité : unités, objets, augments référencés existent", () => {
+  for (const c of db.comps) {
+    for (const id of [...c.board, ...(c.flex || []), ...(c.early || []).map((e) => e.u)]) assert.ok(E.unit(id), `${c.id}: unité ${id}`);
+    for (const r of E.roles(c)) { assert.ok(E.unit(r.u), `${c.id}: rôle ${r.u}`); for (const i of r.items) assert.ok(E.item(i), `${c.id}: objet ${i}`); }
+    for (const a of c.augments || []) assert.ok(db.augments.some((x) => x.name === a), `${c.id}: augment ${a}`);
+    for (const id of E.coreUnits(c)) assert.ok(c.board.includes(id) || (c.flex || []).includes(id), `${c.id}: ${id} hors plateau`);
+  }
+});
+t("94 unités, 47 traits, 36 déblocages", () => {
+  assert.equal(db.champions.length, 94); assert.equal(db.traits.length, 47);
+  assert.equal(db.champions.filter((c) => c.unlock).length, 36);
+});
+t("Quick Flex : AP → top 3 tous AP", () => {
+  const r = E.scoreComps({ dirs: ["AP"] }).slice(0, 3);
+  for (const x of r) assert.ok(x.comp.tags.includes("AP"), x.comp.id);
+});
+t("Quick Flex : Reroll + AD → reroll AD", () => {
+  const r = E.scoreComps({ dirs: ["REROLL", "AD"] })[0];
+  assert.ok(r.comp.style.startsWith("reroll") && r.comp.tags.includes("AD"), r.comp.id);
+});
+t("les recommandations changent avec les composants", () => {
+  const a = E.scoreComps({ components: ["Needlessly Large Rod", "Tear of the Goddess", "Sparring Gloves"] })[0].comp.id;
+  const b = E.scoreComps({ components: ["B.F. Sword", "Sparring Gloves", "Recurve Bow", "Recurve Bow"] })[0].comp.id;
+  assert.notEqual(a, b);
+  assert.ok(E.comp(a).tags.includes("AP")); assert.ok(!E.comp(b).tags.includes("AP") || E.comp(b).tags.includes("AD"));
+});
+t("contesté : la compo disparaît et les compos au même carry baissent", () => {
+  const r = E.scoreComps({ contested: ["goth-baddie"] });
+  assert.ok(!r.some((x) => x.comp.id === "goth-baddie"));
+  assert.ok(r.find((x) => x.comp.id === "vlad-romance").reasons.includes("Partage un carry contesté"));
+});
+t("plateaux par niveau : taille = niveau, sans 7-coûts avant 9", () => {
+  for (const c of db.comps) for (let l = 3; l <= 10; l++) {
+    const b = E.boardAtLevel(c, l).units;
+    assert.ok(b.length <= l, `${c.id} niv ${l}`);
+    assert.equal(new Set(b).size, b.length);
+    if (l < 9) assert.ok(!b.some((id) => E.unit(id).cost >= 7), `${c.id} niv ${l} 7-coûts`);
+    if (l >= 5) assert.ok(b.length >= Math.min(l, c.board.length) - 1, `${c.id} niv ${l} trop vide (${b.length})`);
+  }
+});
+t("positions : cases uniques sur 4×7", () => {
+  for (const c of db.comps) {
+    const pos = E.positions(c, c.board);
+    const keys = Object.values(pos).map((p) => p.join(","));
+    assert.equal(new Set(keys).size, keys.length, c.id);
+    for (const [r, col] of Object.values(pos)) assert.ok(r >= 0 && r < 4 && col >= 0 && col < 7);
+  }
+});
+t("Roll/Level : décisions attendues", () => {
+  assert.equal(E.rollLevel({ stage: "4-2", state: "stable", style: "fast8", level: 7, gold: 50 }).action, "LEVEL UP");
+  assert.equal(E.rollLevel({ stage: "4-1", state: "lose", hp: 20, style: "fast8", gold: 40 }).action, "ROLL");
+  assert.equal(E.rollLevel({ stage: "3-5", state: "stable", style: "reroll1", level: 5, gold: 62 }).action, "SLOW ROLL");
+  assert.equal(E.rollLevel({ stage: "5-1", state: "win", hp: 70, style: "fast9", level: 8, gold: 80 }).action, "PUSH LEVEL 9");
+  assert.equal(E.rollLevel({ stage: "3-2", state: "win", style: "fast9", level: 6, gold: 44 }).action, "SAVE GOLD");
+  for (const s of STAGES) for (const st of ["win", "stable", "lose"]) for (const style of ["reroll1", "reroll2", "reroll3", "fast8", "fast9"]) {
+    const r = E.rollLevel({ stage: s, state: st, style });
+    assert.ok(["ROLL", "LEVEL UP", "SAVE GOLD", "STABILISE", "SLOW ROLL", "PUSH LEVEL 9"].includes(r.action), `${s} ${st} ${style}`);
+    assert.ok(r.why.length);
+  }
+});
+t("transition : achats/gardes/ventes cohérents", () => {
+  const r = E.transition({ stage: "4-1", level: 7, champs: [{ id: "ziggs", stars: 2 }, { id: "kobuko", stars: 2 }, { id: "sett", stars: 1 }], components: ["Recurve Bow", "Needlessly Large Rod", "Chain Vest", "Negatron Cloak"] });
+  assert.equal(r.comp.id, "hyperpop-reroll");
+  assert.ok(r.keep.includes("ziggs") && r.sell.includes("sett"));
+  assert.ok(r.craft.plan.some((p) => p.name === "Guinsoo's Rageblade" && p.on === "ziggs"));
+  assert.ok(r.craft.plan.some((p) => p.name === "Gargoyle Stoneplate" && p.on === "kobuko"));
+});
+t("transition avec un seul critère", () => {
+  assert.ok(E.transition({ stage: "3-2" }).comp);
+  assert.ok(E.transition({ items: ["Rabadon's Deathcap"] }).comp.tags.includes("AP"));
+});
+t("pivots : carry différent, objets transférés", () => {
+  const p = E.pivots("goth-baddie");
+  assert.ok(p.length > 3);
+  assert.ok(p.every((x) => x.comp.carry.u !== "zeri"));
+  assert.ok(p[0].transfers.length);
+});
+t("augment Light Up the Sky → Ionic Spark", () => {
+  const info = E.augmentInfo("Light Up the Sky");
+  assert.equal(info.good[0].comp.id, "ionic-spark");
+  assert.ok(info.bad.some((x) => x.comp.id === "kda-reroll"));
+});
+t("augment Sword Overflow → compos AD", () => {
+  const info = E.augmentInfo("Sword Overflow");
+  assert.ok(info.aug.gives.includes("B.F. Sword"));
+  assert.ok(info.good.slice(0, 3).every((x) => x.comp.tags.includes("AD")));
+});
+t("traits actifs calculés (Jazz actif sur Goth Baddie)", () => {
+  const c = E.comp("goth-baddie");
+  const tr = E.activeTraits(c.board);
+  assert.ok(tr.find((x) => x.name === "Jazz").active);
+  console.log("   traits non uniques actifs Goth Baddie :", E.nonUniqueActive(tr));
+});
+console.log(`\n${n} tests OK`);

@@ -1,0 +1,771 @@
+[
+ {
+  "id": "beach-pop",
+  "name": "Beach Pop",
+  "type": "origin",
+  "breakpoints": [
+   3,
+   5,
+   7
+  ],
+  "desc": "Instruments posés sur le plateau : alliés adjacents renforcés et soignés ; vitesse d'attaque et mana pour les membres.",
+  "units": [
+   "taric",
+   "zoe",
+   "ashe",
+   "renekton",
+   "syndra",
+   "graves",
+   "zac",
+   "taliyah"
+  ]
+ },
+ {
+  "id": "classical",
+  "name": "Classical",
+  "type": "origin",
+  "breakpoints": [
+   2,
+   4,
+   6
+  ],
+  "desc": "Les membres captivent des ennemis et gagnent de l'amplification de dégâts par ennemi captivé.",
+  "units": [
+   "katarina",
+   "nasus",
+   "renata-glasc",
+   "samira",
+   "jhin",
+   "thresh",
+   "vladimir"
+  ]
+ },
+ {
+  "id": "edm",
+  "name": "EDM",
+  "type": "origin",
+  "breakpoints": [
+   2
+  ],
+  "desc": "Jax + Vi ensemble : sorts améliorés.",
+  "units": [
+   "jax",
+   "vi"
+  ]
+ },
+ {
+  "id": "gu-feng",
+  "name": "Gu Feng",
+  "type": "origin",
+  "breakpoints": [
+   2,
+   3,
+   4
+  ],
+  "desc": "Statistiques selon le niveau du joueur ; à 4, choix d'un parchemin (dont une voie risquée vers le niveau 11).",
+  "units": [
+   "wukong",
+   "xayah",
+   "janna",
+   "lee-sin"
+  ]
+ },
+ {
+  "id": "heartsteel",
+  "name": "Heartsteel",
+  "type": "origin",
+  "breakpoints": [
+   1,
+   3,
+   5,
+   7
+  ],
+  "desc": "Chaque membre donne un bonus d'équipe ; choix d'un « Bias » à 3 et 5.",
+  "units": [
+   "kayn",
+   "sett",
+   "ezreal",
+   "ksante",
+   "alune",
+   "yone",
+   "aphelios"
+  ]
+ },
+ {
+  "id": "hyperpop",
+  "name": "Hyperpop",
+  "type": "origin",
+  "breakpoints": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "desc": "PV et vitesse d'attaque ; la Hype monte après chaque combat et débloque des récompenses.",
+  "units": [
+   "kobuko",
+   "ziggs",
+   "lulu",
+   "tristana",
+   "teemo"
+  ]
+ },
+ {
+  "id": "illbeats",
+  "name": "Illbeats",
+  "type": "origin",
+  "breakpoints": [
+   2,
+   3,
+   4
+  ],
+  "desc": "Table de mixage : répartis les décibels entre statistiques ; le reste de l'équipe en profite en partie.",
+  "units": [
+   "illaoi",
+   "braum",
+   "draven",
+   "yuumi"
+  ]
+ },
+ {
+  "id": "ionic-spark",
+  "name": "Ionic Spark",
+  "type": "origin",
+  "breakpoints": [
+   3,
+   5,
+   7,
+   10
+  ],
+  "desc": "PV pour les membres ; les fans envoient des cadeaux (soins, statistiques, récompenses).",
+  "units": [
+   "elise",
+   "yunara",
+   "annie",
+   "lux",
+   "briar",
+   "tibbers",
+   "aurora",
+   "jinx",
+   "shyvana",
+   "gwen"
+  ]
+ },
+ {
+  "id": "jazz",
+  "name": "Jazz",
+  "type": "origin",
+  "breakpoints": [
+   2,
+   3,
+   4
+  ],
+  "desc": "Toute l'équipe gagne PV et amplification de dégâts par trait actif (traits uniques exclus).",
+  "units": [
+   "lucian",
+   "bard",
+   "galio",
+   "smeech"
+  ]
+ },
+ {
+  "id": "kda",
+  "name": "K/DA",
+  "type": "origin",
+  "breakpoints": [
+   3,
+   5,
+   7,
+   10,
+   13,
+   15
+  ],
+  "desc": "Paliers en étoiles cumulées, pas en unités. Chansons qui renforcent les membres ; à 21 (PBE) ils deviennent 4★.",
+  "units": [
+   "lillia",
+   "neeko",
+   "gragas",
+   "evelynn",
+   "kaisa",
+   "ahri",
+   "leona",
+   "akali-kda"
+  ]
+ },
+ {
+  "id": "pentakill",
+  "name": "Pentakill",
+  "type": "origin",
+  "breakpoints": [
+   3,
+   5,
+   7
+  ],
+  "desc": "AD et AP ; les premiers ennemis sous un seuil de PV sont exécutés et reviennent en goules alliées.",
+  "units": [
+   "gnar",
+   "olaf",
+   "karthus",
+   "viego",
+   "kayle",
+   "yorick",
+   "mordekaiser"
+  ]
+ },
+ {
+  "id": "randb",
+  "name": "R&B",
+  "type": "origin",
+  "breakpoints": [
+   1,
+   2
+  ],
+  "desc": "1 : l'équipe subit moins de dégâts de sorts. 2 : Mel et Rell liés, Rell encaisse une partie des dégâts de Mel.",
+  "units": [
+   "mel",
+   "rell"
+  ]
+ },
+ {
+  "id": "rock",
+  "name": "Rock",
+  "type": "origin",
+  "breakpoints": [
+   3,
+   4,
+   5,
+   7
+  ],
+  "desc": "Invoque une Idole infernale qui grandit avec les unités Rock ; soins et explosions aux paliers hauts.",
+  "units": [
+   "olaf",
+   "varus",
+   "camille",
+   "swain",
+   "locke",
+   "vayne",
+   "pyke"
+  ]
+ },
+ {
+  "id": "true-damage",
+  "name": "True Damage",
+  "type": "origin",
+  "breakpoints": [
+   3,
+   5
+  ],
+  "desc": "Bling gagné en victoire (face A) ou en défaite (face B) ; encaisse ou fais grossir régulièrement.",
+  "units": [
+   "kennen",
+   "qiyana",
+   "ekko",
+   "senna",
+   "yasuo",
+   "akali-true-damage"
+  ]
+ },
+ {
+  "id": "arcanist",
+  "name": "Arcanist",
+  "type": "class",
+  "breakpoints": [
+   2,
+   4,
+   6
+  ],
+  "desc": "AP pour l'équipe, davantage pour les Arcanistes.",
+  "units": [
+   "ziggs",
+   "zoe",
+   "annie",
+   "karthus",
+   "swain",
+   "mel",
+   "vladimir"
+  ]
+ },
+ {
+  "id": "bodyguard",
+  "name": "Bodyguard",
+  "type": "class",
+  "breakpoints": [
+   2,
+   4,
+   6
+  ],
+  "desc": "Armure et RM pour l'équipe tant qu'un Bodyguard vit, beaucoup plus pour eux.",
+  "units": [
+   "kennen",
+   "lillia",
+   "jax",
+   "nasus",
+   "ksante",
+   "tibbers",
+   "leona"
+  ]
+ },
+ {
+  "id": "choreographer",
+  "name": "Choreographer",
+  "type": "class",
+  "breakpoints": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "desc": "Bouclier pour les deux premières rangées, amplification de dégâts pour l'arrière.",
+  "units": [
+   "lulu",
+   "renata-glasc",
+   "syndra",
+   "viego",
+   "ahri",
+   "garen",
+   "nidalee",
+   "rakan"
+  ]
+ },
+ {
+  "id": "encore",
+  "name": "Encore",
+  "type": "class",
+  "breakpoints": [
+   2,
+   4
+  ],
+  "desc": "Les sorts à projectile tirent une copie plus faible.",
+  "units": [
+   "neeko",
+   "varus",
+   "ezreal",
+   "lucian",
+   "jhin",
+   "yuumi",
+   "taliyah"
+  ]
+ },
+ {
+  "id": "frontman",
+  "name": "Frontman",
+  "type": "class",
+  "breakpoints": [
+   2,
+   4,
+   6
+  ],
+  "desc": "+100 PV d'équipe ; % de PV en plus pour les Frontmen après leur premier sort.",
+  "units": [
+   "elise",
+   "kobuko",
+   "sett",
+   "illaoi",
+   "renekton",
+   "galio",
+   "swain",
+   "shyvana",
+   "thresh",
+   "nunu-and-willump"
+  ]
+ },
+ {
+  "id": "hitmaker",
+  "name": "Hitmaker",
+  "type": "class",
+  "breakpoints": [
+   2,
+   4
+  ],
+  "desc": "AD ; les plus équipés deviennent « Big Shots » avec plus d'AD.",
+  "units": [
+   "lucian",
+   "tristana",
+   "senna",
+   "jinx",
+   "xayah",
+   "miss-fortune"
+  ]
+ },
+ {
+  "id": "juggernaut",
+  "name": "Juggernaut",
+  "type": "class",
+  "breakpoints": [
+   2,
+   4,
+   6
+  ],
+  "desc": "Résistance aux dégâts qui augmente quand les PV baissent.",
+  "units": [
+   "olaf",
+   "taric",
+   "annie",
+   "gragas",
+   "braum",
+   "ekko",
+   "yorick",
+   "zac",
+   "vi"
+  ]
+ },
+ {
+  "id": "manager",
+  "name": "Manager",
+  "type": "class",
+  "breakpoints": [
+   2,
+   3,
+   4
+  ],
+  "desc": "Case « Spotlight » qui renforce l'allié placé dessus ; mana à 3, or à 4.",
+  "units": [
+   "alune",
+   "leona",
+   "dr-mundo"
+  ]
+ },
+ {
+  "id": "prodigy",
+  "name": "Prodigy",
+  "type": "class",
+  "breakpoints": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "desc": "Régénération de mana d'équipe ; à 5, soins sur l'allié le plus faible.",
+  "units": [
+   "neeko",
+   "lux",
+   "ekko",
+   "malzahar",
+   "alune",
+   "janna"
+  ]
+ },
+ {
+  "id": "renegade",
+  "name": "Renegade",
+  "type": "class",
+  "breakpoints": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "desc": "Précision, chances et dégâts critiques ; résistance à 5.",
+  "units": [
+   "qiyana",
+   "samira",
+   "evelynn",
+   "aurora",
+   "graves",
+   "pyke"
+  ]
+ },
+ {
+  "id": "slayer",
+  "name": "Slayer",
+  "type": "class",
+  "breakpoints": [
+   2,
+   4,
+   6
+  ],
+  "desc": "Vitesse d'attaque et omnivampirisme qui montent quand les PV baissent.",
+  "units": [
+   "katarina",
+   "kayn",
+   "camille",
+   "briar",
+   "viego",
+   "yasuo",
+   "yone",
+   "smeech"
+  ]
+ },
+ {
+  "id": "swiftstriker",
+  "name": "Swiftstriker",
+  "type": "class",
+  "breakpoints": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "desc": "+10 % de vitesse d'attaque d'équipe ; les Swiftstrikers en cumulent davantage.",
+  "units": [
+   "yunara",
+   "ziggs",
+   "ashe",
+   "jax",
+   "bard",
+   "kayle",
+   "locke",
+   "zeri"
+  ]
+ },
+ {
+  "id": "trickshot",
+  "name": "Trickshot",
+  "type": "class",
+  "breakpoints": [
+   2,
+   3,
+   4
+  ],
+  "desc": "Attaques et sorts rebondissent sur un autre ennemi.",
+  "units": [
+   "gnar",
+   "samira",
+   "draven",
+   "kaisa",
+   "vayne",
+   "twisted-fate"
+  ]
+ },
+ {
+  "id": "8-bit",
+  "name": "8-Bit",
+  "type": "unique",
+  "breakpoints": [
+   1
+  ],
+  "desc": "Miss Fortune : les dégâts d'équipe font un score ; battre un record donne un prix.",
+  "units": [
+   "miss-fortune"
+  ]
+ },
+ {
+  "id": "boy-band",
+  "name": "Boy Band",
+  "type": "unique",
+  "breakpoints": [
+   1
+  ],
+  "desc": "Rakan arrive avec des clones à placer qui copient ses objets.",
+  "units": [
+   "rakan"
+  ]
+ },
+ {
+  "id": "composer",
+  "name": "Composer",
+  "type": "unique",
+  "breakpoints": [
+   1
+  ],
+  "desc": "Instruments mystiques dans la boutique : AP d'équipe ; les 5 + dégâts débloquent Baron.",
+  "units": [
+   "malzahar"
+  ]
+ },
+ {
+  "id": "country",
+  "name": "Country",
+  "type": "unique",
+  "breakpoints": [
+   1
+  ],
+  "desc": "Alistar gagne de la résistance s'il a assez de PV bonus.",
+  "units": [
+   "alistar"
+  ]
+ },
+ {
+  "id": "disco",
+  "name": "Disco",
+  "type": "unique",
+  "breakpoints": [
+   1
+  ],
+  "desc": "Régénération d'équipe ; après assez de sorts, vitesse d'attaque d'équipe.",
+  "units": [
+   "nunu-and-willump"
+  ]
+ },
+ {
+  "id": "emo",
+  "name": "Emo",
+  "type": "unique",
+  "breakpoints": [
+   1
+  ],
+  "desc": "Amumu gagne armure et RM si aucun allié adjacent au début du combat.",
+  "units": [
+   "amumu"
+  ]
+ },
+ {
+  "id": "goth",
+  "name": "Goth",
+  "type": "unique",
+  "breakpoints": [
+   1
+  ],
+  "desc": "Zeri vole de l'AD au premier ennemi touché.",
+  "units": [
+   "zeri"
+  ]
+ },
+ {
+  "id": "indie",
+  "name": "Indie",
+  "type": "unique",
+  "breakpoints": [
+   1
+  ],
+  "desc": "Seraphine gagne des fans qui donnent des champions ; évolue en Rising Star puis Superstar avec tes 3★.",
+  "units": [
+   "seraphine"
+  ]
+ },
+ {
+  "id": "mariachi",
+  "name": "Mariachi",
+  "type": "unique",
+  "breakpoints": [
+   1
+  ],
+  "desc": "Nidalee alterne forme humaine et couguar.",
+  "units": [
+   "nidalee"
+  ]
+ },
+ {
+  "id": "one-monster-band",
+  "name": "One Monster Band",
+  "type": "unique",
+  "breakpoints": [
+   1
+  ],
+  "desc": "Baron : 2 places, imparable, vole des statistiques aux ennemis.",
+  "units": [
+   "baron-nashor"
+  ]
+ },
+ {
+  "id": "producer",
+  "name": "Producer",
+  "type": "unique",
+  "breakpoints": [
+   1
+  ],
+  "desc": "Sona rejoint le groupe de ton choix et en prend le trait.",
+  "units": [
+   "sona"
+  ]
+ },
+ {
+  "id": "record-mogul",
+  "name": "Record Mogul",
+  "type": "unique",
+  "breakpoints": [
+   1
+  ],
+  "desc": "Dr. Mundo : contrats qui amplifient les dégâts d'une unité ; ses éliminations lui donnent des PV.",
+  "units": [
+   "dr-mundo"
+  ]
+ },
+ {
+  "id": "synthwave",
+  "name": "Synthwave",
+  "type": "unique",
+  "breakpoints": [
+   1
+  ],
+  "desc": "Garen : bouclier à bas PV selon les soins et boucliers reçus.",
+  "units": [
+   "garen"
+  ]
+ },
+ {
+  "id": "tango",
+  "name": "Tango",
+  "type": "unique",
+  "breakpoints": [
+   1
+  ],
+  "desc": "Twisted Fate : partenaire renforcé ; cartes qui rapportent or, champions ou objets si tu as actualisé.",
+  "units": [
+   "twisted-fate"
+  ]
+ },
+ {
+  "id": "beat-master",
+  "name": "Beat Master",
+  "type": "unique",
+  "breakpoints": [
+   1
+  ],
+  "desc": "Rell : à 50 % de PV, monte sur sa monture et se soigne.",
+  "units": [
+   "rell"
+  ]
+ },
+ {
+  "id": "freestyle",
+  "name": "Freestyle",
+  "type": "unique",
+  "breakpoints": [
+   1
+  ],
+  "desc": "Akali True Damage : or (face A) ou PV joueur (face B).",
+  "units": [
+   "akali-true-damage"
+  ]
+ },
+ {
+  "id": "hype-man",
+  "name": "Hype Man",
+  "type": "unique",
+  "breakpoints": [
+   1
+  ],
+  "desc": "Teemo : Hype supplémentaire selon les dégâts des Hyperpop.",
+  "units": [
+   "teemo"
+  ]
+ },
+ {
+  "id": "melodic-heart",
+  "name": "Melodic Heart",
+  "type": "unique",
+  "breakpoints": [
+   1
+  ],
+  "desc": "Gwen intouchable 12 s dans sa brume ; alliés dans la brume plus résistants.",
+  "units": [
+   "gwen"
+  ]
+ },
+ {
+  "id": "windblessed",
+  "name": "Windblessed",
+  "type": "unique",
+  "breakpoints": [
+   1
+  ],
+  "desc": "Janna : tornade qui projette les ennemis au début du combat.",
+  "units": [
+   "janna"
+  ]
+ },
+ {
+  "id": "collab",
+  "name": "Collab",
+  "type": "unique",
+  "breakpoints": [
+   3,
+   5
+  ],
+  "desc": "Unités « inspirées » après 8 dégâts infligés/subis ; copies d'unités Collab gagnées.",
+  "units": [
+   "sona"
+  ]
+ }
+]

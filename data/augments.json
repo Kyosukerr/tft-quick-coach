@@ -1,0 +1,383 @@
+[
+ {
+  "id": "advanced-loan",
+  "name": "Advanced Loan",
+  "desc": "Gain 20 Gold. Your next augment is one tier lower.",
+  "icon": "assets/augments/advanced-loan.png"
+ },
+ {
+  "id": "advanced-loan",
+  "name": "Advanced Loan+",
+  "desc": "Gain 33 Gold. Your next augment is one tier lower.",
+  "icon": "assets/augments/advanced-loan.png"
+ },
+ {
+  "id": "all-that-shimmers",
+  "name": "All That Shimmers",
+  "desc": "Choose a gold-generating Artifact item and gain a Magnetic Remover.",
+  "icon": "assets/augments/all-that-shimmers.png"
+ },
+ {
+  "id": "ascension",
+  "name": "Ascension",
+  "desc": "After 12 seconds of combat, your team gains 35% Damage Amp.",
+  "icon": "assets/augments/ascension.png"
+ },
+ {
+  "id": "augmented-power",
+  "name": "Augmented Power",
+  "desc": "Your next augment is one tier higher.",
+  "icon": "assets/augments/augmented-power.png"
+ },
+ {
+  "id": "backup-bows",
+  "name": "Backup Bows",
+  "desc": "Gain a Recurve Bow. After your team attacks 1000 times, gain 2 more. Attacks: ?",
+  "icon": "assets/augments/backup-bows.png"
+ },
+ {
+  "id": "baron-s-lair",
+  "name": "Baron's Lair",
+  "desc": "Gain a random Tank item. After 8 seconds of combat, your team gains 5% bonus Attack Damage and Ability Power every second for the rest of combat. TFT Paris Open, 2025",
+  "icon": "assets/augments/baron-s-lair.png"
+ },
+ {
+  "id": "birthday-present",
+  "name": "Birthday Present",
+  "desc": "Gain a 2-star champion and 1 gold every time you level up. The champion's cost tier is your level minus 4 (max: 5-cost).",
+  "icon": "assets/augments/birthday-present.png"
+ },
+ {
+  "id": "birthday-reunion",
+  "name": "Birthday Reunion",
+  "desc": "Gain 1 gold. At Level 5, gain a random 2-star 2-cost champion. At Level 7, gain a Thief's Gloves. At Level 9, gain a random 2-star 5-cost champion. Inkborn Fables Tactician's Crown, 2024",
+  "icon": "assets/augments/birthday-reunion.png"
+ },
+ {
+  "id": "bodyguard-training",
+  "name": "Bodyguard Training",
+  "desc": "Allies gain 15 Armor and Magic Resist, increased by 2 per player level. Gizmos & Gadgets Championship, 2022",
+  "icon": "assets/augments/bodyguard-training.png"
+ },
+ {
+  "id": "booster-pack",
+  "name": "Booster Pack",
+  "desc": "Gain 12 gold of random champions. (At least one 3-cost guaranteed!) (Each champion has a small chance of being holographic!)",
+  "icon": "assets/augments/booster-pack.png"
+ },
+ {
+  "id": "booster-pack",
+  "name": "Booster Pack++",
+  "desc": "Gain 26 gold of random champions. (At least one 5-cost guaranteed!) (Each champion has a small chance of being holographic!)",
+  "icon": "assets/augments/booster-pack.png"
+ },
+ {
+  "id": "boxing-lessons",
+  "name": "Boxing Lessons",
+  "desc": "Your team gains 30 Health for each ally that starts combat in the front row.",
+  "icon": "assets/augments/boxing-lessons.png"
+ },
+ {
+  "id": "buried-treasures-iii",
+  "name": "Buried Treasures III",
+  "desc": "Gain a random item component now and at the start of the next ? rounds.",
+  "icon": "assets/augments/buried-treasures-iii.png"
+ },
+ {
+  "id": "carve-a-path",
+  "name": "Carve a Path",
+  "desc": "Gain a B.F. Sword. After your team deals 82000 physical damage, gain 2 more. Damage dealt: ?",
+  "icon": "assets/augments/carve-a-path.png"
+ },
+ {
+  "id": "champ-delivery",
+  "name": "Champ Delivery+",
+  "desc": "Gain ? 3-cost champions. After 6 rounds, gain ? more.",
+  "icon": "assets/augments/champ-delivery.png"
+ },
+ {
+  "id": "cluttered-mind",
+  "name": "Cluttered Mind",
+  "desc": "Gain 4 random 1-cost champions now. If your bench is full at the end of player combat, gain 3 XP.",
+  "icon": "assets/augments/cluttered-mind.png"
+ },
+ {
+  "id": "comeback-story",
+  "name": "Comeback Story",
+  "desc": "Your team gains 4 Health and 0.4% Attack Speed per missing player Health. ?",
+  "icon": "assets/augments/comeback-story.png"
+ },
+ {
+  "id": "commerce-core",
+  "name": "Commerce Core",
+  "desc": "Gain 16 free Shop rerolls now and 3 every round for the rest of the game.",
+  "icon": "assets/augments/commerce-core.png"
+ },
+ {
+  "id": "cooking-pot",
+  "name": "Cooking Pot",
+  "desc": "At the start of each turn, all allies holding a Frying Pan or Spatula item grant the nearest champion 70 permanent Health. Gain a Frying Pan.",
+  "icon": "assets/augments/cooking-pot.png"
+ },
+ {
+  "id": "cry-me-a-river",
+  "name": "Cry Me A River",
+  "desc": "Gain a Tear of the Goddess. Your team gains 1 Mana Regen. After 12 seconds in combat, increase this to 4.",
+  "icon": "assets/augments/cry-me-a-river.png"
+ },
+ {
+  "id": "cybernetic-implants",
+  "name": "Cybernetic Implants",
+  "desc": "Allies holding an item gain 100 Health and 15% Attack Damage. Gain a B.F. Sword.",
+  "icon": "assets/augments/cybernetic-implants.png"
+ },
+ {
+  "id": "cybernetic-uplink",
+  "name": "Cybernetic Uplink",
+  "desc": "Allies holding an item gain 100 Health and 2 Mana Regen. Gain a Tear of the Goddess.",
+  "icon": "assets/augments/cybernetic-uplink.png"
+ },
+ {
+  "id": "deadlier-blades",
+  "name": "Deadlier Blades",
+  "desc": "Gain a Deathblade. Deathblades permanently gain ?% Attack Damage whenever their holders score a takedown.",
+  "icon": "assets/augments/deadlier-blades.png"
+ },
+ {
+  "id": "deadlier-caps",
+  "name": "Deadlier Caps",
+  "desc": "Gain a Rabadon's Deathcap. Rabadon's Deathcaps grant 1 Mana Regen and permanently gain ?% Ability Power whenever their holders score a takedown.",
+  "icon": "assets/augments/deadlier-caps.png"
+ },
+ {
+  "id": "duo-queue",
+  "name": "Duo Queue",
+  "desc": "Gain 2 random 5-cost champions and 2 copies of a random component.",
+  "icon": "assets/augments/duo-queue.png"
+ },
+ {
+  "id": "early-learnings",
+  "name": "Early Learnings",
+  "desc": "Your team gains 5% Attack Damage & Ability Power. This increases by 1% after each player combat. 1-cost champions gain double. ? TFT Vegas Open, 2023",
+  "icon": "assets/augments/early-learnings.png"
+ },
+ {
+  "id": "epic-rolldown",
+  "name": "Epic Rolldown",
+  "desc": "When you reach Level 8, gain 20 Shop rerolls. Runeterra Reforged Championship, 2023",
+  "icon": "assets/augments/epic-rolldown.png"
+ },
+ {
+  "id": "flowing-tears",
+  "name": "Flowing Tears",
+  "desc": "Gain a Tear of the Goddess. After your team spends 7800 Mana, gain 2 more. Mana spent: ?",
+  "icon": "assets/augments/flowing-tears.png"
+ },
+ {
+  "id": "focused-fire",
+  "name": "Focused Fire",
+  "desc": "Your team gains 10% Attack Damage. Every 5 seconds, they gain 5% more.",
+  "icon": "assets/augments/focused-fire.png"
+ },
+ {
+  "id": "gilded-steel",
+  "name": "Gilded Steel",
+  "desc": "Gain 2 non-Tank 5-cost champions. If you field at least one 5-cost champion, your 1 to 4-cost champions gain 8% Durability. K.O. Coliseum Tactician's Crown, 2025",
+  "icon": "assets/augments/gilded-steel.png"
+ },
+ {
+  "id": "glass-cannon-ii",
+  "name": "Glass Cannon II",
+  "desc": "Allies that start combat in the back row begin combat at 80% Health but gain 25% Damage Amp.",
+  "icon": "assets/augments/glass-cannon-ii.png"
+ },
+ {
+  "id": "group-hug-ii",
+  "name": "Group Hug II",
+  "desc": "Combat start: Allies grant other adjacent allies 9 Armor and Magic Resist. This effect stacks.",
+  "icon": "assets/augments/group-hug-ii.png"
+ },
+ {
+  "id": "heroic-grab-bag",
+  "name": "Heroic Grab Bag",
+  "desc": "Gain 2 Lesser Champion Duplicators and 5 gold. This item allows you to copy a 3-cost or less champion.",
+  "icon": "assets/augments/heroic-grab-bag.png"
+ },
+ {
+  "id": "heroic-grab-bag",
+  "name": "Heroic Grab Bag++",
+  "desc": "Gain 2 Lesser Champion Duplicators and 14 gold. This item allows you to copy a 3-cost or less champion.",
+  "icon": "assets/augments/heroic-grab-bag.png"
+ },
+ {
+  "id": "hold-the-line",
+  "name": "Hold the Line",
+  "desc": "Allies in your back 2 rows gain 9% Ability Power and 8% Attack Damage for each ally that starts combat in your front row.",
+  "icon": "assets/augments/hold-the-line.png"
+ },
+ {
+  "id": "infinity-protection",
+  "name": "Infinity Protection",
+  "desc": "Gain 3 gold now. On Stage 3-7, gain an Infinity Force. Infinity Force gives allies in the same row a 12% Health shield. Monsters Attack Championship, 2023",
+  "icon": "assets/augments/infinity-protection.png"
+ },
+ {
+  "id": "late-game-scaling",
+  "name": "Late Game Scaling",
+  "desc": "Gain 2 XP at the start of player combat rounds. Your 5-cost champions gain 12% Health and 12% Attack Speed. Cyber City Tactician's Crown, 2025",
+  "icon": "assets/augments/late-game-scaling.png"
+ },
+ {
+  "id": "late-game-specialist",
+  "name": "Late Game Specialist",
+  "desc": "When you reach Level 9, gain 27 gold.",
+  "icon": "assets/augments/late-game-specialist.png"
+ },
+ {
+  "id": "legion-of-threes",
+  "name": "Legion of Threes",
+  "desc": "Gain a random Emblem. Your 3-cost champions and all allies equipped with an Emblem gain 150 Health and 12% Attack Speed. Reckoning Championship, 2021",
+  "icon": "assets/augments/legion-of-threes.png"
+ },
+ {
+  "id": "level-up",
+  "name": "Level Up!",
+  "desc": "When you buy XP, gain an additional 2. Gain 12 immediately.",
+  "icon": "assets/augments/level-up.png"
+ },
+ {
+  "id": "light-up-the-sky",
+  "name": "Light Up the Sky",
+  "desc": null,
+  "icon": null,
+  "trait": "Ionic Spark",
+  "note": "Augment Ionic Spark du Set 19, recommandé par TFTAcademy pour la compo Ionic Spark. Effet exact non publié dans les sources consultées.",
+  "set19": true
+ },
+ {
+  "id": "luxury-subscription",
+  "name": "Luxury Subscription",
+  "desc": "Gain a package containing a 5-cost champion, a 2-star 1-cost champion, and 7 gold. At the start of the next 2 stages, gain the package again.",
+  "icon": "assets/augments/luxury-subscription.png"
+ },
+ {
+  "id": "money-hungry",
+  "name": "Money Hungry",
+  "desc": "Gain 7 gold now, then 7 gold at the start of every stage. Picking up gold makes your Tactician larger.",
+  "icon": "assets/augments/money-hungry.png"
+ },
+ {
+  "id": "no-scout-no-pivot",
+  "name": "NO SCOUT NO PIVOT",
+  "desc": "Champions that fight in player combat cannot be benched or sold. Your team gains 1% Health, and 1% Attack Damage and Ability Power after player combat. ?",
+  "icon": "assets/augments/no-scout-no-pivot.png"
+ },
+ {
+  "id": "pandora-s-bench",
+  "name": "Pandora's Bench",
+  "desc": "At the start of every round, champions on the 3 rightmost bench slots transform into random champions of the same cost. Gain 6 gold.",
+  "icon": "assets/augments/pandora-s-bench.png"
+ },
+ {
+  "id": "pandora-s-items-ii",
+  "name": "Pandora's Items II+",
+  "desc": "Round start: items on your bench are randomized. Gain ? random components and ? gold.",
+  "icon": "assets/augments/pandora-s-items-ii.png"
+ },
+ {
+  "id": "patient-study",
+  "name": "Patient Study",
+  "desc": "After player combat, gain 2 XP if you won or 3 XP if you lost.",
+  "icon": "assets/augments/patient-study.png"
+ },
+ {
+  "id": "prismatic-ticket",
+  "name": "Prismatic Ticket",
+  "desc": "Each time your Shop is rerolled, you have a 45% chance to gain a free reroll.",
+  "icon": "assets/augments/prismatic-ticket.png"
+ },
+ {
+  "id": "promised-protection",
+  "name": "Promised Protection",
+  "desc": "Gain a Protector's Vow. Protector's Vow grants its holder 20% additional Mana from all sources.",
+  "icon": "assets/augments/promised-protection.png"
+ },
+ {
+  "id": "seraphim-s-staff",
+  "name": "Seraphim's Staff",
+  "desc": "Gain an Archangel's Staff. Archangel's Staff grants 2 additional Mana Regen if its holder has 90% or more Ability Power.",
+  "icon": "assets/augments/seraphim-s-staff.png"
+ },
+ {
+  "id": "small-grab-bag",
+  "name": "Small Grab Bag",
+  "desc": "Gain 2 random item components.",
+  "icon": "assets/augments/small-grab-bag.png"
+ },
+ {
+  "id": "solo-leveling",
+  "name": "Solo Leveling",
+  "desc": "For the next 5 combats, your team size is 1 but the champion you field has massively increased stats. Gain 1 XP for every kill they get. Afterwards, gain 2 item components.",
+  "icon": "assets/augments/solo-leveling.png"
+ },
+ {
+  "id": "solo-plate",
+  "name": "Solo Plate",
+  "desc": "Gain a Gargoyle Stoneplate. Combat start: Allies holding Gargoyle Stoneplate gain 17% max Health if they're the only one in their row.",
+  "icon": "assets/augments/solo-plate.png"
+ },
+ {
+  "id": "speedy-double-kill",
+  "name": "Speedy Double Kill",
+  "desc": "Gain a Guinsoo's Rageblade. When 2 players are eliminated, gain 40 gold. Fates Championship, 2021",
+  "icon": "assets/augments/speedy-double-kill.png"
+ },
+ {
+  "id": "spirit-of-redemption",
+  "name": "Spirit of Redemption",
+  "desc": "Gain a Spirit Visage. Every 5 seconds, Spirit Visage heals allies within 1 hex for 7.5% of their missing Health.",
+  "icon": "assets/augments/spirit-of-redemption.png"
+ },
+ {
+  "id": "spreading-roots",
+  "name": "Spreading Roots+",
+  "desc": "Gain 2 random Emblems, a Reforger, and 2 gold.",
+  "icon": "assets/augments/spreading-roots.png"
+ },
+ {
+  "id": "staffsmith",
+  "name": "Staffsmith",
+  "desc": "Gain 2 random completed items that build from Needlessly Large Rod.",
+  "icon": "assets/augments/staffsmith.png"
+ },
+ {
+  "id": "sword-overflow",
+  "name": "Sword Overflow",
+  "desc": "Gain 4 B.F. Swords. Your B.F. Swords grant +4% Attack Speed.",
+  "icon": "assets/augments/sword-overflow.png"
+ },
+ {
+  "id": "swordsmith",
+  "name": "Swordsmith",
+  "desc": "Gain 2 random completed items that build from B.F. Sword.",
+  "icon": "assets/augments/swordsmith.png"
+ },
+ {
+  "id": "trade-sector",
+  "name": "Trade Sector",
+  "desc": "Gain a free Shop reroll every round. Gain 4 gold.",
+  "icon": "assets/augments/trade-sector.png"
+ },
+ {
+  "id": "verticality-ii",
+  "name": "Verticality II",
+  "desc": "Champions gain 2.5% Attack Damage, 2.5% Ability Power, 2 Armor, and 2 Magic Resist for each ally that shares a trait with them.",
+  "icon": "assets/augments/verticality-ii.png"
+ },
+ {
+  "id": "wand-overflow",
+  "name": "Wand Overflow",
+  "desc": "Gain 4 Needlessly Large Rods. Your Needlessly Large Rods grant +5% Attack Speed.",
+  "icon": "assets/augments/wand-overflow.png"
+ }
+]

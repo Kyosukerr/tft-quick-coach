@@ -1,0 +1,859 @@
+[
+ {
+  "id": "b-f-sword",
+  "name": "B.F. Sword",
+  "fr": "Épée",
+  "kind": "component",
+  "recipe": [],
+  "icon": "assets/items/b-f-sword.png",
+  "tags": [
+   "AD"
+  ],
+  "desc": "+10% Attack Damage"
+ },
+ {
+  "id": "recurve-bow",
+  "name": "Recurve Bow",
+  "fr": "Arc",
+  "kind": "component",
+  "recipe": [],
+  "icon": "assets/items/recurve-bow.png",
+  "tags": [
+   "AS"
+  ],
+  "desc": "+10% Attack Speed"
+ },
+ {
+  "id": "needlessly-large-rod",
+  "name": "Needlessly Large Rod",
+  "fr": "Baguette",
+  "kind": "component",
+  "recipe": [],
+  "icon": "assets/items/needlessly-large-rod.png",
+  "tags": [
+   "AP"
+  ],
+  "desc": "+10 Ability Power"
+ },
+ {
+  "id": "tear-of-the-goddess",
+  "name": "Tear of the Goddess",
+  "fr": "Larme",
+  "kind": "component",
+  "recipe": [],
+  "icon": "assets/items/tear-of-the-goddess.png",
+  "tags": [
+   "AP",
+   "MANA"
+  ],
+  "desc": "+1 Mana Regen"
+ },
+ {
+  "id": "chain-vest",
+  "name": "Chain Vest",
+  "fr": "Cotte",
+  "kind": "component",
+  "recipe": [],
+  "icon": "assets/items/chain-vest.png",
+  "tags": [
+   "TANK"
+  ],
+  "desc": "+20 Armor"
+ },
+ {
+  "id": "negatron-cloak",
+  "name": "Negatron Cloak",
+  "fr": "Cape",
+  "kind": "component",
+  "recipe": [],
+  "icon": "assets/items/negatron-cloak.png",
+  "tags": [
+   "TANK"
+  ],
+  "desc": "+20 Magic Resist"
+ },
+ {
+  "id": "giant-s-belt",
+  "name": "Giant's Belt",
+  "fr": "Ceinture",
+  "kind": "component",
+  "recipe": [],
+  "icon": "assets/items/giant-s-belt.png",
+  "tags": [
+   "TANK"
+  ],
+  "desc": "+150 Health"
+ },
+ {
+  "id": "sparring-gloves",
+  "name": "Sparring Gloves",
+  "fr": "Gants",
+  "kind": "component",
+  "recipe": [],
+  "icon": "assets/items/sparring-gloves.png",
+  "tags": [
+   "AD",
+   "CRIT"
+  ],
+  "desc": "+20 Critical Strike Chance"
+ },
+ {
+  "id": "spatula",
+  "name": "Spatula",
+  "fr": "Spatule",
+  "kind": "component",
+  "recipe": [],
+  "icon": "assets/items/spatula.png",
+  "tags": [],
+  "desc": "It must do something..."
+ },
+ {
+  "id": "frying-pan",
+  "name": "Frying Pan",
+  "fr": "Poêle",
+  "kind": "component",
+  "recipe": [],
+  "icon": "assets/items/frying-pan.png",
+  "tags": [],
+  "desc": "...why else would it be here?"
+ },
+ {
+  "id": "adaptive-helm",
+  "name": "Adaptive Helm",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Negatron Cloak",
+   "Tear of the Goddess"
+  ],
+  "icon": "assets/items/adaptive-helm.png",
+  "tags": [
+   "AP",
+   "MANA",
+   "TANK"
+  ],
+  "desc": "Gain an additional 15% Mana from all sources. The holder gains an additional bonus based on their Role: Tanks and Fighters: Gain 30 Armor and Magic Resistance. Other Roles: Gain 10% Attack Damage and Ability Power."
+ },
+ {
+  "id": "archangel-s-staff",
+  "name": "Archangel's Staff",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Needlessly Large Rod",
+   "Tear of the Goddess"
+  ],
+  "icon": "assets/items/archangel-s-staff.png",
+  "tags": [
+   "AP",
+   "MANA"
+  ],
+  "desc": "Combat start: Gain 20% Ability Power every 5 seconds in combat."
+ },
+ {
+  "id": "bloodthirster",
+  "name": "Bloodthirster",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "B.F. Sword",
+   "Negatron Cloak"
+  ],
+  "icon": "assets/items/bloodthirster.png",
+  "tags": [
+   "AD",
+   "TANK"
+  ],
+  "desc": "Once per combat at 40% Health, gain a 25% max Health Shield that lasts up to 5 seconds."
+ },
+ {
+  "id": "blue-buff",
+  "name": "Blue Buff",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Tear of the Goddess",
+   "Tear of the Goddess"
+  ],
+  "icon": "assets/items/blue-buff.png",
+  "tags": [
+   "AP",
+   "MANA"
+  ],
+  "desc": "Gain 10% additional Attack Damage and Ability Power from all sources."
+ },
+ {
+  "id": "bramble-vest",
+  "name": "Bramble Vest",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Chain Vest",
+   "Chain Vest"
+  ],
+  "icon": "assets/items/bramble-vest.png",
+  "tags": [
+   "TANK"
+  ],
+  "desc": "Gain 6% max health. Take 5% reduced damage from attacks. When struck by any attack, deal 100 magic damage to all adjacent enemies. Cooldown: 2 seconds"
+ },
+ {
+  "id": "crownguard",
+  "name": "Crownguard",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Needlessly Large Rod",
+   "Chain Vest"
+  ],
+  "icon": "assets/items/crownguard.png",
+  "tags": [
+   "AP",
+   "TANK"
+  ],
+  "desc": "Combat Start: Gain a 25% max Health Shield for 8 seconds. When the Shield expires, gain 25% Ability Power."
+ },
+ {
+  "id": "dawncore",
+  "name": "Dawncore",
+  "fr": null,
+  "kind": "artifact",
+  "recipe": [],
+  "icon": "assets/items/dawncore.png",
+  "tags": [],
+  "desc": "Reduce the holder's max Mana by 10. Subsequent spellcasts reduce max Mana by 10%, to a minimum of 10."
+ },
+ {
+  "id": "deathblade",
+  "name": "Deathblade",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "B.F. Sword",
+   "B.F. Sword"
+  ],
+  "icon": "assets/items/deathblade.png",
+  "tags": [
+   "AD"
+  ],
+  "desc": "Perfect peace and calm for the holder - and all who face it. ?"
+ },
+ {
+  "id": "dragon-s-claw",
+  "name": "Dragon's Claw",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Negatron Cloak",
+   "Negatron Cloak"
+  ],
+  "icon": "assets/items/dragon-s-claw.png",
+  "tags": [
+   "TANK"
+  ],
+  "desc": "Gain 6% max health. Every 2 seconds, heal 2.5% max Health."
+ },
+ {
+  "id": "edge-of-night",
+  "name": "Edge of Night",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "B.F. Sword",
+   "Chain Vest"
+  ],
+  "icon": "assets/items/edge-of-night.png",
+  "tags": [
+   "AD",
+   "TANK"
+  ],
+  "desc": "At 60% Health, briefly become untargetable, shed negative effects, and heal 20% missing health."
+ },
+ {
+  "id": "embl-me-beach-pop",
+  "name": "Emblème Beach Pop",
+  "kind": "emblem",
+  "trait": "Beach Pop",
+  "recipe": [],
+  "icon": null,
+  "tags": []
+ },
+ {
+  "id": "embl-me-hitmaker",
+  "name": "Emblème Hitmaker",
+  "kind": "emblem",
+  "trait": "Hitmaker",
+  "recipe": [],
+  "icon": null,
+  "tags": []
+ },
+ {
+  "id": "embl-me-pentakill",
+  "name": "Emblème Pentakill",
+  "kind": "emblem",
+  "trait": "Pentakill",
+  "recipe": [],
+  "icon": null,
+  "tags": []
+ },
+ {
+  "id": "eternal-pact",
+  "name": "Eternal Pact",
+  "fr": null,
+  "kind": "artifact",
+  "recipe": [],
+  "icon": "assets/items/eternal-pact.png",
+  "tags": [],
+  "desc": "Combat start: Form a pact with the highest Health allied champion, if they die, gain 10 Mana regen and 40% Ability Power. When the ally uses their ability, gain 15 Mana. Every 6 seconds, shield your ally for 200% of the holder's Ability Power."
+ },
+ {
+  "id": "evenshroud",
+  "name": "Evenshroud",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Negatron Cloak",
+   "Giant's Belt"
+  ],
+  "icon": "assets/items/evenshroud.png",
+  "tags": [
+   "TANK"
+  ],
+  "desc": "30% Sunder enemies within 2 hexes. Gain 15 Armor and Magic Resist for the first 15 seconds of combat. Sunder: Reduce Armor"
+ },
+ {
+  "id": "fishbones",
+  "name": "Fishbones",
+  "fr": null,
+  "kind": "artifact",
+  "recipe": [],
+  "icon": "assets/items/fishbones.png",
+  "tags": [],
+  "desc": "The holder's attacks target random enemies."
+ },
+ {
+  "id": "gambler-s-blade",
+  "name": "Gambler's Blade",
+  "fr": null,
+  "kind": "artifact",
+  "recipe": [],
+  "icon": "assets/items/gambler-s-blade.png",
+  "tags": [],
+  "desc": "Grant 1.5% bonus Attack Speed per gold in your bank (up to 60 gold). Each attack has a 7% chance to drop 1 gold. Gold generated this game: ?"
+ },
+ {
+  "id": "gargoyle-stoneplate",
+  "name": "Gargoyle Stoneplate",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Chain Vest",
+   "Negatron Cloak"
+  ],
+  "icon": "assets/items/gargoyle-stoneplate.png",
+  "tags": [
+   "TANK"
+  ],
+  "desc": "Gain 10 Armor and 10 Magic Resist for each enemy targeting the holder."
+ },
+ {
+  "id": "giant-slayer",
+  "name": "Giant Slayer",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "B.F. Sword",
+   "Recurve Bow"
+  ],
+  "icon": "assets/items/giant-slayer.png",
+  "tags": [
+   "AD",
+   "AS"
+  ],
+  "desc": "Gain 15% additional Damage Amp against Tanks."
+ },
+ {
+  "id": "gold-collector",
+  "name": "Gold Collector",
+  "fr": null,
+  "kind": "artifact",
+  "recipe": [],
+  "icon": "assets/items/gold-collector.png",
+  "tags": [],
+  "desc": "Attacks and Abilities execute enemies below 12% of their maximum Health. Executions have a 33% chance to drop 1 gold. Gold Collected: ?g [Unique - only 1 per champion]"
+ },
+ {
+  "id": "guinsoo-s-rageblade",
+  "name": "Guinsoo's Rageblade",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Recurve Bow",
+   "Needlessly Large Rod"
+  ],
+  "icon": "assets/items/guinsoo-s-rageblade.png",
+  "tags": [
+   "AP",
+   "AS"
+  ],
+  "desc": "Gain 7% stacking Attack Speed every second."
+ },
+ {
+  "id": "hand-of-justice",
+  "name": "Hand of Justice",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Tear of the Goddess",
+   "Sparring Gloves"
+  ],
+  "icon": "assets/items/hand-of-justice.png",
+  "tags": [
+   "AD",
+   "AP",
+   "CRIT",
+   "MANA"
+  ],
+  "desc": "Gain 2 effects:15% Attack Damage and 15% Ability Power.12% Omnivamp. While above 50% health, double the Attack Damage and Ability Power. While below 50% Health, double the Omnivamp."
+ },
+ {
+  "id": "hextech-gunblade",
+  "name": "Hextech Gunblade",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "B.F. Sword",
+   "Needlessly Large Rod"
+  ],
+  "icon": "assets/items/hextech-gunblade.png",
+  "tags": [
+   "AD",
+   "AP"
+  ],
+  "desc": "Heal the lowest percent Health ally for 20% of damage dealt. Ally Healing: ?"
+ },
+ {
+  "id": "infinity-edge",
+  "name": "Infinity Edge",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "B.F. Sword",
+   "Sparring Gloves"
+  ],
+  "icon": "assets/items/infinity-edge.png",
+  "tags": [
+   "AD",
+   "CRIT"
+  ],
+  "desc": "Gain Precision. {{TFT_Keyword_Precision}}"
+ },
+ {
+  "id": "ionic-spark",
+  "name": "Ionic Spark",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Needlessly Large Rod",
+   "Negatron Cloak"
+  ],
+  "icon": "assets/items/ionic-spark.png",
+  "tags": [
+   "AP",
+   "TANK"
+  ],
+  "desc": "30% Shred enemies within 2 hexes. When enemies cast an Ability, deal magic damage equal to 150% of the Mana spent Shred: Reduce Magic Resist"
+ },
+ {
+  "id": "jeweled-gauntlet",
+  "name": "Jeweled Gauntlet",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Needlessly Large Rod",
+   "Sparring Gloves"
+  ],
+  "icon": "assets/items/jeweled-gauntlet.png",
+  "tags": [
+   "AD",
+   "AP",
+   "CRIT"
+  ],
+  "desc": "Gain Precision. {{TFT_Keyword_Precision}}"
+ },
+ {
+  "id": "kraken-s-fury",
+  "name": "Kraken's Fury",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Negatron Cloak",
+   "Recurve Bow"
+  ],
+  "icon": "assets/items/kraken-s-fury.png",
+  "tags": [
+   "AS",
+   "TANK"
+  ],
+  "desc": "Attacks grant 3.5% stacking Attack Damage, up to 15 attacks. After 15 attacks, gain 15% Attack Speed."
+ },
+ {
+  "id": "last-whisper",
+  "name": "Last Whisper",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Recurve Bow",
+   "Sparring Gloves"
+  ],
+  "icon": "assets/items/last-whisper.png",
+  "tags": [
+   "AD",
+   "AS",
+   "CRIT"
+  ],
+  "desc": "Damage from attacks and Abilities 30% Sunder the target for 3 seconds. This effect does not stack. Sunder: Reduce Armor"
+ },
+ {
+  "id": "manazane",
+  "name": "Manazane",
+  "fr": null,
+  "kind": "artifact",
+  "recipe": [],
+  "icon": "assets/items/manazane.png",
+  "tags": [],
+  "desc": "After casting the first time in combat, gain 100 Mana over 5 seconds. [Unique - only 1 per champion]"
+ },
+ {
+  "id": "morellonomicon",
+  "name": "Morellonomicon",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Needlessly Large Rod",
+   "Giant's Belt"
+  ],
+  "icon": "assets/items/morellonomicon.png",
+  "tags": [
+   "AP",
+   "TANK"
+  ],
+  "desc": "Attacks and Abilities deal 1% Burn and 33% Wound to enemies for 10 seconds. Burn: Deals a percent of the target's max Health as true damage every second Wound: Reduces healing received"
+ },
+ {
+  "id": "nashor-s-tooth",
+  "name": "Nashor's Tooth",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Recurve Bow",
+   "Giant's Belt"
+  ],
+  "icon": "assets/items/nashor-s-tooth.png",
+  "tags": [
+   "AS",
+   "TANK"
+  ],
+  "desc": "Attacks grant 2 bonus Mana, increased to 4 if they critically strike."
+ },
+ {
+  "id": "navori-flickerblade",
+  "name": "Navori Flickerblade",
+  "kind": "other",
+  "recipe": [],
+  "icon": null,
+  "tags": []
+ },
+ {
+  "id": "protector-s-vow",
+  "name": "Protector's Vow",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Tear of the Goddess",
+   "Chain Vest"
+  ],
+  "icon": "assets/items/protector-s-vow.png",
+  "tags": [
+   "AP",
+   "MANA",
+   "TANK"
+  ],
+  "desc": "Combat Start: Gain 20 Mana. At 40% Health, gain 15 Mana and a Shield equal to 20% max Health."
+ },
+ {
+  "id": "quicksilver",
+  "name": "Quicksilver",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Sparring Gloves",
+   "Negatron Cloak"
+  ],
+  "icon": "assets/items/quicksilver.png",
+  "tags": [
+   "AD",
+   "CRIT",
+   "TANK"
+  ],
+  "desc": "Combat Start: Gain immunity to crowd control for 18 seconds. Gain 3% stacking Attack Speed every second."
+ },
+ {
+  "id": "rabadon-s-deathcap",
+  "name": "Rabadon's Deathcap",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Needlessly Large Rod",
+   "Needlessly Large Rod"
+  ],
+  "icon": "assets/items/rabadon-s-deathcap.png",
+  "tags": [
+   "AP"
+  ],
+  "desc": "This humble hat can help you make, or unmake, the world itself. ?"
+ },
+ {
+  "id": "red-buff",
+  "name": "Red Buff",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Recurve Bow",
+   "Recurve Bow"
+  ],
+  "icon": "assets/items/red-buff.png",
+  "tags": [
+   "AS"
+  ],
+  "desc": "Attacks and Abilities 1% Burn and 33% Wound enemies for 5 seconds. Burn: Deals a percent of the target's max Health as true damage every second Wound: Reduces healing received"
+ },
+ {
+  "id": "spear-of-shojin",
+  "name": "Spear of Shojin",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "B.F. Sword",
+   "Tear of the Goddess"
+  ],
+  "icon": "assets/items/spear-of-shojin.png",
+  "tags": [
+   "AD",
+   "AP",
+   "MANA"
+  ],
+  "desc": "Attacks grant 5 bonus Mana."
+ },
+ {
+  "id": "spirit-visage",
+  "name": "Spirit Visage",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Tear of the Goddess",
+   "Giant's Belt"
+  ],
+  "icon": "assets/items/spirit-visage.png",
+  "tags": [
+   "AP",
+   "MANA",
+   "TANK"
+  ],
+  "desc": "Regenerate 2% of missing Health each second."
+ },
+ {
+  "id": "steadfast-heart",
+  "name": "Steadfast Heart",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Chain Vest",
+   "Sparring Gloves"
+  ],
+  "icon": "assets/items/steadfast-heart.png",
+  "tags": [
+   "AD",
+   "CRIT",
+   "TANK"
+  ],
+  "desc": "Gain 5% Durability. While above 50% Health, instead gain 15% Durability. ?"
+ },
+ {
+  "id": "sterak-s-gage",
+  "name": "Sterak's Gage",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "B.F. Sword",
+   "Giant's Belt"
+  ],
+  "icon": "assets/items/sterak-s-gage.png",
+  "tags": [
+   "AD",
+   "TANK"
+  ],
+  "desc": "At 60% Health, gain a Shield equal to 40% of the wearer's maximum Health that rapidly decays over 4 seconds."
+ },
+ {
+  "id": "striker-s-flail",
+  "name": "Striker's Flail",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Giant's Belt",
+   "Sparring Gloves"
+  ],
+  "icon": "assets/items/striker-s-flail.png",
+  "tags": [
+   "AD",
+   "CRIT",
+   "TANK"
+  ],
+  "desc": "Critical Strikes grant 5% Damage Amp for 5 seconds, stacking up to 4 times."
+ },
+ {
+  "id": "sunfire-cape",
+  "name": "Sunfire Cape",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Chain Vest",
+   "Giant's Belt"
+  ],
+  "icon": "assets/items/sunfire-cape.png",
+  "tags": [
+   "TANK"
+  ],
+  "desc": "Gain 8% max Health. Every 2 seconds, deal 1% Burn and 33% Wound to an enemy within 2 hexes for 10 seconds. Burn: Deals a percent of the target's max Health as true damage every second Wound: Reduces healing received"
+ },
+ {
+  "id": "tactician-s-cape",
+  "name": "Tactician's Cape",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Spatula",
+   "Frying Pan"
+  ],
+  "icon": "assets/items/tactician-s-cape.png",
+  "tags": [],
+  "desc": "Your team gains +1 max team size. 10% chance to drop 1 gold after 10 seconds of combat. \"...and a bit of Luck.\""
+ },
+ {
+  "id": "tactician-s-crown",
+  "name": "Tactician's Crown",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Spatula",
+   "Spatula"
+  ],
+  "icon": "assets/items/tactician-s-crown.png",
+  "tags": [],
+  "desc": "Your team gains +1 max team size. 10% chance to drop 1 gold when you win combat. \"...the Heart of a hero...\""
+ },
+ {
+  "id": "tactician-s-shield",
+  "name": "Tactician's Shield",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Frying Pan",
+   "Frying Pan"
+  ],
+  "icon": "assets/items/tactician-s-shield.png",
+  "tags": [],
+  "desc": "Your team gains +1 max team size. 10% chance to drop 1 gold when the holder dies. \"Imbued with a Philosopher's wisdom...\""
+ },
+ {
+  "id": "thief-s-gloves",
+  "name": "Thief's Gloves",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Sparring Gloves",
+   "Sparring Gloves"
+  ],
+  "icon": "assets/items/thief-s-gloves.png",
+  "tags": [
+   "AD",
+   "CRIT"
+  ],
+  "desc": "Each round: Equip 2 random items. [Consumes 3 item slots.] ?"
+ },
+ {
+  "id": "titan-s-resolve",
+  "name": "Titan's Resolve",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Chain Vest",
+   "Recurve Bow"
+  ],
+  "icon": "assets/items/titan-s-resolve.png",
+  "tags": [
+   "AS",
+   "TANK"
+  ],
+  "desc": "Gain 2% Attack Damage and 2% Ability Power when attacking or taking damage, stacking up to 25 times. At full stacks, gain 10% Damage Amp and gain immunity to crowd control."
+ },
+ {
+  "id": "void-staff",
+  "name": "Void Staff",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Recurve Bow",
+   "Tear of the Goddess"
+  ],
+  "icon": "assets/items/void-staff.png",
+  "tags": [
+   "AP",
+   "AS",
+   "MANA"
+  ],
+  "desc": "Damage from attacks and Abilities 30% Shred the target for 5 seconds. This effect does not stack. Shred: Reduce Magic Resist"
+ },
+ {
+  "id": "warmog-s-armor",
+  "name": "Warmog's Armor",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "Giant's Belt",
+   "Giant's Belt"
+  ],
+  "icon": "assets/items/warmog-s-armor.png",
+  "tags": [
+   "TANK"
+  ],
+  "desc": "Gain 18% max Health."
+ },
+ {
+  "id": "tft-item-name-cursedblade",
+  "name": "tft_item_name_CursedBlade",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "tft_item_name_CursedBlade",
+   "tft_item_name_CursedBlade"
+  ],
+  "icon": "assets/items/tft-item-name-cursedblade.png",
+  "tags": [],
+  "desc": "TFT_item_description_CursedBlade"
+ },
+ {
+  "id": "tft-item-name-hextechchestguard",
+  "name": "tft_item_name_HextechChestguard",
+  "fr": null,
+  "kind": "completed",
+  "recipe": [
+   "tft_item_name_HextechChestguard",
+   "tft_item_name_HextechChestguard"
+  ],
+  "icon": "assets/items/tft-item-name-hextechchestguard.png",
+  "tags": [],
+  "desc": "tft_item_description_HextechChestguard"
+ }
+]
