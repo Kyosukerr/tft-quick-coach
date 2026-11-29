@@ -59,7 +59,8 @@ function componentPicker() {
 function compFacts(r, input) {
   const c = r.comp;
   const fit = E.itemFit(c, input.components, input.items);
-  const unlocks = c.board.filter((id) => E.unit(id).unlock);
+  const avail = E.availability(input);
+  const unlocks = c.board.filter((id) => !avail(id));
   const piv = E.pivots(c.id, input).filter((p) => p.difficulty === "facile").length;
   const st = STYLES[c.style];
   return `<div class="facts">
@@ -70,7 +71,7 @@ function compFacts(r, input) {
     <div><span>Transition</span><b>${esc(c.diff)}</b></div>
     <div><span>Pivots faciles</span><b>${piv}</b></div>
   </div>
-  ${unlocks.length ? `<div class="note">🔒 À débloquer : ${unlocks.map((id) => esc(E.unit(id).name) + (E.unit(id).unlock.status === "partiel" ? " (?)" : "")).join(", ")}</div>` : ""}`;
+  ${unlocks.length ? `<div class="note">🔒 À débloquer : ${unlocks.map((id) => esc(E.unit(id).name)).join(", ")}</div>` : ""}`;
 }
 
 function compCard(c, { rank = null, reasons = null, input = null } = {}) {
@@ -86,7 +87,7 @@ function compCard(c, { rank = null, reasons = null, input = null } = {}) {
 
 function inputFromGame() {
   const g = G();
-  return { dirs: g.dirs, components: g.components, items: g.items, champs: g.champs, augment: g.augment, contested: g.contested, stage: g.stage, level: g.level, hp: g.hp, gold: g.gold, state: g.state };
+  return { dirs: g.dirs, components: g.components, items: g.items, champs: g.champs, augment: g.augment, contested: g.contested, unlocked: g.unlocked, stage: g.stage, level: g.level, hp: g.hp, gold: g.gold, state: g.state };
 }
 
 // ---------------------------------------------------------------- Vue : Quick Flex
@@ -125,10 +126,12 @@ function viewComps() {
 // ---------------------------------------------------------------- Vue : fiche compo
 function levelsFor(c) {
   const lv = [["early", "Early"], [5, "Niv. 5"], [6, "Niv. 6"], [7, "Niv. 7"], [8, "Niv. 8"], [9, "Niv. 9"]];
+  if (c.board.includes("smeech")) lv.splice(lv.length - 1, 0, ["quest", "Quête Smeech"]);
   if (c.board.length >= 9 || (c.flex || []).some((id) => E.unit(id).cost >= 7)) lv.push([10, "Niv. 10"]);
   return lv;
 }
 function boardFor(c, key) {
+  if (key === "quest") { const q = E.smeechRoute(c, E.availability({ unlocked: c.board.filter((id) => id !== "smeech") })); return { units: q.units, temp: q.added, quest: q }; }
   if (key === "early") return { units: E.earlyBoard(c), temp: E.earlyBoard(c).filter((id) => !c.board.includes(id)) };
   if (key === 10) {
     const extra = (c.flex || []).find((id) => !c.board.includes(id));
@@ -165,6 +168,7 @@ function viewComp(id) {
   <div class="card">${U.board(c, b.units, { temp: b.temp })}
     <div class="spacer"></div>${U.traitsHtml(traits)}
     ${b.temp.length ? `<div class="note">Translucides : unités de transition (à remplacer).</div>` : ""}
+    ${b.quest ? `<div class="note" style="color:var(--text)">${b.quest.ok ? `${b.quest.traits}/${b.quest.need} traits non uniques sans Smeech${b.quest.added[0] ? ` grâce à <b>${esc(E.unit(b.quest.added[0]).name)}</b>, à remplacer par Smeech une fois débloqué` : ""}. Calcul de l'appli, unités 2★.` : "Itinéraire à construire : joue la variante sans Smeech."}</div>` : ""}
     ${key !== "early" ? `<div class="spacer"></div>
       ${buy.length ? `<div class="action"><span class="tag buy">ACHÈTE</span><div class="units-inline">${buy.map((u) => U.unitInline(u)).join("")}</div></div>` : ""}
       ${keep.length ? `<div class="action"><span class="tag keep">GARDE</span><div class="units-inline">${keep.map((u) => U.unitInline(u)).join("")}</div></div>` : ""}
@@ -196,6 +200,15 @@ function viewComp(id) {
   <div class="section-title">Pivots si contesté <button data-act="go" data-v="#/pivot/${c.id}">Tout voir</button></div>
   ${pivots.map((p) => pivotCard(p)).join("")}
   <p class="note">Source : ${esc(db.compsSource.site)} — données PBE.</p>`;
+}
+
+function questBlock(c, q) {
+  if (!q.ok) return `<div class="section-title">Quête Smeech</div><div class="card"><b>Itinéraire à construire.</b> <span class="dim">Aucun plateau vérifié n'atteint 8 traits non uniques. Joue la variante sans Smeech (dernier emplacement : unité flexible).</span></div>`;
+  const swap = q.added[0];
+  return `<div class="section-title">Quête Smeech · ${q.traits}/${q.need} traits</div>
+  <div class="card">${U.board(c, q.units, { temp: q.added })}${U.traitsHtml(E.activeTraits(q.units, () => 2).filter((t) => t.type !== "unique"))}
+  <div class="spacer"></div><div style="font-size:14px">${swap ? `Niveau ${q.level} : ajoute <b>${esc(E.unit(swap).name)}</b> pour atteindre ${q.need} traits non uniques${q.removed.length ? ` (à la place de ${esc(E.unit(q.removed[0]).name)})` : ""}. Smeech apparaît ensuite en boutique : <b>remplace ${esc(E.unit(swap).name)} par Smeech</b>.` : `Le plateau sans Smeech active déjà ${q.traits} traits au niveau ${q.level} : Smeech se débloque en le jouant.`}</div>
+  <div class="note">Calcul de l'appli : unités supposées 2★ (K/DA compte les étoiles). Condition PBE : 8 traits non uniques, niveau 9.</div></div>`;
 }
 
 function pivotCard(p) {
@@ -237,8 +250,9 @@ function optionalPickers() {
 function decisionCard(d) {
   const look = d.look?.length ? `<div class="action" style="text-align:left;border:0;padding-bottom:0"><span class="tag buy">CHERCHE</span><div class="units-inline">${d.look.map((l) => U.unitInline(l.id, ` <span class="dim">${starsTxt(l.target)}</span>`)).join("")}</div></div>` : "";
   return `<div class="decision ${d.action.replace(/ /g, "_")}"><div class="act">${esc(d.action)}</div>
-    ${d.keep != null ? `<div class="keep">Garde au moins <b style="color:var(--gold)">${d.keep} or</b>${d.interest != null ? ` · intérêt actuel +${d.interest}` : ""}</div>` : ""}
-    <ul>${d.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>${look}</div>`;
+    ${d.keep != null && (G().gold == null || G().gold >= d.keep) ? `<div class="keep">Garde au moins <b style="color:var(--gold)">${d.keep} or</b>${d.interest != null ? ` · intérêt actuel +${d.interest}` : ""}</div>` : d.interest != null ? `<div class="keep">Intérêt actuel +${d.interest}</div>` : ""}
+    <ul>${d.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>
+    ${d.condition ? `<div class="cond-line">⚠️ ${esc(d.condition)}</div>` : ""}${look}</div>`;
 }
 
 function coachRoll() {
@@ -246,7 +260,7 @@ function coachRoll() {
   const style = g.style || (g.compId ? E.comp(g.compId)?.style : null) || "fast8";
   const styleChips = Object.entries(STYLES).map(([k, s]) => `<button class="chip sm ${style === k ? "on" : ""}" data-act="set" data-f="style" data-v="${k}">${esc(s.label)}</button>`).join("");
   const ready = g.stage && g.state;
-  const d = ready ? E.rollLevel({ stage: g.stage, state: g.state, hp: g.hp, level: g.level, gold: g.gold, style, compId: g.compId && E.comp(g.compId)?.style === style ? g.compId : null }) : null;
+  const d = ready ? E.rollLevel({ stage: g.stage, state: g.state, hp: g.hp, level: g.level, gold: g.gold, style, unlocked: g.unlocked, champs: g.champs, compId: g.compId && E.comp(g.compId)?.style === style ? g.compId : null }) : null;
   return `${situationPickers()}
   <div class="spacer"></div>
   ${d ? decisionCard(d) : `<div class="card empty">Choisis le stage et ta situation.</div>`}
@@ -290,14 +304,17 @@ function coachTransition() {
   <div class="card">
     ${r.buy.length ? `<div class="action"><span class="tag buy">ACHÈTE</span><div class="units-inline">${r.buy.map((u) => U.unitInline(u)).join("")}</div></div>` : ""}
     ${r.keep.length ? `<div class="action"><span class="tag keep">GARDE</span><div class="units-inline">${r.keep.map((u) => U.unitInline(u)).join("")}</div></div>` : ""}
+    ${r.holdTemp.length ? `<div class="action"><span class="tag plan">EN ATTENDANT</span><div><div class="units-inline">${r.holdTemp.map((u) => U.unitInline(u)).join("")}</div><div class="dim">garde-les jusqu'à leur remplacement</div></div></div>` : ""}
+    ${r.prepare.length ? `<div class="action"><span class="tag lock">À PRÉPARER</span><div style="display:flex;flex-direction:column;gap:6px">${r.prepare.map((p) => `<div>${U.unitInline(p.id)}<div class="dim">${esc(p.cond)}${p.level ? ` (niv. ${p.level}+)` : ""}${p.holder ? ` · en attendant : <b>${esc(E.unit(p.holder).name)}</b>${p.role ? " porte ses objets" : ""}` : ""}</div></div>`).join("")}</div></div>` : ""}
     ${r.upgrade.length ? `<div class="action"><span class="tag plan">AMÉLIORE</span><div class="units-inline">${r.upgrade.map((u) => U.unitInline(u, ` <span class="dim">→ ${starsTxt(E.isStar3(c, u) ? 3 : 2)}</span>`)).join("")}</div></div>` : ""}
     ${r.sell.length ? `<div class="action"><span class="tag sell">VENDS</span><div><div class="units-inline">${r.sell.map((u) => U.unitInline(u)).join("")}</div><div class="dim">après les avoir remplacés</div></div></div>` : ""}
-    ${crafted.length ? `<div class="action"><span class="tag equip">ÉQUIPE</span><div class="units-inline" style="flex-direction:column;align-items:flex-start">${crafted.map((p) => `<span class="u-inline">${U.itemIco(p.name)} ${esc(p.name)} → ${esc(E.unit(p.on).name)}${p.from === "craft" ? ` <span class="dim">(${p.recipe.map((x) => esc(E.item(x)?.fr || x)).join(" + ")})</span>` : ""}</span>`).join("")}</div></div>` : ""}
+    ${crafted.length ? `<div class="action"><span class="tag equip">ÉQUIPE</span><div class="units-inline" style="flex-direction:column;align-items:flex-start">${crafted.map((p) => `<span class="u-inline">${U.itemIco(p.name)} ${esc(p.name)} → ${esc(E.unit(p.on).name)}${p.for ? ` <span class="dim">(pour ${esc(E.unit(p.for).name)})</span>` : ""}${p.from === "craft" ? ` <span class="dim">(${p.recipe.map((x) => esc(E.item(x)?.fr || x)).join(" + ")})</span>` : ""}</span>`).join("")}</div></div>` : ""}
     ${r.craft.leftover.length || r.craft.extraItems.length ? `<div class="action"><span class="tag plan">RESTE</span><div class="dim">${[...r.craft.leftover.map((x) => E.item(x)?.fr || x), ...r.craft.extraItems].map(esc).join(", ")} : sur un porteur temporaire ou garde pour plus tard</div></div>` : ""}
   </div>
   <div class="spacer"></div>
   ${g.state ? decisionCard(r.decision) : `<div class="card dim">Indique « Je gagne / Stable / Je perds » pour savoir s'il faut roll ou monter.</div>`}
-  ${r.unlocks.length ? `<div class="section-title">Déblocages à préparer</div><div class="card">${r.unlocks.map((u) => `<div class="action">${U.portrait(u.id, { size: "sm" })}<div><b>${esc(u.name)}</b> <span class="dim">${esc(u.unlock.cond)}</span></div></div>`).join("")}</div>` : ""}
+  ${r.uncertain.length ? `<p class="note">Déblocage incertain (sources contradictoires) : ${r.uncertain.map((u) => esc(E.unit(u).name)).join(", ")}. Vérifie en jeu ; coche-le dans Unlock s'il était verrouillé puis obtenu.</p>` : ""}
+  ${r.quest ? questBlock(c, r.quest) : ""}
   <div class="section-title">Vise ce plateau final</div>
   <div class="card">${U.board(c, c.board)}${U.traitsHtml(E.activeTraits(c.board, (u) => (E.isStar3(c, u) ? 3 : 2)))}</div>`;
   return out;
@@ -493,7 +510,7 @@ $app.addEventListener("click", async (ev) => {
     case "use-comp": g.compId = v; g.style = null; save(); store.ui.coachTab = "transition"; store.saveUi(); location.hash = "#/coach"; return;
     case "unlock": g.unlocked = g.unlocked.includes(v) ? g.unlocked.filter((x) => x !== v) : [...g.unlocked, v]; break;
     case "fav": store.toggleFav(v); rerender(); return;
-    case "clvl": view.compLevel[el.dataset.id] = v === "early" ? "early" : Number(v); rerender(); return;
+    case "clvl": view.compLevel[el.dataset.id] = v === "early" || v === "quest" ? v : Number(v); rerender(); return;
     case "ui": store.ui[f] = v; store.saveUi(); render(); return;
     case "reset-game": if (confirm("Effacer la partie en cours (choix, objets, champions, déblocages) ?")) { store.resetGame(); render(); } return;
     case "place": view.newPlace = Number(v); rerender(); return;

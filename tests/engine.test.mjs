@@ -72,7 +72,8 @@ t("Roll/Level : décisions attendues", () => {
 t("transition : achats/gardes/ventes cohérents", () => {
   const r = E.transition({ stage: "4-1", level: 7, champs: [{ id: "ziggs", stars: 2 }, { id: "kobuko", stars: 2 }, { id: "sett", stars: 1 }], components: ["Recurve Bow", "Needlessly Large Rod", "Chain Vest", "Negatron Cloak"] });
   assert.equal(r.comp.id, "hyperpop-reroll");
-  assert.ok(r.keep.includes("ziggs") && r.sell.includes("sett"));
+  assert.ok(r.keep.includes("ziggs") && !r.keep.includes("sett"));
+  assert.ok(r.sell.includes("sett") || r.holdTemp.includes("sett"));
   assert.ok(r.craft.plan.some((p) => p.name === "Guinsoo's Rageblade" && p.on === "ziggs"));
   assert.ok(r.craft.plan.some((p) => p.name === "Gargoyle Stoneplate" && p.on === "kobuko"));
 });
@@ -102,4 +103,92 @@ t("traits actifs calculés (Jazz actif sur Goth Baddie)", () => {
   assert.ok(tr.find((x) => x.name === "Jazz").active);
   console.log("   traits non uniques actifs Goth Baddie :", E.nonUniqueActive(tr));
 });
+
+// --- Audit P0.1 : jamais d'action impossible
+const SPENDING = ["ROLL", "LEVEL UP", "PUSH LEVEL 9", "SLOW ROLL", "STABILISE"];
+t("P0.1 : 4-2, Fast 9, Je perds, 0 or → aucune dépense", () => {
+  const r = E.rollLevel({ stage: "4-2", state: "lose", gold: 0, style: "fast9" });
+  assert.ok(!SPENDING.includes(r.action), r.action);
+  assert.ok(r.keep == null || r.keep === 0);
+  assert.ok(!r.why.some((w) => /Achète/.test(w)));
+});
+t("P0.1 : 20 PV, 0 or, Fast 8 → pas de ROLL, repli explicite", () => {
+  const r = E.rollLevel({ stage: "4-1", state: "lose", hp: 20, gold: 0, style: "fast8" });
+  assert.ok(!SPENDING.includes(r.action), r.action);
+  assert.ok(r.why.some((w) => /Vends/.test(w)));
+  assert.ok(!r.why.some((w) => /Roule jusqu'à/.test(w)));
+});
+t("P0.1 : 5-1, niveau 8, 60 PV, 40 or, Je perds, Fast 8 → pas de niveau 9", () => {
+  const r = E.rollLevel({ stage: "5-1", state: "lose", hp: 60, level: 8, gold: 40, style: "fast8" });
+  assert.notEqual(r.action, "PUSH LEVEL 9");
+  assert.ok(!r.why.some((w) => /Stable/.test(w)));
+});
+t("P0.1 : invariant — l'action tient dans l'or disponible", () => {
+  for (const s of STAGES) for (const st of ["win", "stable", "lose"]) for (const style of ["reroll1", "reroll2", "reroll3", "fast8", "fast9"])
+    for (const hp of [null, 15, 45, 90]) for (const gold of [0, 1, 3, 5, 12, 45, 80]) for (const level of [null, 5, 7, 8]) {
+      const r = E.rollLevel({ stage: s, state: st, style, hp, gold, level });
+      const tag = JSON.stringify({ s, st, style, hp, gold, level, a: r.action });
+      if (gold < 2) assert.ok(!SPENDING.includes(r.action), tag);
+      if (gold < 4) assert.ok(!["LEVEL UP", "PUSH LEVEL 9"].includes(r.action), tag);
+      if (["LEVEL UP", "PUSH LEVEL 9"].includes(r.action)) assert.ok(r.condition, tag);
+      if (["ROLL", "STABILISE", "SLOW ROLL"].includes(r.action)) assert.ok(gold - (r.keep ?? 0) >= 2, tag);
+      if (st === "lose" && level === 8) assert.notEqual(r.action, "PUSH LEVEL 9", tag);
+    }
+});
+
+// --- Audit P0.2 : déblocages
+t("P0.2 : Jinx verrouillé n'est ni acheté, ni cherché, ni équipé ; porteur proposé", () => {
+  const r = E.transition({ stage: "3-2", level: 6, items: ["Infinity Edge"], compId: "ionic-spazz", state: "stable", gold: 30 });
+  assert.ok(!r.buy.includes("jinx"));
+  assert.ok(!r.decision.look.some((l) => l.id === "jinx"));
+  assert.ok(!r.craft.plan.some((p) => p.on === "jinx"));
+  const prep = r.prepare.find((p) => p.id === "jinx");
+  assert.ok(prep && prep.cond && prep.holder && E.availability({}).call(null, prep.holder));
+  assert.ok(r.craft.plan.some((p) => p.name === "Infinity Edge" && p.for === "jinx" && p.on === prep.holder));
+});
+t("P0.2 : cocher Jinx (ou le posséder) actualise les conseils", () => {
+  for (const extra of [{ unlocked: ["jinx"] }, { champs: [{ id: "jinx", stars: 1 }] }]) {
+    const r = E.transition({ stage: "4-2", level: 8, items: ["Infinity Edge"], compId: "ionic-spazz", ...extra });
+    assert.ok(!r.prepare.some((p) => p.id === "jinx"));
+    assert.ok(r.craft.plan.some((p) => p.name === "Infinity Edge" && p.on === "jinx"));
+  }
+});
+t("P0.2 : carry verrouillé pénalisé dans le classement, puis plus après déblocage", () => {
+  const a = E.scoreComps({ dirs: ["AS"] }).find((x) => x.comp.id === "ionic-spazz");
+  const b = E.scoreComps({ dirs: ["AS"], unlocked: ["jinx", "smeech"] }).find((x) => x.comp.id === "ionic-spazz");
+  assert.ok(b.score > a.score);
+  assert.ok(a.reasons.some((x) => x.includes("Jinx")));
+});
+t("P0.2 : statut incertain signalé à part, pivots comptent les déblocages restants", () => {
+  const r = E.transition({ stage: "4-2", level: 8, compId: "goth-baddie" });
+  assert.ok(r.uncertain.includes("galio"));
+  assert.ok(!r.prepare.some((p) => p.id === "galio"));
+  const p1 = E.pivots("goth-baddie").find((x) => x.comp.id === "ionic-spazz");
+  const p2 = E.pivots("goth-baddie", { unlocked: ["jinx", "smeech"] }).find((x) => x.comp.id === "ionic-spazz");
+  assert.ok(p1.unlocksNeeded > p2.unlocksNeeded);
+});
+
+// --- Audit P0.3 : route Smeech vérifiée
+t("P0.3 : chaque compo avec Smeech a un plateau de quête à 8 traits non uniques, sans Smeech", () => {
+  for (const c of db.comps.filter((x) => x.board.includes("smeech"))) {
+    const route = E.smeechRoute(c);
+    assert.ok(route.ok, c.id);
+    assert.ok(!route.units.includes("smeech") && route.units.length <= 9, c.id);
+    assert.ok(E.nonUniqueActive(E.activeTraits(route.units, () => 2)) >= 8, c.id);
+    assert.ok(route.added.every((id) => !E.unit(id).unlock), `${c.id} : l'unité ajoutée doit être disponible sans quête`);
+  }
+  const g = E.smeechRoute(E.comp("goth-baddie"), E.availability({}));
+  assert.deepEqual(g.added, ["gragas"]);
+});
+t("P0.3 : au niveau 9 sans Smeech, le Coach vise le plateau de quête", () => {
+  const r = E.transition({ stage: "5-1", level: 9, compId: "goth-baddie" });
+  assert.ok(!r.now.units.includes("smeech") && r.now.units.includes("gragas"));
+  assert.ok(r.quest?.ok);
+  const r2 = E.transition({ stage: "5-1", level: 9, compId: "goth-baddie", unlocked: ["smeech"] });
+  assert.ok(r2.now.units.includes("smeech") && !r2.quest);
+  assert.ok(!E.transition({ stage: "3-2", level: 6, compId: "goth-baddie" }).quest, "pas de quête Smeech affichée trop tôt");
+  const early = E.transition({ stage: "3-2", level: 6, compId: "ionic-spazz", items: ["Bloodthirster"] });
+  assert.ok(!early.craft.plan.some((p) => p.for === "smeech"), "objets de Smeech pas confiés à un porteur");
+});
+
 console.log(`\n${n} tests OK`);

@@ -1,6 +1,32 @@
 # Passation — TFT Quick Coach
 
-## État de reprise — 29/11/2026, Claude Code (Opus 5.5)
+## État de reprise — 29/11/2026 (soir), Claude Code (Opus 5.5) : audit P0 corrigé
+
+- **Demande** : audit externe (P0/P1/P2). Seuls les trois **P0** sont livrés ; P1 et P2 restent ouverts.
+- **P0.1 faisabilité** (`js/engine.js` `rollLevel`) :
+  - Passe finale de faisabilité : XP à 4 or, actualisation à 2 or.
+  - À moins de 2 or : aucune dépense. À moins de 4 or : pas de LEVEL UP ni de PUSH LEVEL 9.
+  - Repli explicite (vendre le banc si PV critiques) et champ `condition` pour toute montée de niveau (l'XP restante n'est pas saisie).
+  - « Je perds » interdit PUSH LEVEL 9, en Fast 8 comme en Fast 9.
+- **P0.2 déblocages** :
+  - `availability(input)` : disponible si sans quête, cochée, possédée ou statut « partiel » (signalé à part comme incertain).
+  - Branchée dans `scoreComps` (pénalité et raison 🔒), `boardAtLevel(c, lvl, avail)`, `craftPlan` (porteur `holderFor` pour les carries/tank verrouillés, champ `for`), `lookFor`, `transition` (`prepare`, `uncertain`, `holdTemp`) et `pivots`.
+  - `app.js` transmet `unlocked`. Cocher dans Unlock actualise le Coach.
+- **P0.3 Smeech** :
+  - `smeechRoute` cherche, sans Smeech, l'ajout le moins cher atteignant 8 traits non uniques au niveau 9 (unités supposées 2★).
+  - Goth Baddie : ajouter Gragas (K/DA + Juggernaut), puis le remplacer par Smeech. Onglet « Quête Smeech » dans la fiche ; bloc quête dans Transition à partir du niveau 8.
+- **Tests** :
+  - `npm test` : 25/25 (dont 10 issus de l'audit : 3 cas reproduits, invariant d'or sur plus de 20 000 combinaisons, Jinx, Smeech).
+  - `tests/ui_smoke.mjs` : 27/27 en local, dont 6 scénarios P0.
+- **Reste à faire (audit)** :
+  - P1.1 : carte d'action en haut, sans tout re-rendre.
+  - P1.2 : jouable maintenant / cible ; compatibles, recettes, objets.
+  - P1.3 : pivots sur l'inventaire réel ; ne pas écrire `compId` en consultant.
+  - P1.4 : données du patch live ; 32 contre 36 déblocages ; palier K/DA 21.
+  - P1.5 : Service Worker sur HTTP 503 et publication partielle.
+  - P2 : augments structurés, Retour interne, contraste et cibles de 44 px.
+
+## État précédent — 29/11/2026, Claude Code (Opus 5.5)
 
 - **Objectif** : PWA personnelle d'aide à la décision TFT Set 19 (Prismatic Tour, sortie le 2/12/2026), utilisable hors ligne sur le téléphone. Projet indépendant de Shadow.
 - **Fait** : première version complète.

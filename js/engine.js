@@ -33,6 +33,23 @@ export function createEngine(db) {
   const item = (name) => itemByName.get(name);
   const comp = (id) => compById.get(id);
 
+  // --- Disponibilité (déblocages) --------------------------------------------------------
+  // Une unité à débloquer n'est jouable que si elle est cochée « débloquée » ou déjà possédée.
+  // Statut « partiel » (sources contradictoires) : considérée jouable mais signalée comme incertaine.
+  function availability(input = {}) {
+    const unlocked = new Set(input.unlocked || []);
+    const owned = new Set((input.champs || []).map((c) => c.id));
+    const avail = (id) => {
+      const u = unit(id);
+      if (!u) return false;
+      if (!u.unlock || owned.has(id) || unlocked.has(id)) return true;
+      return u.unlock.status === "partiel";
+    };
+    avail.uncertain = (id) => { const u = unit(id); return !!u?.unlock && u.unlock.status === "partiel" && !unlocked.has(id) && !owned.has(id); };
+    return avail;
+  }
+  const ALL = Object.assign(() => true, { uncertain: () => false });
+
   // --- Rôles d'une composition ---------------------------------------------------------
   function roles(c) {
     const r = [];
@@ -91,12 +108,19 @@ export function createEngine(db) {
   // --- Plateaux par niveau ---------------------------------------------------------------
   // Les guides donnent le plateau d'ouverture et le plateau final ; les niveaux intermédiaires
   // sont construits ici : unités clés d'abord, puis unités finales abordables, puis porteurs temporaires.
-  function boardAtLevel(c, level) {
+  // avail : fonction de disponibilité (par défaut : guide théorique, tout est disponible).
+  function boardAtLevel(c, level, avail = ALL) {
     const final = c.board;
-    if (level >= final.length) return { units: final.slice(0, level), temp: [] };
+    if (avail !== ALL && final.some((id) => !avail(id))) {
+      // Smeech verrouillé : plateau de quête vérifié (8 traits non uniques) s'il existe
+      if (level >= 9 && final.includes("smeech") && !avail("smeech")) {
+        const route = smeechRoute(c, avail);
+        if (route.ok) return { units: route.units, temp: route.added, quest: route };
+      }
+    } else if (level >= final.length) return { units: final.slice(0, level), temp: [] };
     const maxCost = MAX_COST[level] ?? 7;
     const unlockOk = (u) => !u.unlock || !u.unlock.level || u.unlock.level <= level;
-    const fits = (id) => { const u = unit(id); return u && u.cost <= maxCost && unlockOk(u) && !(u.cost >= 7 && level < 9); };
+    const fits = (id) => { const u = unit(id); return u && avail(id) && u.cost <= maxCost && (unlockOk(u) || avail !== ALL) && !(u.cost >= 7 && level < 9); };
     const picked = [];
     const add = (id) => { if (picked.length < level && !picked.includes(id) && fits(id)) picked.push(id); };
     const core = coreUnits(c).filter((id) => final.includes(id));
@@ -113,6 +137,33 @@ export function createEngine(db) {
         .sort((a, b) => a.cost - b.cost).forEach((u) => add(u.id));
     }
     return { units: picked, temp: picked.slice(finalCount).filter((id) => !final.includes(id)) };
+  }
+
+  // Quête de Smeech : 8 traits non uniques actifs, niveau 9 (déblocage PBE, SenseOS).
+  // Cherche, sans Smeech, l'ajout le moins cher (1 unité, sinon 2 en retirant une unité non clé)
+  // qui atteint 8 traits, en supposant les unités 2★ (K/DA compte les étoiles).
+  const SMEECH_TRAITS = 8;
+  function smeechRoute(c, avail = ALL) {
+    const level = Math.max(9, unit("smeech")?.unlock?.level || 9);
+    const base = c.board.filter((id) => id !== "smeech" && avail(id));
+    const count = (ids) => nonUniqueActive(activeTraits(ids, () => 2));
+    const pool = db.champions.filter((u) => !base.includes(u.id) && u.id !== "smeech" && u.cost <= 5 && avail(u.id) && !u.unlock)
+      .sort((a, b) => a.cost - b.cost);
+    const result = (units, added, removed = []) => ({ ok: true, level, units, added, removed, traits: count(units), need: SMEECH_TRAITS, swap: added[0] || null });
+    if (base.length < level) {
+      if (count(base) >= SMEECH_TRAITS) return result(base, []);
+      for (const u of pool) if (count([...base, u.id]) >= SMEECH_TRAITS) return result([...base, u.id], [u.id]);
+    }
+    // Remplacer une unité non clé + en ajouter une
+    const core = new Set(coreUnits(c));
+    for (const out of base.filter((id) => !core.has(id))) {
+      const rest = base.filter((id) => id !== out);
+      for (const u of pool) {
+        if (rest.length + 1 > level) break;
+        if (count([...rest, u.id]) >= SMEECH_TRAITS) return result([...rest, u.id], [u.id], [out]);
+      }
+    }
+    return { ok: false, level, units: base, added: [], removed: [], traits: count(base), need: SMEECH_TRAITS };
   }
 
   function earlyBoard(c) {
@@ -146,6 +197,7 @@ export function createEngine(db) {
     const contested = new Set(input.contested || []);
     const contestedCarries = new Set([...contested].flatMap((id) => comp(id) ? coreUnits(comp(id)).slice(0, 2) : []));
     const aug = input.augment ? augmentProfile(input.augment) : null;
+    const avail = availability(input);
 
     const results = [];
     for (const c of db.comps) {
@@ -191,6 +243,10 @@ export function createEngine(db) {
         const fit = aug.fitFor(c);
         if (fit > 0) { score += fit; reasons.push(`Augment ${input.augment}`); } else if (fit < 0) score += fit;
       }
+      // Unités clés verrouillées : la compo reste une cible, mais passe après ce qui est jouable
+      const lockedCore = roles(c).filter((r) => r.role !== "holder" && !avail(r.u)).map((r) => r);
+      for (const r of lockedCore) score -= r.role === "carry" ? 2.5 : 1;
+      if (lockedCore.length) reasons.push(`🔒 ${lockedCore.map((r) => unit(r.u).name).join(", ")} à débloquer`);
       // Compo contestée voisine (même carry)
       if (coreUnits(c).slice(0, 2).some((u) => contestedCarries.has(u))) { score -= 4; reasons.push("Partage un carry contesté"); }
 
@@ -228,13 +284,36 @@ export function createEngine(db) {
   }
 
   // Ce que les composants permettent de construire pour la compo
-  function craftPlan(c, components = [], items = []) {
+  // Porteur jouable maintenant pour les objets d'une unité verrouillée
+  function holderFor(c, r, avail, taken = new Set()) {
+    const ok = (id) => id && id !== r.u && avail(id) && !taken.has(id);
+    const want = new Set(r.items);
+    const early = (c.early || []).filter((e) => ok(e.u));
+    const byItems = early.find((e) => (e.items || []).some((n) => want.has(n)));
+    if (byItems) return byItems.u;
+    const pos = unit(r.u)?.pos;
+    const sameTrait = c.board.concat(early.map((e) => e.u)).filter(ok)
+      .filter((id) => !roles(c).some((x) => x.u === id && x.role !== "holder"))
+      .sort((a, b) => (unit(b).pos === pos) - (unit(a).pos === pos) || unit(a).cost - unit(b).cost);
+    return sameTrait[0] || early[0]?.u || null;
+  }
+
+  function craftPlan(c, components = [], items = [], avail = ALL) {
     const pool = [...components];
     const plan = [];
     const usedItems = new Set();
+    const holders = new Map();
+    const target = (r) => {
+      if (avail(r.u)) return { on: r.u, for: null };
+      if (!holders.has(r.u)) holders.set(r.u, holderFor(c, r, avail, new Set(holders.values())));
+      return { on: holders.get(r.u), for: r.u };
+    };
     for (const r of roles(c)) {
+      if (r.role === "holder" && !avail(r.u)) continue; // objets secondaires : attendre l'unité
+      const t = target(r);
+      if (!t.on) continue;
       for (const name of r.items) {
-        if (items.includes(name) && !usedItems.has(name)) { usedItems.add(name); plan.push({ name, on: r.u, role: r.label, from: "owned" }); continue; }
+        if (items.includes(name) && !usedItems.has(name)) { usedItems.add(name); plan.push({ name, on: t.on, for: t.for, role: r.label, from: "owned" }); continue; }
         const it = item(name);
         if (it?.kind !== "completed") continue;
         const [a, b] = it.recipe;
@@ -244,7 +323,7 @@ export function createEngine(db) {
         const ib = pool.indexOf(b);
         if (ib < 0) { pool.push(a); continue; }
         pool.splice(ib, 1);
-        plan.push({ name, on: r.u, role: r.label, from: "craft", recipe: [a, b] });
+        plan.push({ name, on: t.on, for: t.for, role: r.label, from: "craft", recipe: [a, b] });
       }
     }
     const extraItems = items.filter((i) => !usedItems.has(i));
@@ -349,9 +428,9 @@ export function createEngine(db) {
         if (state === "lose" || low) { action = "ROLL"; keep = 10; why.push("Plateau pas encore stable : continue de rouler."); }
         else { action = "SAVE GOLD"; keep = 50; why.push("Stable : reconstitue 50 or pour le niveau 9."); }
       } else {
-        if (lvl < 9 && !low && (g == null || g >= 40)) { action = "PUSH LEVEL 9"; keep = 10; why.push("Stable avec de l'or : monte 9 et cherche tes 5-coûts."); }
+        if (lvl < 9 && state !== "lose" && !low && (g == null || g >= 40)) { action = "PUSH LEVEL 9"; keep = 10; why.push(`${state === "win" ? "Tu gagnes" : "Stable"} avec de l'or : monte 9 et cherche tes 5-coûts.`); }
         else if (lvl >= 9) { action = "ROLL"; keep = 0; why.push("Au 9 : roule pour les 5-coûts et les 2★."); }
-        else { action = "ROLL"; keep = 10; why.push("Pas assez stable pour le 9 : améliore ton plateau au 8."); }
+        else { action = "ROLL"; keep = 10; why.push(state === "lose" ? "Tu perds : renforce ton plateau au 8 avant de viser le 9." : "PV trop bas pour le 9 : améliore ton plateau au 8."); }
       }
     } else { // fast9
       if (s < 4.1) {
@@ -367,22 +446,55 @@ export function createEngine(db) {
         if (low) { action = "STABILISE"; keep = 30; why.push("PV bas : sécurise un top 4 avant de viser le 9."); }
         else { action = "SAVE GOLD"; keep = 50; why.push("Vise 70 or ou plus pour monter 9 en 5-1/5-2."); }
       } else {
-        if (lvl < 9 && (g == null || g >= 40) && !critical) { action = "PUSH LEVEL 9"; keep = 0; why.push("Monte 9 puis roule pour les 5-coûts."); }
+        if (lvl < 9 && (g == null || g >= 40) && state !== "lose") { action = "PUSH LEVEL 9"; keep = 0; why.push("Monte 9 puis roule pour les 5-coûts."); }
+        else if (lvl < 9 && state === "lose") { action = "ROLL"; keep = 20; why.push("Tu perds : stabilise au 8 (tank et carry 2★) puis vise le 9 dès que tu gagnes à nouveau."); }
         else { action = "ROLL"; keep = 0; why.push(lvl >= 9 ? "Roule pour les 5-coûts et les 2★." : "Pas assez d'or pour le 9 : roule pour stabiliser."); }
       }
     }
 
-    if (g != null && keep != null && action !== "LEVEL UP" && action !== "PUSH LEVEL 9") {
-      const spend = Math.max(0, g - keep);
-      why.push(spend > 0 ? `Tu peux dépenser ${spend} or (garde ${keep}).` : `Sous ${keep} or : ne roule pas, garde l'intérêt.`);
-      if (spend === 0 && (action === "SLOW ROLL" || action === "SAVE GOLD")) action = "SAVE GOLD";
+    // --- Faisabilité : aucune action ne doit dépasser l'or disponible --------------------
+    // L'XP restante avant le niveau suivant n'est pas saisie : la montée est donnée sous condition.
+    const XP_COST = 4, ROLL_COST = 2;
+    let condition = null;
+    const repli = (critical || (state === "lose" && low)) ? "roule avec l'or disponible pour stabiliser" : "garde ton or et monte au round suivant";
+    if (action === "LEVEL UP" || action === "PUSH LEVEL 9") {
+      const target = action === "PUSH LEVEL 9" ? 9 : Math.min(lvl + 1, 10);
+      if (g != null && g < XP_COST) {
+        const wanted = action;
+        action = "SAVE GOLD"; keep = null;
+        why.length = 0;
+        why.push(`${g} or : impossible d'acheter de l'XP ce round (4 or par achat).`);
+        why.push(critical ? "Seule dépense possible : vends les unités du banc hors plan pour payer quelques actualisations." : `Joue le round et vise le niveau ${target} dès que tu as l'or${wanted === "PUSH LEVEL 9" ? " (70 or idéalement)" : ""}.`);
+      } else {
+        const budget = g != null ? Math.max(0, g - (keep ?? 0)) : null;
+        condition = budget != null
+          ? (budget >= XP_COST
+            ? `Monte au niveau ${target} si l'XP qui te manque coûte ${budget} or ou moins. Sinon : ${repli}.`
+            : `Monte au niveau ${target} seulement si 4 à ${g} or d'XP suffisent (tu passerais sous ${keep} or). Sinon : ${repli}.`)
+          : `Monte au niveau ${target} si tu as l'or pour l'XP restante. Sinon : ${repli}.`;
+        if (budget != null && budget < XP_COST) keep = 0;
+      }
     }
-    if (g != null && action === "LEVEL UP") why.push(g >= 4 ? "Achète de l'XP (4 or par achat)." : "Pas assez d'or pour acheter de l'XP.");
+    if (["ROLL", "STABILISE", "SLOW ROLL"].includes(action) && g != null) {
+      const spend = Math.max(0, g - (keep ?? 0));
+      if (spend < ROLL_COST) {
+        const wasUrgent = action !== "SLOW ROLL";
+        action = "SAVE GOLD";
+        why.length = 0;
+        if (g < ROLL_COST) why.push(`${g} or : aucune actualisation possible ce round.`);
+        else why.push(`${g} or : rouler te ferait passer sous ${keep} or. Garde l'intérêt.`);
+        if (wasUrgent && critical) why.push("Vends les unités du banc hors plan pour payer des actualisations, et repositionne-toi contre le plus fort.");
+        else why.push("Joue le round avec ton plateau actuel et roule au prochain.");
+        keep = null;
+      } else why.push(`Dépense ${spend} or en actualisations, garde ${keep ?? 0} or.`);
+    } else if (action === "SAVE GOLD" && g != null && keep != null) {
+      why.push(g >= keep ? `Tu as ${g} or : ne dépense pas sous ${keep}.` : `Remonte à ${keep} or avant de dépenser.`);
+    }
     const interest = g != null ? Math.min(5, Math.floor(g / 10)) : null;
 
     let look = [];
-    if (compId && comp(compId)) look = lookFor(comp(compId), action === "PUSH LEVEL 9" ? 9 : Math.max(lvl, 1));
-    return { action, keep, why, interest, level: lvl, style, look };
+    if (compId && comp(compId)) look = lookFor(comp(compId), action === "PUSH LEVEL 9" ? 9 : Math.max(lvl, 1), availability(arguments[0] || {}));
+    return { action, keep, why, condition, interest, level: lvl, style, look };
   }
   const fmtStage = (n) => `${Math.floor(n)}-${Math.round((n % 1) * 10)}`;
   // Niveau habituel en arrivant au stage, avant l'achat d'XP du round (niveau inconnu)
@@ -392,9 +504,9 @@ export function createEngine(db) {
     if (s >= 3.5) return 6; if (s >= 3.2) return 5; if (s >= 2.5) return 4; return 3;
   }
   // Unités à chercher en roulant à un niveau donné
-  function lookFor(c, level) {
+  function lookFor(c, level, avail = ALL) {
     const maxCost = MAX_COST[Math.min(level, 11)] ?? 7;
-    return coreUnits(c).filter((id) => c.board.includes(id) && unit(id).cost <= maxCost)
+    return coreUnits(c).filter((id) => c.board.includes(id) && unit(id).cost <= maxCost && avail(id))
       .filter((id, i, a) => a.indexOf(id) === i).slice(0, 4)
       .map((id) => ({ id, target: isStar3(c, id) ? 3 : 2 }));
   }
@@ -408,16 +520,27 @@ export function createEngine(db) {
     const s = stageNum(input.stage || "3-2");
     const lvl = input.level ?? defaultLevel(s, c.style);
     const owned = new Map((input.champs || []).map((x) => [x.id, x.stars || 1]));
-    const now = boardAtLevel(c, lvl);
-    const next = boardAtLevel(c, Math.min(lvl + 1, 10));
-    const keepIds = [...owned.keys()].filter((id) => c.board.includes(id) || now.units.includes(id));
-    const sell = [...owned.keys()].filter((id) => !keepIds.includes(id));
+    const avail = availability(input);
+    const now = boardAtLevel(c, lvl, avail);
+    const next = boardAtLevel(c, Math.min(lvl + 1, 10), avail);
+    const keepIds = [...owned.keys()].filter((id) => c.board.includes(id));
+    const holdTemp = [...owned.keys()].filter((id) => !c.board.includes(id) && now.units.includes(id));
+    const sell = [...owned.keys()].filter((id) => !keepIds.includes(id) && !holdTemp.includes(id));
     const buy = now.units.filter((id) => !owned.has(id));
     const upgrade = coreUnits(c).filter((id) => owned.has(id) && owned.get(id) < (isStar3(c, id) ? 3 : 2));
-    const craft = craftPlan(c, input.components || [], input.items || []);
+    const craft = craftPlan(c, input.components || [], input.items || [], avail);
     const decision = rollLevel({ ...input, style: c.style, compId: c.id, level: lvl });
+    // Unités du plan pas encore jouables : condition + porteur en attendant
+    const prepare = [...new Set([...c.board, ...coreUnits(c)])].filter((id) => !avail(id)).map((id) => {
+      const r = roles(c).find((x) => x.u === id);
+      const u = unit(id);
+      const carries = r && r.role !== "holder";
+      return { id, cond: u.unlock.cond, level: u.unlock.level, holder: carries ? craft.plan.find((p) => p.for === id)?.on || holderFor(c, r, avail) : null, role: carries ? r.label : null };
+    });
+    const uncertain = c.board.filter((id) => avail.uncertain(id));
+    const quest = c.board.includes("smeech") && !avail("smeech") && lvl >= 8 ? smeechRoute(c, avail) : null;
     const unlocks = c.board.map(unit).filter((u) => u.unlock);
-    return { comp: c, ranked: ranked.slice(0, 3), level: lvl, now, next, keep: keepIds, sell, buy, upgrade, craft, decision, unlocks };
+    return { comp: c, ranked: ranked.slice(0, 3), level: lvl, now, next, keep: keepIds, holdTemp, sell, buy, upgrade, craft, decision, unlocks, prepare, uncertain, quest };
   }
 
   // --- Pivots -----------------------------------------------------------------------------
@@ -426,6 +549,7 @@ export function createEngine(db) {
     if (!from) return [];
     const owned = new Set((input.champs || []).map((x) => x.id));
     const base = owned.size ? owned : new Set(from.board);
+    const avail = availability(input);
     const fromItems = roles(from).flatMap((r) => r.items.map((name) => ({ name, role: r.role })));
     const out = [];
     for (const c of db.comps) {
@@ -445,7 +569,7 @@ export function createEngine(db) {
         else transfers.push({ name: it.name, to: null });
       }
       const goldNew = newUnits.reduce((sum, id) => sum + unit(id).cost, 0);
-      const unlocksNeeded = newUnits.filter((id) => unit(id).unlock).length;
+      const unlocksNeeded = newUnits.filter((id) => !avail(id)).length;
       const styleChange = c.style !== from.style;
       const effort = newUnits.length + unlocksNeeded * 1.5 + (styleChange ? 1.5 : 0) - itemScore / 4;
       const difficulty = effort <= 4 ? "facile" : effort <= 7 ? "moyenne" : "difficile";
@@ -459,6 +583,6 @@ export function createEngine(db) {
   return {
     unit, item, comp, roles, coreUnits, isStar3, activeTraits, nonUniqueActive, boardAtLevel, earlyBoard, positions,
     scoreComps, itemFit, craftPlan, augmentProfile, augmentInfo, rollLevel, transition, pivots, componentDemand, wantedItems,
-    COMPONENTS,
+    COMPONENTS, availability, smeechRoute, holderFor,
   };
 }

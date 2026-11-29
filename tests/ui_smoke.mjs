@@ -106,7 +106,7 @@ try {
   await click('[data-act="champ"][data-v="kobuko"]');
   await click('[data-act="champ"][data-v="sett"]');
   const t = await text();
-  check(t.includes("ACHÈTE") && t.includes("VENDS"), "Transition : acheter / vendre affichés");
+  check(t.includes("ACHÈTE") && (t.includes("VENDS") || t.includes("EN ATTENDANT")), "Transition : acheter / vendre ou garder en attendant");
   await shot("05-transition", true);
 
   // Contesté
@@ -133,11 +133,42 @@ try {
   check((await text()).includes("100 %") || (await text()).includes("Top 4"), "Diamond : partie enregistrée");
   await shot("09-diamond", true);
 
+  // Audit P0 : scénarios de ranked
+  await evaluate("localStorage.clear(); location.hash = '#/coach'");
+  await send("Page.reload"); await sleep(1200);
+  await click('[data-act="ui"][data-v="roll"]');
+  await click('[data-act="set"][data-f="stage"][data-v="4-2"]');
+  await click('[data-act="set"][data-f="state"][data-v="lose"]');
+  await click('[data-act="set"][data-f="style"][data-v="fast9"]');
+  await click('[data-act="set"][data-f="gold"][data-v="0"]');
+  const a0 = await evaluate("document.querySelector('.decision .act').textContent");
+  const k0 = await evaluate("document.querySelector('.decision').textContent");
+  check(a0 === "SAVE GOLD" && !/Garde au moins 40/.test(k0), `P0.1 : 4-2 Fast 9 0 or → ${a0}, sans « garde 40 »`);
+  await shot("11-p0-zero-gold");
+  await send("Page.navigate", { url: BASE + "#/comp/ionic-spazz" }); await sleep(800);
+  await click('[data-act="use-comp"]'); await sleep(500);
+  await click('[data-act="set"][data-f="stage"][data-v="3-2"]');
+  let tt = await text();
+  check(/À PRÉPARER/.test(tt) && /pour Jinx/.test(tt) === /ÉQUIPE/.test(tt), "P0.2 : Jinx dans « À préparer » avec un porteur");
+  check(!(await evaluate("[...document.querySelectorAll('.tag.buy')].some(t => t.parentElement.textContent.includes('Jinx'))")), "P0.2 : Jinx pas dans ACHÈTE");
+  await shot("12-p0-jinx", true);
+  await send("Page.navigate", { url: BASE + "#/unlocks" }); await sleep(600);
+  await click('[data-act="unlock"][data-v="jinx"]');
+  await send("Page.navigate", { url: BASE + "#/coach" }); await sleep(800);
+  tt = await text();
+  check(!/Jinx3 objets/.test(tt) && !(await evaluate("[...document.querySelectorAll('.tag.lock')].some(t => t.parentElement.textContent.includes('Jinx'))")), "P0.2 : cocher Jinx actualise le Coach");
+  await send("Page.navigate", { url: BASE + "#/comp/goth-baddie" }); await sleep(800);
+  await click('[data-act="clvl"][data-v="quest"]');
+  tt = await text();
+  check(/8\/8 traits non uniques sans Smeech/.test(tt) && /Gragas/.test(tt), "P0.3 : plateau de quête Smeech (Gragas, 8/8)");
+  check(await evaluate("document.querySelectorAll('.hex.filled').length === 9"), "P0.3 : 9 unités sur le plateau de quête");
+  await shot("13-p0-smeech", true);
+
   // Persistance + hors ligne
   await send("Page.navigate", { url: BASE + "#/comps" }); await sleep(1500);
   check(await evaluate("navigator.serviceWorker.controller !== null || navigator.serviceWorker.ready.then(() => true)"), "Service Worker actif");
   await sleep(2500);
-  const cached = await evaluate("caches.open('tqc-v2').then(c => c.keys()).then(k => k.length)");
+  const cached = await evaluate("caches.open('tqc-v3').then(c => c.keys()).then(k => k.length)");
   check(cached > 150, `Cache hors ligne rempli (${cached} fichiers)`);
   await send("Network.enable");
   await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
