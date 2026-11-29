@@ -40,15 +40,31 @@ function readSnapshot() {
 function writeSnapshot(parts) {
   try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify({ version: parts[0].dataVersion, parts })); } catch { /* stockage plein ou indisponible */ }
 }
+// Empreinte SHA-256 en hexadécimal (contexte sécurisé : HTTPS ou localhost)
+async function sha256(buf) {
+  const d = await crypto.subtle.digest("SHA-256", buf);
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+// Les six fichiers doivent appartenir à la même publication : data/manifest.json donne la version
+// et l'empreinte de chacun. Un seul fichier différent (publication partielle, cache) → refus.
 async function fetchParts(bust) {
   const q = bust ? `?t=${Date.now()}` : "";
+  const opts = bust ? { cache: "no-store" } : {};
   let fromCache = false;
-  const parts = await Promise.all(DATA_FILES.map(async (f) => {
-    const r = await fetch(`data/${f}.json${q}`, bust ? { cache: "no-store" } : {});
+  const get = async (f) => {
+    const r = await fetch(`data/${f}.json${q}`, opts);
     if (!r.ok) throw new Error(`data/${f}.json : HTTP ${r.status}`);
     if (r.headers.get("X-TQC-Cache")) fromCache = true;
-    return r.json();
-  }));
+    return r.arrayBuffer();
+  };
+  const manifest = JSON.parse(new TextDecoder().decode(await get("manifest")));
+  if (!manifest?.dataVersion || !manifest.files) throw new Error("manifeste des données invalide");
+  const bufs = await Promise.all(DATA_FILES.map(get));
+  const hashes = await Promise.all(bufs.map(sha256));
+  const wrong = DATA_FILES.filter((f, i) => manifest.files[f] !== hashes[i]);
+  if (wrong.length) throw new Error(`publication incomplète : ${wrong.join(", ")} ne correspond${wrong.length > 1 ? "ent" : ""} pas à ${manifest.dataVersion}`);
+  const parts = bufs.map((b) => JSON.parse(new TextDecoder().decode(b)));
+  if (parts[0].dataVersion !== manifest.dataVersion) throw new Error(`meta ${parts[0].dataVersion} ≠ manifeste ${manifest.dataVersion}`);
   return { parts, fromCache };
 }
 async function loadData(bust = false) {
@@ -65,8 +81,8 @@ async function loadData(bust = false) {
     parts = snap.parts;
     source = "snapshot";
   }
-  if (source === "network") writeSnapshot(parts);
-  else if (!readSnapshot()) writeSnapshot(parts);
+  // parts ici = jeu complet validé (empreintes + références) ou instantané existant
+  if (source !== "snapshot") writeSnapshot(parts);
   db = buildDb(parts);
   Object.assign(dataState, { source, error });
   E = createEngine(db);
@@ -773,8 +789,18 @@ window.addEventListener("hashchange", () => render());
     return;
   }
   render();
+  try { if (sessionStorage.getItem("tqc:updated")) { sessionStorage.removeItem("tqc:updated"); toast("Appli mise à jour"); } } catch { /* */ }
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => reg.update()).catch(() => {});
+    // Nouvelle version de l'appli : recharger une fois pour ne pas rester sur l'ancienne interface
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      try { sessionStorage.setItem("tqc:updated", "1"); } catch { /* */ }
+      location.reload();
+    });
     navigator.serviceWorker.ready.then(() => setTimeout(async () => { await checkOfflineReady(); if (route().name === "plus") rerender(); }, 1500)).catch(() => {});
   }
   window.addEventListener("online", rerender);

@@ -60,8 +60,11 @@ Après une modification :
 
 ```bash
 python3 tools/build_assets.py   # si un nouvel objet ou augment est cité (télécharge aussi les icônes)
-npm test                        # vérifie que tout ce qui est référencé existe
+npm run manifest                # OBLIGATOIRE : recalcule data/manifest.json (version + empreinte des 6 fichiers)
+npm test                        # vérifie les références et que le manifeste est à jour
 ```
+
+Publier les **sept** fichiers ensemble (`data/*.json` + `data/manifest.json`). L'appli vérifie que les six fichiers de données correspondent aux empreintes du manifeste et que `meta.dataVersion` est la sienne. Si un seul diffère (publication partielle, cache), elle garde le jeu précédent et affiche « Secours ». Elle n'enregistre un nouveau jeu qu'une fois les six fichiers validés.
 
 Une fois en ligne, il suffit de republier les JSON. Sur le téléphone, *Plus › Données › Vérifier les mises à jour* les recharge : les données passent par le réseau d'abord, avec le cache en secours. Si tu modifies le code (`js/`, `css/`, `index.html`), augmente `VERSION` dans `sw.js` pour forcer la mise à jour de la coquille.
 

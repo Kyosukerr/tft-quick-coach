@@ -1,5 +1,6 @@
 // Tests du moteur : node tests/engine.test.mjs
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { createEngine, STAGES } from "../js/engine.js";
 
@@ -277,6 +278,16 @@ t("P2 : comparer 3 augments selon la compo visée", () => {
   assert.ok(r.rows.find((x) => x.name === "Light Up the Sky").cons.includes("effet inconnu"));
   const r2 = E.compareAugments(["Sword Overflow", "Wand Overflow"], { compId: "draven-viego" });
   assert.equal(r2.pick, "Sword Overflow");
+});
+
+// --- Publication cohérente : le manifeste doit correspondre aux six fichiers
+t("manifeste à jour (sinon : npm run manifest)", () => {
+  const man = load("manifest.json");
+  assert.equal(man.dataVersion, load("meta.json").dataVersion);
+  for (const f of ["meta", "champions", "traits", "items", "augments", "comps"]) {
+    const h = createHash("sha256").update(readFileSync(new URL(`../data/${f}.json`, import.meta.url))).digest("hex");
+    assert.equal(man.files[f], h, `${f}.json a changé : lancer npm run manifest`);
+  }
 });
 
 console.log(`\n${n} tests OK`);

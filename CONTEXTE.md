@@ -1,5 +1,20 @@
 # Passation — TFT Quick Coach
 
+## État de reprise — 29/11/2026 (fin), Claude Code (Opus 5.5) : publication cohérente des données
+
+- **Retest externe** : les P0 et le reste de l'audit tiennent en ligne. Seul ticket restant : un `meta.json` nouveau avec les 5 autres fichiers anciens était accepté et enregistré comme jeu valide.
+- **Correctif** :
+  - `data/manifest.json` (`tools/make_manifest.py`, `npm run manifest`) donne `dataVersion` et le SHA-256 des 6 fichiers.
+  - `fetchParts` (`js/app.js`) refuse le jeu si une empreinte diffère ou si `meta.dataVersion` ≠ manifeste ; repli sur l'instantané (« Secours »). L'instantané n'est écrit qu'après validation complète.
+  - Le Service Worker (`tqc-v6`) met aussi le manifeste en cache.
+  - Mise à jour de l'appli : `register(..., { updateViaCache: "none" })` + `reg.update()`, et rechargement automatique une fois au `controllerchange` avec le toast « Appli mise à jour ». Corrige l'ancienne interface vue au premier lancement.
+- **Tests** :
+  - `npm test` 37/37 (dont manifeste à jour).
+  - `tests/ui_smoke.mjs` 58/58. Ajouts : meta nouveau + manifeste ancien → refusé ; meta + manifeste nouveaux + fichiers anciens → refusé ; publication cohérente → acceptée et enregistrée.
+- **Procédure de publication** : modifier `data/`, puis `npm run manifest`, puis `npm test`, puis commit et push des 7 fichiers ensemble.
+- **Toujours à mesurer** : PWA installée sur téléphone, temps de lecture en partie, client live du 2/12.
+
+
 ## État de reprise — 29/11/2026 (nuit, suite), Claude Code (Opus 5.5) : audit P2 livré
 
 - **Augments** :

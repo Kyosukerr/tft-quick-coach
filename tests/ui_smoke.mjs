@@ -208,6 +208,37 @@ try {
   interceptor = (pr) => send("Fetch.fulfillRequest", { requestId: pr.requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "application/json" }], body: Buffer.from(JSON.stringify({ source: {}, comps: [{ id: "x", board: ["unite-inconnue"], carry: { u: "zeri", items: [] }, tank: { u: "zeri", items: [] } }] })).toString("base64") });
   await send("Page.reload"); await sleep(1500);
   check(/Secours/.test(await text()) && (await evaluate("document.querySelectorAll('.comp-card').length")) >= 3, "P1.5 : publication partielle incohérente refusée");
+  // Publication partielle (audit) : seul meta.json change, les 5 autres restent anciens
+  const snapBefore = await evaluate("JSON.parse(localStorage.getItem('tqc:data-snapshot')).version");
+  await send("Fetch.disable");
+  await send("Fetch.enable", { patterns: [{ urlPattern: "*data/meta.json*" }, { urlPattern: "*data/manifest.json*" }] });
+  const realMeta = await (await fetch(BASE + "data/meta.json")).json();
+  const realMan = await (await fetch(BASE + "data/manifest.json")).json();
+  const newMeta = JSON.stringify({ ...realMeta, dataVersion: "19.1-live-test", dataStatus: "LIVE" });
+  const newMetaHash = (await import("node:crypto")).createHash("sha256").update(newMeta).digest("hex");
+  const scenarios = [
+    ["meta nouveau, manifeste ancien", { meta: newMeta, manifest: null }],
+    ["meta et manifeste nouveaux, 5 fichiers anciens", { meta: newMeta, manifest: JSON.stringify({ dataVersion: "19.1-live-test", files: { ...realMan.files, meta: newMetaHash, comps: "0".repeat(64) } }) }],
+  ];
+  for (const [label, bodies] of scenarios) {
+    interceptor = (pr) => {
+      const isMeta = pr.request.url.includes("meta.json");
+      const body = isMeta ? bodies.meta : bodies.manifest;
+      if (!body) return send("Fetch.continueRequest", { requestId: pr.requestId });
+      return send("Fetch.fulfillRequest", { requestId: pr.requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "application/json" }], body: Buffer.from(body).toString("base64") });
+    };
+    await send("Page.reload"); await sleep(1500);
+    const st = await evaluate("({ txt: document.getElementById('app').textContent, snap: JSON.parse(localStorage.getItem('tqc:data-snapshot')).version })");
+    check(/Secours/.test(st.txt) && !/live-test/.test(st.txt) && st.snap === snapBefore, `Publication partielle refusée (${label}) : jeu ${st.snap} conservé, mode secours affiché`);
+  }
+  // Publication complète et cohérente (meta + manifeste à jour, 5 fichiers inchangés) → acceptée
+  const goodMan = JSON.stringify({ dataVersion: "19.1-live-test", files: { ...realMan.files, meta: newMetaHash } });
+  interceptor = (pr) => send("Fetch.fulfillRequest", { requestId: pr.requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "application/json" }], body: Buffer.from(pr.request.url.includes("meta.json") ? newMeta : goodMan).toString("base64") });
+  await send("Page.reload"); await sleep(1500);
+  const ok6 = await evaluate("({ txt: document.getElementById('app').textContent, snap: JSON.parse(localStorage.getItem('tqc:data-snapshot')).version })");
+  check(!/Secours/.test(ok6.txt) && ok6.snap === "19.1-live-test", "Publication cohérente des six fichiers acceptée et enregistrée");
+  // Remettre le vrai jeu en instantané pour la suite
+  await evaluate("localStorage.removeItem('tqc:data-snapshot')");
   await send("Fetch.disable"); interceptor = null;
   await send("Network.setBypassServiceWorker", { bypass: false });
   await send("Page.reload"); await sleep(1500);
@@ -283,7 +314,7 @@ try {
   await send("Page.navigate", { url: BASE + "#/comps" }); await sleep(1500);
   check(await evaluate("navigator.serviceWorker.controller !== null || navigator.serviceWorker.ready.then(() => true)"), "Service Worker actif");
   await sleep(2500);
-  const cached = await evaluate("caches.open('tqc-v5').then(c => c.keys()).then(k => k.length)");
+  const cached = await evaluate("caches.open('tqc-v6').then(c => c.keys()).then(k => k.length)");
   check(cached > 150, `Cache hors ligne rempli (${cached} fichiers)`);
   await send("Network.enable");
   await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
