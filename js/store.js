@@ -13,6 +13,7 @@ function write(k, v) {
 export const newGame = () => ({
   dirs: [], components: [], items: [], champs: [], augment: null, contested: [],
   stage: null, level: null, hp: null, gold: null, state: null, style: null, compId: null, unlocked: [],
+  tool: "roll", done: [], stale: false,
 });
 
 export const store = {
@@ -21,8 +22,22 @@ export const store = {
   history: read("history", []),
   rank: read("rank", { tier: "Gold", division: "II", lp: 0, goal: "Diamond" }),
   ui: read("ui", {}),
+  undoStack: read("undo", []),
   saveGame() { write("game", this.game); },
-  resetGame() { this.game = newGame(); this.saveGame(); },
+  resetGame() { this.game = newGame(); this.undoStack = []; write("undo", []); this.saveGame(); },
+  // Annuler la dernière saisie : instantané de la partie avant chaque modification
+  pushUndo() {
+    this.undoStack = [...this.undoStack, JSON.stringify(this.game)].slice(-20);
+    write("undo", this.undoStack);
+  },
+  undo() {
+    const last = this.undoStack.pop();
+    write("undo", this.undoStack);
+    if (!last) return false;
+    this.game = Object.assign(newGame(), JSON.parse(last));
+    this.saveGame();
+    return true;
+  },
   toggleFav(id) {
     this.favs = this.favs.includes(id) ? this.favs.filter((x) => x !== id) : [...this.favs, id];
     write("favs", this.favs);

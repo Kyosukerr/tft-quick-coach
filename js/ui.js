@@ -24,8 +24,8 @@ export function makeUi(E) {
     return `<div class="traits">${list.map((t) => `<span class="trait ${t.active ? "t" + Math.min(t.tier, 3) : ""}" title="Paliers ${t.breakpoints.join("/")}">${esc(t.name)} ${t.count}${t.active && !t.max && t.next ? `<span class="dim">/${t.next}</span>` : ""}</span>`).join("")}</div>`;
   }
   // Plateau hexagonal 4×7 vu comme en jeu : rangée du haut = devant (côté adversaire), bas = arrière.
-  function board(comp, unitIds, { temp = [], showItems = true } = {}) {
-    const pos = E.positions(comp, unitIds);
+  function board(comp, unitIds, { temp = [], showItems = true, highlight = [], override = null, swaps = null } = {}) {
+    const pos = { ...E.positions(comp, unitIds), ...(swaps || {}), ...(override || {}) };
     const at = {};
     for (const [id, [r, c]] of Object.entries(pos)) at[`${r},${c}`] = id;
     const itemsOf = {};
@@ -40,7 +40,7 @@ export function makeUi(E) {
         const img = u.icon ? `<img src="${u.icon}" alt="${esc(u.name)}">` : `<span class="ini">${esc(initials(u.name))}</span>`;
         const star = E.isStar3(comp, id) ? "★★★" : "";
         const its = (itemsOf[id] || []).map((n) => itemIco(n)).join("");
-        html += `<div class="hex-slot" title="${esc(u.name)}">${star ? `<span class="st">${star}</span>` : ""}<div class="hex filled ${temp.includes(id) ? "temp" : ""}" style="--hexc: var(--c${u.cost})"><div class="in">${img}</div></div>${its ? `<div class="its">${its}</div>` : ""}</div>`;
+        html += `<div class="hex-slot" title="${esc(u.name)}">${star ? `<span class="st">${star}</span>` : ""}<div class="hex filled ${temp.includes(id) ? "temp" : ""} ${highlight.includes(id) ? "moved" : ""}" style="--hexc: var(--c${u.cost})"><div class="in">${img}</div></div>${its ? `<div class="its">${its}</div>` : ""}</div>`;
       }
       html += `</div>`;
     }

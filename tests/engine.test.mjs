@@ -290,4 +290,80 @@ t("manifeste à jour (sinon : npm run manifest)", () => {
   }
 });
 
+// --- Mode « En partie » : scénarios de validation
+t("Partie 1 : 4-2, Fast 9, je perds, 0 or → aucune dépense (roll et monter)", () => {
+  const input = { compId: "goth-baddie", stage: "4-2", state: "lose", gold: 0, style: "fast9" };
+  const r = E.rollPlan(input);
+  assert.ok(!["ROLL", "SLOW ROLL", "STABILISE", "LEVEL UP", "PUSH LEVEL 9"].includes(r.decision.action));
+  assert.ok(/pas de roll/i.test(r.stop.gold) && r.fallback);
+  assert.ok(!["LEVEL UP", "PUSH LEVEL 9"].includes(E.rollLevel(input).action));
+});
+t("Partie 2 : Ionic Spazz, Jinx verrouillée → ni cible de roll, ni objet sur Jinx ; déblocage + porteur", () => {
+  const input = { compId: "ionic-spazz", stage: "4-2", level: 8, state: "stable", gold: 50 };
+  const r = E.rollPlan(input);
+  assert.ok(!r.targets.some((x) => x.id === "jinx"));
+  const rep = r.replacements.find((x) => x.locked === "jinx");
+  assert.ok(rep && rep.holder && rep.cond);
+  const ie = E.craftAdvice("B.F. Sword", "Sparring Gloves", input);
+  assert.equal(ie.finalHolder, "jinx");
+  assert.notEqual(ie.holderNow, "jinx");
+  assert.ok(ie.transfer);
+});
+t("Partie 3 : carry déjà 2★ → retiré des cibles, le tank prend sa place", () => {
+  const base = { compId: "ionic-spazz", stage: "4-2", level: 8, state: "stable", gold: 50, unlocked: ["jinx"] };
+  const a = E.rollPlan(base);
+  assert.equal(a.targets[0].id, "jinx");
+  const b = E.rollPlan({ ...base, champs: [{ id: "jinx", stars: 2 }] });
+  assert.ok(!b.targets.some((x) => x.id === "jinx"));
+  assert.equal(b.targets[0].id, "shyvana");
+  const c = E.rollPlan({ ...base, done: ["jinx"] });
+  assert.ok(!c.targets.some((x) => x.id === "jinx"), "« fait » retire aussi la cible");
+  assert.ok(a.targets.length <= 3 && /Arrête|dépenser/.test(a.stop.gold) && /dès que/.test(a.stop.board));
+});
+t("Partie 4 : deux composants (dont identiques) → recette exacte et porteur ou profil", () => {
+  const bow = E.craftAdvice("Recurve Bow", "Recurve Bow", { compId: "kda-kaisa" });
+  assert.equal(bow.item.name, "Red Buff");
+  assert.ok(bow.holderNow || bow.profile);
+  const vest = E.craftAdvice("Chain Vest", "Chain Vest", {});
+  assert.equal(vest.item.name, "Bramble Vest");
+  assert.ok(vest.profile && vest.reason);
+  const jg = E.craftAdvice("Sparring Gloves", "Needlessly Large Rod", { compId: "foxtrot-ahri", stage: "3-2" });
+  assert.equal(jg.item.name, "Jeweled Gauntlet");
+  assert.equal(jg.finalHolder, "ahri");
+  assert.equal(jg.verdict, "maintenant");
+  const keep = E.craftAdvice("Chain Vest", "Chain Vest", { compId: "draven-viego", stage: "3-2", state: "stable" });
+  assert.equal(keep.verdict, "attendre");
+  assert.ok(/Viego/.test(keep.reason));
+  const press = E.craftAdvice("Chain Vest", "Chain Vest", { compId: "draven-viego", stage: "3-2", state: "lose" });
+  assert.equal(press.verdict, "maintenant");
+  const stock = E.craftAdvice("Chain Vest", "Chain Vest", { components: ["B.F. Sword", "Sparring Gloves"] });
+  assert.deepEqual(stock.stock.recipes, ["Infinity Edge"]);
+  assert.deepEqual(stock.stock.components, ["B.F. Sword", "Sparring Gloves"], "consulter ne consomme pas");
+});
+t("Partie 5 : contesté avec objets saisis → pivot qui les utilise, coût minimal, faisable", () => {
+  const r = E.bestPivot("goth-baddie", { stage: "4-2", gold: 30, items: ["Infinity Edge", "Spear of Shojin"] });
+  assert.ok(r.best);
+  assert.ok(!r.best.estimated.items);
+  assert.ok(r.best.transfers.every((t) => ["Infinity Edge", "Spear of Shojin"].includes(t.name)));
+  assert.ok(typeof r.best.goldMin === "number" && r.best.goldMin <= 40);
+  const poor = E.bestPivot("goth-baddie", { stage: "4-2", gold: 0 });
+  assert.ok(poor.best === null || poor.best.goldMin <= 10);
+  if (!poor.best) assert.ok(poor.intermediate && poor.stabilize);
+});
+t("Partie 6 : 3 augments dont un incertain → incertitude signalée, choix justifié", () => {
+  const r = E.compareAugments(["Sword Overflow", "Light Up the Sky", "Commerce Core"], { compId: "draven-viego", stage: "3-2" });
+  const unk = r.rows.find((x) => x.name === "Light Up the Sky");
+  assert.ok(!unk.known && unk.cons.includes("effet inconnu"));
+  assert.ok(r.pick && r.pick !== "Light Up the Sky");
+  assert.ok(r.rows.find((x) => x.name === r.pick).pros.length);
+});
+t("Placement : déplacements sur le plateau, au plus 2, cases valides", () => {
+  const c = E.comp("ionic-spazz");
+  for (const th of ["left", "right", "dive"]) {
+    const r = E.placementAdvice(c, c.board, th);
+    assert.ok(r.moves.length >= 1 && r.moves.length <= 2 && r.note);
+    for (const m of r.moves) assert.ok(m.to[0] >= 0 && m.to[0] < 4 && m.to[1] >= 0 && m.to[1] < 7 && m.why);
+  }
+});
+
 console.log(`\n${n} tests OK`);

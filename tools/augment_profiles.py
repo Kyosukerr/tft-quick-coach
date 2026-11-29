@@ -114,3 +114,4 @@ def apply():
 
 if __name__ == "__main__":
     apply()
+    import runpy; runpy.run_path(str(ROOT / "tools/make_manifest.py"))  # garder le manifeste cohérent

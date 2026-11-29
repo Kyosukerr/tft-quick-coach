@@ -7,6 +7,7 @@ C'est une PWA (application web installable) : elle fonctionne hors ligne, sans s
 
 | Onglet | Usage en partie |
 |---|---|
+| **Partie** (écran d'ouverture) | Compo active, stage, PV, plateau et or en un toucher chacun. Quatre raccourcis : **Je roll** (3 cibles, règle d'arrêt), **Faire un objet** (2 touches sur les composants), **Contesté** (meilleur pivot faisable, voir ou jouer, annulable), **Monter / éco**. Plus : ↶ annuler, augments, quêtes, plateau et placement, chronomètre (Plus › Données). |
 | **Flex** | Touche une direction (AD, AP, AS, Bruiser, Mixte, Reroll, Fast 8, Fast 9) et/ou tes composants : le top 3 des compos s'affiche aussitôt, avec carry, tank, objets utiles, niveau de roll, difficulté, pivots et déblocages. |
 | **Compos** | 21 compos PBE. Pour chacune : plateau hexagonal (Early, niveaux 5 à 9, 10 si utile), traits actifs, achète/garde/vends, objets BIS + alternatives, porteurs temporaires, augments, emblèmes, déblocages, plan par stage, « à éviter si », pivots. |
 | **Coach** | *Roll / Level* (stage + situation → ROLL, LEVEL UP, SAVE GOLD, STABILISE, SLOW ROLL, PUSH LEVEL 9, avec l'or à garder et les unités à chercher). *Transition* (stage, niveau, PV, or, champions et étoiles, objets, augment, compos contestées → achète / garde / vends / équipe / plateau final). *Contesté* (pivots : unités gardées, remplacées, objets transférés, coût et difficulté). |
@@ -71,9 +72,9 @@ Une fois en ligne, il suffit de republier les JSON. Sur le téléphone, *Plus �
 ## Tests
 
 ```bash
-npm test                    # moteur : 36 tests (données, faisabilité Roll/Level, déblocages, quête Smeech, jouable/cible, pivots réels, augments structurés)
+npm test                    # moteur : 44 tests (données, faisabilité Roll/Level, déblocages, quête Smeech, jouable/cible, pivots réels, augments structurés)
 npm run serve &             # puis, dans un autre terminal :
-node tests/ui_smoke.mjs     # interface dans Chrome sans fenêtre : 55 vérifications (iPhone, 320 px, zoom 200 %, clavier, 503, hors ligne)
+node tests/ui_smoke.mjs     # interface dans Chrome sans fenêtre : 84 vérifications (parcours En partie, iPhone, 320 px, zoom 200 %, clavier, 503, hors ligne)
 ```
 
 ## Fiabilité des données (29/11/2026)

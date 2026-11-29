@@ -1,5 +1,29 @@
 # Passation — TFT Quick Coach
 
+## État de reprise — 29/11/2026 (tard), Claude Code (Opus 5.5) : mode « En partie » (P0 + P1 du brief d'optimisation)
+
+- **Nouvel écran par défaut `#/play`** (`js/play.js`, onglet « Partie » ; le Coach reste accessible via « Coach complet »).
+  - Sur le premier écran à 390 × 844 : compo active (ou suggérée), plateau ▦, ↶ annuler ; bande des stages + stage suivant ; PV bas / moyen / haut, plateau faible / stable / fort, or 0 / 10 / 20 / 30 / 50 / 70+ ; ligne d'hypothèses (et badge hors ligne) ; carte de résultat de hauteur fixe ; quatre raccourcis.
+  - Les quatre raccourcis : Je roll, Faire un objet, Contesté, Monter / éco. « Détails » est sous les raccourcis.
+- **Moteur** (`js/engine.js`) :
+  - `rollPlan` : 3 cibles max dans l'ordre carry, tank, 2e carry ; 1re copie ou amélioration ; « fait » en un toucher ; remplaçant si carry ou tank verrouillé ; règle d'arrêt or / plateau ; conditions si données inconnues ; repli à 0 or.
+  - `craftAdvice` / `recipeOf` : recette, y compris composants identiques ; porteur maintenant et destinataire final ; profil si pas de compo ; fabriquer maintenant ou attendre ; stock consulté sans être consommé.
+  - `bestPivot` : faisable au stage (or, déblocages clés, reroll tardif), sinon transition intermédiaire ou stabiliser.
+  - `placementAdvice` : 3 menaces, au plus 2 déplacements ; règle générale signalée.
+- **Saisie réversible** : `store.pushUndo` / `undo` (20 niveaux). Jouer un pivot ou choisir une compo s'annule. Nouvelle partie = tout effacer sauf favoris.
+- **Stage suivant** : garde compo et objets ; PV et or marqués « à vérifier ».
+- **Feuilles** : compo (favorites, suggérées, toutes), augments (recherche anglais / français / mots-clés, comparateur PRENDS + raison + compromis + « PBE · effet incertain »), quêtes bloquantes (prochaine action, niveau, remplaçant, accès direct au plateau de quête Smeech, cocher = recalcul), plateau + placement.
+- **Flex** : « Mes favorites » (jouable / cible, ouverture, premier porteur, alternative si la partie favorise une autre ligne).
+- **Rendu partiel** par sections `data-part` (pas de fondu ni de déplacement des boutons).
+- **Chronomètre intégré** (Plus › Données › Mesure : médiane et 95e centile par type, ouverture à froid à part).
+- **Données** : `augments.json` a les noms français officiels (62/63, CommunityDragon fr_fr, `tools/augment_fr.py`) et des termes de recherche. Les outils de données régénèrent le manifeste automatiquement. Service Worker `tqc-v7` (+ `js/play.js`). `start_url` vers `#/play`.
+- **Tests** :
+  - `npm test` 44/44 (dont scénarios Partie 1 à 6 et placement).
+  - `tests/ui_smoke.mjs` 84/84, dont les parcours 1 à 7 avec nombre de touches, carte et raccourcis sans défilement, raccourcis immobiles après saisie, annulation, pivot voir / jouer / annuler, recherche augments FR, placement, stage suivant, favorites, et en mode avion les 4 raccourcis, les portraits et le statut hors ligne.
+  - Corrigé en route : une vérification de test toujours vraie (`|| true`), qui cachait l'absence de statut hors ligne sur l'écran Partie.
+- **Non fait / non vérifiable ici** : mesure sur téléphone réel (parcours 8, à faire avec le chronomètre intégré) ; données live du 2/12 ; placement selon les portées réelles des unités (volontairement limité à des règles générales).
+
+
 ## État de reprise — 29/11/2026 (fin), Claude Code (Opus 5.5) : publication cohérente des données
 
 - **Retest externe** : les P0 et le reste de l'audit tiennent en ligne. Seul ticket restant : un `meta.json` nouveau avec les 5 autres fichiers anciens était accepté et enregistré comme jeu valide.

@@ -667,9 +667,180 @@ export function createEngine(db) {
     return out;
   }
 
+  // =====================================================================================
+  // Mode « En partie » : quatre raccourcis (roll, objet, contesté, monter/économiser)
+  // =====================================================================================
+  const activeComp = (input) => (input.compId && comp(input.compId)) || scoreComps(input)[0]?.comp;
+  const starsMap = (input) => new Map((input.champs || []).map((x) => [x.id, x.stars || 1]));
+
+  // Liste d'achats pendant le roll : 3 cibles max, dans l'ordre, + règle d'arrêt.
+  function rollPlan(input = {}) {
+    const c = activeComp(input);
+    const s = stageNum(input.stage || "3-2");
+    const lvl = input.level ?? defaultLevel(s, c.style);
+    const decision = rollLevel({ ...input, style: input.style || c.style, compId: c.id, level: lvl });
+    const avail = availability(input);
+    const owned = starsMap(input);
+    const done = new Set(input.done || []);
+    const maxCost = MAX_COST[Math.min(lvl + (decision.action === "PUSH LEVEL 9" ? 1 : 0), 11)] ?? 7;
+    const board = boardAtLevel(c, lvl, avail).units;
+    const targets = [], replacements = [];
+    const seen = new Set();
+    const push = (id, target) => {
+      if (seen.has(id)) return;
+      seen.add(id);
+      const u = unit(id);
+      if (!u || u.cost > maxCost || (u.cost >= 7 && lvl < 9)) return;
+      const have = owned.get(id) || 0;
+      if (have >= target || done.has(id)) return;
+      targets.push({ id, have, target: have ? target : Math.max(target, 1), kind: have ? "upgrade" : "first" });
+    };
+    // Priorité d'achat : carry, puis tank, puis 2e carry, puis porteurs
+    const PRIO = { carry: 0, tank: 1, carry2: 2, holder: 3 };
+    for (const r of [...roles(c)].sort((a, b) => PRIO[a.role] - PRIO[b.role])) {
+      if (r.role === "holder" && !board.includes(r.u)) continue;
+      if (!avail(r.u)) {
+        if (r.role !== "holder") replacements.push({ locked: r.u, holder: holderFor(c, r, avail), cond: unit(r.u).unlock.cond, level: unit(r.u).unlock.level });
+        continue;
+      }
+      push(r.u, isStar3(c, r.u) ? 3 : 2);
+    }
+    for (const id of board) push(id, 1);
+    const list = targets.slice(0, 3);
+    // Règle d'arrêt : seuil d'or et objectif de plateau, séparés
+    const g = input.gold;
+    const keep = decision.keep ?? (c.style.startsWith("reroll") ? 50 : 20);
+    const upgrades = list.filter((t) => t.kind === "upgrade" || t.target > 1);
+    const goal = upgrades.length ? upgrades.slice(0, 2).map((t) => `${unit(t.id).name} ${t.target}★`).join(" et ") : "ton plateau complet au niveau " + lvl;
+    const stop = {
+      gold: g == null ? `Or non saisi : arrête-toi au plus tard à ${keep} or.` : g < 2 ? "0 or utilisable : pas de roll ce round." : keep === 0 ? `Tu peux tout dépenser (${g} or).` : g <= keep ? `Sous ${keep} or : ne roule pas.` : `Arrête à ${keep} or (tu peux dépenser ${g - keep} or).`,
+      board: `Ou dès que tu as ${goal}.`,
+    };
+    const conditions = [];
+    if (!(input.champs || []).length) conditions.push("Étoiles non saisies : liste basée sur le plateau type. Touche « fait » quand une cible est atteinte.");
+    if (input.level == null) conditions.push(`Niveau supposé : ${lvl}.`);
+    const rolls = ["ROLL", "SLOW ROLL", "STABILISE"].includes(decision.action);
+    let headline = rolls ? decision.action : `Pas de roll conseillé : ${decision.action}`;
+    let fallback = null;
+    if (g != null && g < 2) fallback = (input.champs || []).length ? "Vends une unité hors plan du banc si tu dois absolument stabiliser, sinon joue le round." : "Joue le round ; vends les unités du banc hors plan seulement si tu dois stabiliser.";
+    else if (!rolls) fallback = "Achète seulement ces cibles si elles passent dans ta boutique gratuite.";
+    return { comp: c, level: lvl, decision, targets: list, replacements, stop, conditions, headline, fallback };
+  }
+
+  // Conseil d'objet en deux touches : recette, porteur maintenant, destinataire final, maintenant ou attendre.
+  const FAMILY_PROFILE = { AD: "un carry AD (dégâts physiques)", AS: "un carry à vitesse d'attaque", AP: "un mage (AP)", TANK: "ton tank de devant" };
+  function recipeOf(a, b) {
+    const key = [a, b].sort().join("+");
+    return db.items.find((i) => i.kind === "completed" && [...i.recipe].sort().join("+") === key) || null;
+  }
+  function craftAdvice(a, b, input = {}) {
+    const it = recipeOf(a, b);
+    if (!it) return null;
+    const c = input.compId ? comp(input.compId) : null;
+    const avail = availability(input);
+    const owned = starsMap(input);
+    const hasChamps = owned.size > 0;
+    const s = input.stage ? stageNum(input.stage) : null;
+    const pressure = input.state === "lose" || (input.hp != null && input.hp <= 40);
+    let finalRole = null, holderNow = null, profile = null, transfer = false;
+    if (c) {
+      const rs = roles(c).filter((r) => r.items.includes(it.name));
+      finalRole = rs.find((r) => r.role === "carry") || rs.find((r) => r.role !== "holder") || rs[0] || null;
+      if (finalRole) {
+        const ready = avail(finalRole.u) && (!hasChamps || owned.has(finalRole.u));
+        holderNow = ready ? finalRole.u : (holderFor(c, finalRole, avail) || null);
+        if (holderNow && hasChamps && !owned.has(holderNow)) {
+          const alt = [...owned.keys()].find((id) => unit(id)?.pos === unit(finalRole.u).pos) || [...owned.keys()][0];
+          holderNow = alt || holderNow;
+        }
+        transfer = holderNow && holderNow !== finalRole.u;
+      }
+    }
+    if (!finalRole) {
+      const fams = [...itemFamilies(it.name)];
+      profile = FAMILY_PROFILE[fams.find((f) => f !== "TANK") || fams[0]] || "l'unité qui en profite le plus";
+    }
+    // Maintenant ou attendre
+    let verdict = "maintenant", reason;
+    const demand = c ? componentDemand(c) : new Map();
+    const carryItems = c ? roles(c).filter((r) => r.role === "carry" || r.role === "carry2").flatMap((r) => r.items.map((n) => ({ n, u: r.u }))) : [];
+    const betterUse = c && !finalRole ? [a, b].map((x) => { const w = carryItems.find((ci) => item(ci.n)?.recipe?.includes(x)); return w ? { x, want: w.n, u: w.u } : null; }).find(Boolean) : null;
+    if (pressure) reason = "Fabrique maintenant : tu dois stabiliser, un objet complet vaut plus que deux composants.";
+    else if (finalRole && finalRole.role !== "holder") reason = `Objet idéal de ${unit(finalRole.u).name} (${finalRole.label.toLowerCase()}) : fabrique-le.`;
+    else if (betterUse) { verdict = "attendre"; reason = `Garde ${item(betterUse.x)?.fr || betterUse.x} si ton plateau tient : ${unit(betterUse.u).name} en a besoin pour ${betterUse.want}.`; }
+    else if (c && !finalRole) { verdict = s != null && s >= 4.1 ? "maintenant" : "attendre"; reason = verdict === "attendre" ? `Pas un objet de ${c.name} : garde les composants tant que ton plateau tient.` : `Pas idéal pour ${c.name}, mais au stage ${input.stage} un objet complet aide à tenir.`; }
+    else reason = s != null && s <= 2.5 ? "Début de partie : fabriquer tôt aide à enchaîner les victoires." : "Fabrique-le si un porteur en profite tout de suite.";
+    // Stock saisi : composants, objets prêts, recettes réalisables (lecture seule)
+    const stock = input.components || [];
+    const recipes = [];
+    for (let i = 0; i < stock.length; i++) for (let j = i + 1; j < stock.length; j++) {
+      const r = recipeOf(stock[i], stock[j]);
+      if (r && !recipes.includes(r.name)) recipes.push(r.name);
+    }
+    return { item: it, recipe: [a, b], comp: c, finalHolder: finalRole?.u || null, finalRole: finalRole?.label || null, holderNow, transfer, profile, verdict, reason, stock: { components: stock, items: input.items || [], recipes } };
+  }
+
+  // Contesté : meilleur pivot faisable au stage actuel, sinon transition intermédiaire / stabiliser.
+  function bestPivot(fromId, input = {}) {
+    const list = pivots(fromId, input);
+    const avail = availability(input);
+    const g = input.gold;
+    const s = input.stage ? stageNum(input.stage) : null;
+    const feasible = (p) => {
+      const lockedKey = roles(p.comp).filter((r) => (r.role === "carry" || r.role === "tank") && !avail(r.u));
+      if (lockedKey.length) return false;
+      if (g != null && p.goldMin > g + 10) return false;
+      if (s != null && s >= 4.5 && p.comp.style.startsWith("reroll") && !p.kept.some((id) => coreUnits(p.comp).includes(id))) return false;
+      return true;
+    };
+    const best = list.find(feasible) || null;
+    const intermediate = best ? null : [...list].sort((a, b) => b.kept.length - a.kept.length)[0] || null;
+    const stabilize = best ? null : rollLevel({ ...input, style: comp(fromId).style, compId: fromId });
+    return { best, intermediate, stabilize, others: list.filter((p) => p !== best && feasible(p)).slice(0, 2) };
+  }
+
+  // Placement rapide : règles générales, pas des données du Set 19.
+  const THREATS = {
+    left: "Carry adverse en face de ton côté gauche",
+    right: "Carry adverse en face de ton côté droit",
+    dive: "Menace sur mon carry (assassins, sauts)",
+  };
+  function placementAdvice(c, units, threat) {
+    const pos = positions(c, units);
+    const taken = new Map(Object.entries(pos).map(([id, p]) => [p.join(","), id]));
+    const free = (r, col) => !taken.has(`${r},${col}`);
+    const carry = units.includes(c.carry.u) ? c.carry.u : units.find((id) => unit(id).pos !== "front");
+    const tank = units.includes(c.tank?.u) ? c.tank.u : units.find((id) => unit(id).pos === "front");
+    const moves = [];
+    const move = (id, to, why) => { if (id && pos[id]) moves.push({ unit: id, from: pos[id], to, why }); };
+    if (threat === "left" || threat === "right") {
+      const side = threat === "left" ? 0 : 6;
+      const far = threat === "left" ? 6 : 0;
+      move(tank, [0, threat === "left" ? 1 : 5], "Ton tank principal se met en face du carry adverse pour l'atteindre vite et encaisser ses tirs.");
+      if (carry && pos[carry] && pos[carry][1] === side) move(carry, [3, far], "Ton carry part dans le coin opposé, hors de portée du carry adverse.");
+    } else if (threat === "dive") {
+      if (carry && pos[carry]) {
+        const [r, col] = pos[carry];
+        const inward = col <= 3 ? col + 1 : col - 1;
+        move(carry, [r, inward], "Décale ton carry d'une case vers l'intérieur : les sauts visent souvent les coins.");
+        const guard = units.find((id) => unit(id).pos === "front" && id !== tank) || tank;
+        if (guard) move(guard, [Math.max(0, r - 1), col], "Une unité résistante se place devant ton carry pour intercepter les sauts.");
+      }
+    }
+    // Ne garder que des cases libres (ou libérées par le premier déplacement)
+    const result = [];
+    for (const m of moves.slice(0, 2)) {
+      const occupant = taken.get(m.to.join(","));
+      if (occupant && occupant !== m.unit && !result.some((x) => x.unit === occupant)) m.swap = occupant;
+      result.push(m);
+    }
+    return { threat, label: THREATS[threat], moves: result, positions: pos, note: "Règle générale de placement, pas une donnée vérifiée du Set 19." };
+  }
+
   return {
     unit, item, comp, roles, coreUnits, isStar3, activeTraits, nonUniqueActive, boardAtLevel, earlyBoard, positions,
     scoreComps, itemFit, craftPlan, augmentProfile, augmentInfo, rollLevel, transition, pivots, componentDemand, wantedItems,
     COMPONENTS, availability, smeechRoute, holderFor, itemBreakdown, compareAugments,
+    rollPlan, craftAdvice, recipeOf, bestPivot, placementAdvice, THREATS, defaultLevel,
   };
 }

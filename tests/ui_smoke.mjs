@@ -148,6 +148,9 @@ try {
   await shot("11-p0-zero-gold");
   await send("Page.navigate", { url: BASE + "#/comp/ionic-spazz" }); await sleep(800);
   await click('[data-act="use-comp"]'); await sleep(500);
+  check(await evaluate("location.hash === '#/play'"), "« Jouer cette compo » ouvre l'écran En partie");
+  await evaluate("location.hash = '#/coach'"); await sleep(400);
+  await click('[data-act="ui"][data-v="transition"]');
   await click('[data-act="set"][data-f="stage"][data-v="3-2"]');
   let tt = await text();
   check(/À PRÉPARER/.test(tt) && /pour Jinx/.test(tt) === /ÉQUIPE/.test(tt), "P0.2 : Jinx dans « À préparer » avec un porteur");
@@ -310,11 +313,134 @@ try {
   await shot("16-p2-320");
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
 
+  // ===================== Mode « En partie » : parcours de validation =====================
+  const NAV_TOP = 844 - 66;
+  const setGame = async (g) => { await evaluate(`localStorage.clear(); localStorage.setItem('tqc:game', JSON.stringify(${JSON.stringify(g)})); location.hash = '#/play'`); await send("Page.reload"); await sleep(1300); };
+  const firstScreen = () => evaluate(`(() => { const r = document.querySelector('.presult').getBoundingClientRect(); const t = document.querySelector('.ptools').getBoundingClientRect(); return { scroll: window.scrollY, result: r.bottom, tools: t.bottom, toolsTop: t.top, act: document.querySelector('.pact').textContent, body: document.querySelector('.presult').textContent }; })()`);
+  const tap = async (sel) => { await click(sel); await sleep(60); };
+  let taps;
+
+  // 1. 4-2, Fast 9, je perds, 0 or → aucune dépense (1 touche)
+  await setGame({ compId: "goth-baddie", style: "fast9", stage: "4-2", state: "lose", gold: 0, tool: "roll" });
+  taps = 0; await tap('[data-act="ptool"][data-v="level"]'); taps++;
+  let fs = await firstScreen();
+  check(!/^(ROLL|LEVEL UP|PUSH|SLOW|STABILISE)/.test(fs.act) && fs.result <= NAV_TOP && fs.tools <= NAV_TOP && fs.scroll === 0, `Partie 1 : « ${fs.act} », ${taps} touche, conseil et raccourcis sans défilement`);
+  await tap('[data-act="ptool"][data-v="roll"]');
+  fs = await firstScreen();
+  check(/pas de roll/i.test(fs.act + fs.body), "Partie 1 : Je roll à 0 or → pas de roll ce round");
+  await shot("20-partie-0or");
+
+  // 2. Ionic Spazz, Jinx verrouillée
+  await setGame({ compId: "ionic-spazz", stage: "4-2", level: 8, state: "stable", gold: 50, hp: 50, tool: "roll" });
+  fs = await firstScreen();
+  check(!/fait/.test(await evaluate("[...document.querySelectorAll('.tgt')].filter(t => t.textContent.includes('Jinx')).map(t => t.textContent).join()")) && /Jinx verrouillé → garde Lucian/.test(fs.body), "Partie 2 : Jinx hors des cibles, « garde Lucian » affiché (0 touche à la réouverture)");
+  await tap('[data-act="ptool"][data-v="craft"]');
+  await tap('[data-act="pcraft"][data-v="B.F. Sword"]'); await tap('[data-act="pcraft"][data-v="Sparring Gloves"]');
+  fs = await firstScreen();
+  check(/Infinity Edge/.test(fs.act) && /Lucian/.test(fs.body) && /puis Jinx/.test(fs.body), "Partie 2 : Épée + Gants → Infinity Edge sur Lucian puis Jinx");
+  await tap('[data-act="sheet"][data-v="quests"]');
+  check(/Quêtes qui bloquent Ionic Spazz/.test(await text()) && /Jinx/.test(await text()), "Partie 2 : quêtes bloquantes affichées");
+  await tap('.sheet [data-act="unlock"][data-v="jinx"]');
+  await tap('[data-act="sheet-close"]');
+  await tap('[data-act="ptool"][data-v="roll"]');
+  fs = await firstScreen();
+  check(/Jinx/.test(await evaluate("[...document.querySelectorAll('.tgt')].map(t => t.textContent).join()")) && !/Jinx verrouillé/.test(fs.body), "Partie 2 : cocher Jinx recalcule les achats");
+
+  // 3. Carry déjà 2★ pendant un roll → sort de la liste, le tank prend sa place ; annulable
+  const firstTarget = () => evaluate("document.querySelector('.tgt b')?.textContent");
+  check((await firstTarget()) === "Jinx", "Partie 3 : Jinx première cible une fois débloquée");
+  const toolsBefore = (await firstScreen()).toolsTop;
+  await tap('[data-act="pdone"][data-v="jinx"]');
+  check((await firstTarget()) === "Shyvana" && !(await evaluate("[...document.querySelectorAll('.tgt b')].some(b => b.textContent === 'Jinx')")), "Partie 3 : Jinx 2★ « fait » → Shyvana passe en tête");
+  check(Math.abs((await firstScreen()).toolsTop - toolsBefore) < 1, "Partie 3 : les raccourcis ne bougent pas après une saisie");
+  await tap('[data-act="undo"]');
+  check((await firstTarget()) === "Jinx", "Partie 3 : ↶ annule la dernière saisie");
+  await tap('[data-act="pset"][data-f="state"][data-v="lose"]');
+  check(Math.abs((await firstScreen()).toolsTop - toolsBefore) < 1 && (await firstScreen()).scroll === 0, "Premier écran stable après un changement d'état");
+  await shot("21-partie-roll");
+
+  // 4. Deux composants identiques → recette exacte
+  await setGame({ compId: "kda-kaisa", stage: "3-2", tool: "craft" });
+  taps = 0; await tap('[data-act="pcraft"][data-v="Recurve Bow"]'); taps++; await tap('[data-act="pcraft"][data-v="Recurve Bow"]'); taps++;
+  fs = await firstScreen();
+  check(/Red Buff/.test(fs.act) && /Sur :/.test(fs.body) && /(FABRIQUE|ATTENDS)/.test(fs.act), `Partie 4 : Arc + Arc → Red Buff, porteur et conseil en ${taps} touches`);
+  await setGame({ stage: "3-2", tool: "craft" });
+  await tap('[data-act="pcraft"][data-v="Chain Vest"]'); await tap('[data-act="pcraft"][data-v="Chain Vest"]');
+  fs = await firstScreen();
+  check(/Bramble Vest/.test(fs.act) && /tank/.test(fs.body), "Partie 4 : sans compo → profil de porteur (Cotte + Cotte)");
+  await shot("22-partie-objet");
+
+  // 5. Contesté avec objets saisis → pivot sur ces objets, compo active conservée jusqu'au choix, annulable
+  await setGame({ compId: "goth-baddie", stage: "4-2", gold: 30, state: "stable", items: ["Infinity Edge", "Spear of Shojin"], tool: "pivot" });
+  fs = await firstScreen();
+  check(/PIVOT · /.test(fs.act) && /~\d+ or/.test(fs.body) && !/objets estimés/.test(fs.body) && /(Infinity Edge|Spear of Shojin) →/.test(fs.body), `Partie 5 : « ${fs.act} » avec coût minimal et objets saisis`);
+  await tap('.presult [data-act="go"]'); await sleep(300);
+  check((await evaluate("JSON.parse(localStorage.getItem('tqc:game')).compId")) === "goth-baddie", "Partie 5 : « Voir le pivot » ne change pas la compo active");
+  await evaluate("location.hash = '#/play'"); await sleep(400);
+  const pivotTo = await evaluate("document.querySelector('[data-act=pplay]').dataset.v");
+  await tap('[data-act="pplay"]');
+  check((await evaluate("JSON.parse(localStorage.getItem('tqc:game')).compId")) === pivotTo, "Partie 5 : « Jouer ce pivot » change la compo active");
+  await tap('[data-act="undo"]');
+  check((await evaluate("JSON.parse(localStorage.getItem('tqc:game')).compId")) === "goth-baddie", "Partie 5 : le pivot s'annule en une touche");
+  await shot("23-partie-pivot");
+
+  // 6. Trois augments dont un incertain, recherche anglais / français / mot-clé
+  await tap('[data-act="sheet"][data-v="aug"]');
+  const search = async (q) => { await evaluate(`(() => { const i = document.querySelector('[data-input=playAugQuery]'); i.value = ${JSON.stringify(q)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`); await sleep(80); };
+  await search("sky"); await tap('.sheet [data-act="cmp"][data-v="Light Up the Sky"]');
+  await search("prêt"); check(/Advanced Loan/.test(await text()), "Partie 6 : recherche par nom français (« prêt » → Advanced Loan)");
+  await search("épée"); await tap('.sheet [data-act="cmp"][data-v="Sword Overflow"]');
+  await search("roll"); await tap('.sheet [data-act="cmp"][data-v="Commerce Core"]');
+  const at6 = await evaluate("document.querySelector('.sheet').textContent");
+  check(/PRENDS · /.test(at6) && /effet incertain/.test(at6) && /compromis|Comparé|Pour/.test(at6), "Partie 6 : choix conseillé, raison, compromis et effet PBE incertain signalé");
+  await shot("24-partie-augments");
+  await tap('[data-act="sheet-close"]');
+
+  // Placement rapide
+  await tap('[data-act="sheet"][data-v="board"]');
+  await tap('[data-act="pthreat"][data-v="dive"]');
+  check((await evaluate("document.querySelectorAll('.sheet .hex.moved').length")) >= 1 && /Règle générale/.test(await text()), "Placement : menace sur mon carry → déplacement surligné, règle générale signalée");
+  await shot("25-partie-plateau");
+  await tap('[data-act="sheet-close"]');
+
+  // Stage suivant : compo et inventaire gardés, PV/or à vérifier
+  await setGame({ compId: "ionic-spazz", stage: "4-1", hp: 50, gold: 30, state: "stable", items: ["Infinity Edge"], tool: "roll" });
+  await tap('.pnext');
+  const g7 = await evaluate("JSON.parse(localStorage.getItem('tqc:game'))");
+  check(g7.stage === "4-2" && g7.compId === "ionic-spazz" && g7.items.length === 1 && /à vérifier/.test(await text()), "Stage suivant en 1 touche : compo et objets gardés, PV et or à vérifier");
+
+  // Favorites dans Flex
+  await evaluate("localStorage.setItem('tqc:favs', JSON.stringify(['sad-sax', 'gu-feng'])); location.hash = '#/flex'");
+  await send("Page.reload"); await sleep(1200);
+  check(/Mes favorites/.test(await text()) && (await evaluate("document.querySelectorAll('.fav-row').length")) === 2 && /(jouable|cible)/.test(await text()), "Favorites épinglées dans Flex (jouable / cible, ouverture)");
+  await shot("26-flex-favorites");
+
+  // 7. Mode avion : partie restaurée, 4 raccourcis, portraits, statut hors ligne
+  await setGame({ compId: "ionic-spazz", stage: "4-2", level: 8, state: "stable", gold: 50, tool: "roll" });
+  await sleep(2500);
+  await send("Network.enable");
+  await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  await send("Page.reload"); await sleep(1500);
+  let okTools = true;
+  for (const tool of ["roll", "craft", "pivot", "level"]) {
+    await tap(`[data-act="ptool"][data-v="${tool}"]`);
+    if (tool === "craft") { await tap('[data-act="pcraft"][data-v="B.F. Sword"]'); await tap('[data-act="pcraft"][data-v="B.F. Sword"]'); }
+    const a = (await firstScreen()).act;
+    if (!a || /Touche 2/.test(a)) okTools = false;
+  }
+  check(okTools && /Ionic Spazz/.test(await text()), "Partie 7 : hors ligne, partie restaurée et 4 raccourcis fonctionnels");
+  await tap('[data-act="ptool"][data-v="roll"]'); await sleep(300);
+  const imgs = await evaluate("({ n: document.images.length, broken: [...document.images].filter(i => i.complete && i.naturalWidth === 0).map(i => i.getAttribute('src')) })");
+  check(imgs.broken.length === 0 && imgs.n > 3, `Partie 7 : portraits affichés hors ligne (${imgs.n} images${imgs.broken.length ? ", manquantes : " + imgs.broken.join(", ") : ""})`);
+  check(/Hors ligne/.test(await evaluate("document.querySelector('.phyp').textContent")), "Partie 7 : statut hors ligne visible sur l'écran En partie");
+  await shot("27-partie-hors-ligne");
+  await send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+
   // Persistance + hors ligne
   await send("Page.navigate", { url: BASE + "#/comps" }); await sleep(1500);
   check(await evaluate("navigator.serviceWorker.controller !== null || navigator.serviceWorker.ready.then(() => true)"), "Service Worker actif");
   await sleep(2500);
-  const cached = await evaluate("caches.open('tqc-v6').then(c => c.keys()).then(k => k.length)");
+  const cached = await evaluate("caches.open('tqc-v7').then(c => c.keys()).then(k => k.length)");
   check(cached > 150, `Cache hors ligne rempli (${cached} fichiers)`);
   await send("Network.enable");
   await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });

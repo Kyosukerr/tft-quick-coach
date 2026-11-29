@@ -15,7 +15,14 @@
   "items": [],
   "transforms": null,
   "conditions": "Ton prochain augment sera d'un rang inférieur.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Prêt anticipé",
+  "terms": [
+   "eco",
+   "gold",
+   "or",
+   "économie"
+  ]
  },
  {
   "id": "advanced-loan",
@@ -33,7 +40,14 @@
   "items": [],
   "transforms": null,
   "conditions": "Ton prochain augment sera d'un rang inférieur.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Prêt anticipé+",
+  "terms": [
+   "eco",
+   "gold",
+   "or",
+   "économie"
+  ]
  },
  {
   "id": "all-that-shimmers",
@@ -55,7 +69,14 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Tout ce qui brille",
+  "terms": [
+   "artefact",
+   "composant",
+   "item",
+   "objet"
+  ]
  },
  {
   "id": "ascension",
@@ -68,7 +89,12 @@
   "items": [],
   "transforms": null,
   "conditions": "Bonus de dégâts seulement après plusieurs secondes de combat.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Ascension",
+  "terms": [
+   "combat",
+   "stats"
+  ]
  },
  {
   "id": "augmented-power",
@@ -86,7 +112,11 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Optimisation optimisée",
+  "terms": [
+   "augment"
+  ]
  },
  {
   "id": "backup-bows",
@@ -111,7 +141,14 @@
   "items": [],
   "transforms": null,
   "conditions": "Les 2 arcs suivants demandent beaucoup d'attaques.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Arcs à gogo",
+  "terms": [
+   "arc",
+   "composant",
+   "item",
+   "objet"
+  ]
  },
  {
   "id": "baron-s-lair",
@@ -129,7 +166,13 @@
   "items": [],
   "transforms": null,
   "conditions": "Bonus AD/AP de l'équipe après 8 s de combat.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Repaire du baron",
+  "terms": [
+   "composant",
+   "item",
+   "objet"
+  ]
  },
  {
   "id": "birthday-present",
@@ -153,7 +196,16 @@
   "items": [],
   "transforms": null,
   "conditions": "Rapporte en montant de niveau.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Cadeau d'anniversaire",
+  "terms": [
+   "champion",
+   "eco",
+   "gold",
+   "or",
+   "unité",
+   "économie"
+  ]
  },
  {
   "id": "birthday-reunion",
@@ -188,7 +240,16 @@
   ],
   "transforms": null,
   "conditions": "Rapporte surtout si tu atteins les niveaux 7 et 9.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Réunion d'anniversaire",
+  "terms": [
+   "champion",
+   "eco",
+   "gold",
+   "or",
+   "unité",
+   "économie"
+  ]
  },
  {
   "id": "bodyguard-training",
@@ -201,7 +262,12 @@
   "items": [],
   "transforms": null,
   "conditions": "Armure et RM pour l'équipe, plus forts aux niveaux élevés.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Formation de Garde du corps",
+  "terms": [
+   "combat",
+   "stats"
+  ]
  },
  {
   "id": "booster-pack",
@@ -219,7 +285,15 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Booster",
+  "terms": [
+   "champion",
+   "eco",
+   "or",
+   "unité",
+   "économie"
+  ]
  },
  {
   "id": "booster-pack",
@@ -237,7 +311,15 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Booster++",
+  "terms": [
+   "champion",
+   "eco",
+   "or",
+   "unité",
+   "économie"
+  ]
  },
  {
   "id": "boxing-lessons",
@@ -250,7 +332,12 @@
   "items": [],
   "transforms": null,
   "conditions": "PV pour l'équipe selon le nombre d'alliés au premier rang.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Ligne de front",
+  "terms": [
+   "combat",
+   "stats"
+  ]
  },
  {
   "id": "buried-treasures-iii",
@@ -269,7 +356,13 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Trésors enfouis III",
+  "terms": [
+   "composant",
+   "item",
+   "objet"
+  ]
  },
  {
   "id": "carve-a-path",
@@ -294,7 +387,14 @@
   "items": [],
   "transforms": null,
   "conditions": "Les 2 épées suivantes demandent des dégâts physiques.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Glaives à gogo",
+  "terms": [
+   "composant",
+   "item",
+   "objet",
+   "épée"
+  ]
  },
  {
   "id": "champ-delivery",
@@ -313,7 +413,15 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Livraison de champion+",
+  "terms": [
+   "champion",
+   "eco",
+   "or",
+   "unité",
+   "économie"
+  ]
  },
  {
   "id": "cluttered-mind",
@@ -336,7 +444,18 @@
   "items": [],
   "transforms": null,
   "conditions": "Garder le banc plein.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Esprit encombré",
+  "terms": [
+   "champion",
+   "eco",
+   "level",
+   "niveau",
+   "or",
+   "unité",
+   "xp",
+   "économie"
+  ]
  },
  {
   "id": "comeback-story",
@@ -349,7 +468,12 @@
   "items": [],
   "transforms": null,
   "conditions": "Plus fort quand tu as perdu beaucoup de PV.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Tentative de comeback",
+  "terms": [
+   "combat",
+   "stats"
+  ]
  },
  {
   "id": "commerce-core",
@@ -373,7 +497,16 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Relances régulières",
+  "terms": [
+   "actualisation",
+   "eco",
+   "or",
+   "reroll",
+   "roll",
+   "économie"
+  ]
  },
  {
   "id": "cooking-pot",
@@ -391,7 +524,13 @@
   "items": [],
   "transforms": null,
   "conditions": "PV permanents via les porteurs de Poêle ou Spatule.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Chefs cuisiniers",
+  "terms": [
+   "composant",
+   "item",
+   "objet"
+  ]
  },
  {
   "id": "cry-me-a-river",
@@ -411,7 +550,14 @@
   "items": [],
   "transforms": null,
   "conditions": "Régénération de mana pour l'équipe.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Océan de larmes",
+  "terms": [
+   "composant",
+   "item",
+   "larme",
+   "objet"
+  ]
  },
  {
   "id": "cybernetic-implants",
@@ -431,7 +577,14 @@
   "items": [],
   "transforms": null,
   "conditions": "Bonus PV et AD pour les unités qui portent un objet.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Implants cybernétiques",
+  "terms": [
+   "composant",
+   "item",
+   "objet",
+   "épée"
+  ]
  },
  {
   "id": "cybernetic-uplink",
@@ -451,7 +604,14 @@
   "items": [],
   "transforms": null,
   "conditions": "Bonus PV et mana pour les unités qui portent un objet.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Liaison cybernétique",
+  "terms": [
+   "composant",
+   "item",
+   "larme",
+   "objet"
+  ]
  },
  {
   "id": "deadlier-blades",
@@ -471,7 +631,13 @@
   ],
   "transforms": null,
   "conditions": "L'AD de la Deathblade grandit avec les éliminations.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Lames tueuses",
+  "terms": [
+   "composant",
+   "item",
+   "objet"
+  ]
  },
  {
   "id": "deadlier-caps",
@@ -491,7 +657,13 @@
   ],
   "transforms": null,
   "conditions": "L'AP de la Deathcap grandit.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Coiffes mortelles",
+  "terms": [
+   "composant",
+   "item",
+   "objet"
+  ]
  },
  {
   "id": "duo-queue",
@@ -513,7 +685,15 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Aléatoirement vôtre",
+  "terms": [
+   "champion",
+   "eco",
+   "or",
+   "unité",
+   "économie"
+  ]
  },
  {
   "id": "early-learnings",
@@ -526,7 +706,12 @@
   "items": [],
   "transforms": null,
   "conditions": "AD/AP qui grandit après chaque combat ; double pour les 1-coût.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Leçons de combat",
+  "terms": [
+   "combat",
+   "stats"
+  ]
  },
  {
   "id": "epic-rolldown",
@@ -545,7 +730,16 @@
   "items": [],
   "transforms": null,
   "conditions": "Atteindre le niveau 8.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Relances épiques",
+  "terms": [
+   "actualisation",
+   "eco",
+   "or",
+   "reroll",
+   "roll",
+   "économie"
+  ]
  },
  {
   "id": "flowing-tears",
@@ -570,7 +764,14 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Larmes à gogo",
+  "terms": [
+   "composant",
+   "item",
+   "larme",
+   "objet"
+  ]
  },
  {
   "id": "focused-fire",
@@ -583,7 +784,12 @@
   "items": [],
   "transforms": null,
   "conditions": "AD qui grandit pendant le combat.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Feu concentré",
+  "terms": [
+   "combat",
+   "stats"
+  ]
  },
  {
   "id": "gilded-steel",
@@ -601,7 +807,15 @@
   "items": [],
   "transforms": null,
   "conditions": "Bonus de résistance si une 5-coûts est posée.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Acier doré",
+  "terms": [
+   "champion",
+   "eco",
+   "or",
+   "unité",
+   "économie"
+  ]
  },
  {
   "id": "glass-cannon-ii",
@@ -614,7 +828,12 @@
   "items": [],
   "transforms": null,
   "conditions": "Rang arrière : moins de PV au départ, plus de dégâts.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Canon de verre II",
+  "terms": [
+   "combat",
+   "stats"
+  ]
  },
  {
   "id": "group-hug-ii",
@@ -627,7 +846,12 @@
   "items": [],
   "transforms": null,
   "conditions": "Résistances selon les alliés adjacents : plateau groupé.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Câlin collectif II",
+  "terms": [
+   "combat",
+   "stats"
+  ]
  },
  {
   "id": "heroic-grab-bag",
@@ -649,7 +873,16 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Besace héroïque",
+  "terms": [
+   "champion",
+   "eco",
+   "gold",
+   "or",
+   "unité",
+   "économie"
+  ]
  },
  {
   "id": "heroic-grab-bag",
@@ -671,7 +904,16 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Besace héroïque++",
+  "terms": [
+   "champion",
+   "eco",
+   "gold",
+   "or",
+   "unité",
+   "économie"
+  ]
  },
  {
   "id": "hold-the-line",
@@ -684,7 +926,12 @@
   "items": [],
   "transforms": null,
   "conditions": "Bonus pour les 2 rangs arrière selon les alliés au premier rang.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Tenir le front",
+  "terms": [
+   "combat",
+   "stats"
+  ]
  },
  {
   "id": "infinity-protection",
@@ -707,7 +954,15 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Protection infinie",
+  "terms": [
+   "composant",
+   "gold",
+   "item",
+   "objet",
+   "or"
+  ]
  },
  {
   "id": "late-game-scaling",
@@ -726,7 +981,16 @@
   "items": [],
   "transforms": null,
   "conditions": "Bonus pour les 5-coûts.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Fin de partie",
+  "terms": [
+   "eco",
+   "level",
+   "niveau",
+   "or",
+   "xp",
+   "économie"
+  ]
  },
  {
   "id": "late-game-specialist",
@@ -745,7 +1009,14 @@
   "items": [],
   "transforms": null,
   "conditions": "Atteindre le niveau 9.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Spécialiste des fins de partie",
+  "terms": [
+   "eco",
+   "gold",
+   "or",
+   "économie"
+  ]
  },
  {
   "id": "legion-of-threes",
@@ -763,7 +1034,13 @@
   "items": [],
   "transforms": null,
   "conditions": "Bonus pour les 3-coûts et les porteurs d'emblème.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Légion des trois",
+  "terms": [
+   "emblem",
+   "emblème",
+   "trait"
+  ]
  },
  {
   "id": "level-up",
@@ -787,7 +1064,16 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Niveau supérieur !",
+  "terms": [
+   "eco",
+   "level",
+   "niveau",
+   "or",
+   "xp",
+   "économie"
+  ]
  },
  {
   "id": "light-up-the-sky",
@@ -803,7 +1089,12 @@
   "items": [],
   "transforms": null,
   "conditions": "Lié au trait Ionic Spark.",
-  "confidence": "inconnu"
+  "confidence": "inconnu",
+  "terms": [
+   "emblème",
+   "ionic spark",
+   "trait"
+  ]
  },
  {
   "id": "luxury-subscription",
@@ -830,7 +1121,16 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Abonnement premium",
+  "terms": [
+   "champion",
+   "eco",
+   "gold",
+   "or",
+   "unité",
+   "économie"
+  ]
  },
  {
   "id": "money-hungry",
@@ -849,7 +1149,14 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Avidité",
+  "terms": [
+   "eco",
+   "gold",
+   "or",
+   "économie"
+  ]
  },
  {
   "id": "no-scout-no-pivot",
@@ -862,7 +1169,12 @@
   "items": [],
   "transforms": "Les champions qui ont combattu ne peuvent plus être mis sur le banc ni vendus.",
   "conditions": "Bonus qui grandissent après chaque combat ; plateau figé.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Obstination",
+  "terms": [
+   "combat",
+   "stats"
+  ]
  },
  {
   "id": "pandora-s-bench",
@@ -880,7 +1192,14 @@
   "items": [],
   "transforms": "Au début de chaque round, les champions des 3 cases de droite du banc se transforment en champions au hasard du même coût.",
   "conditions": "Utile pour chercher des unités précises (reroll).",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Banc de Pandore",
+  "terms": [
+   "eco",
+   "gold",
+   "or",
+   "économie"
+  ]
  },
  {
   "id": "pandora-s-items-ii",
@@ -902,7 +1221,15 @@
   "items": [],
   "transforms": "Au début de chaque round, les objets sur ton banc sont tirés au hasard.",
   "conditions": "Garde sur le banc seulement les objets que tu acceptes de perdre.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Objets de Pandore II+",
+  "terms": [
+   "composant",
+   "gold",
+   "item",
+   "objet",
+   "or"
+  ]
  },
  {
   "id": "patient-study",
@@ -921,7 +1248,16 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Gagnant-gagnant",
+  "terms": [
+   "eco",
+   "level",
+   "niveau",
+   "or",
+   "xp",
+   "économie"
+  ]
  },
  {
   "id": "prismatic-ticket",
@@ -940,7 +1276,16 @@
   "items": [],
   "transforms": null,
   "conditions": "Rentable si tu roules beaucoup.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Ticket prismatique",
+  "terms": [
+   "actualisation",
+   "eco",
+   "or",
+   "reroll",
+   "roll",
+   "économie"
+  ]
  },
  {
   "id": "promised-protection",
@@ -960,7 +1305,13 @@
   ],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Mana du protecteur",
+  "terms": [
+   "composant",
+   "item",
+   "objet"
+  ]
  },
  {
   "id": "seraphim-s-staff",
@@ -980,7 +1331,13 @@
   ],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Bâton angélique",
+  "terms": [
+   "composant",
+   "item",
+   "objet"
+  ]
  },
  {
   "id": "small-grab-bag",
@@ -998,7 +1355,13 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Petit sac de butin",
+  "terms": [
+   "composant",
+   "item",
+   "objet"
+  ]
  },
  {
   "id": "solo-leveling",
@@ -1011,7 +1374,12 @@
   "items": [],
   "transforms": "Pendant 5 combats, ton équipe se limite à un seul champion très renforcé.",
   "conditions": "Risqué : 5 combats à un seul champion.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Solo Leveling",
+  "terms": [
+   "combat",
+   "stats"
+  ]
  },
  {
   "id": "solo-plate",
@@ -1031,7 +1399,13 @@
   ],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Lithoplastron solo",
+  "terms": [
+   "composant",
+   "item",
+   "objet"
+  ]
  },
  {
   "id": "speedy-double-kill",
@@ -1056,7 +1430,15 @@
   ],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Deux de moins",
+  "terms": [
+   "composant",
+   "gold",
+   "item",
+   "objet",
+   "or"
+  ]
  },
  {
   "id": "spirit-of-redemption",
@@ -1076,7 +1458,13 @@
   ],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Esprit de la Rédemption",
+  "terms": [
+   "composant",
+   "item",
+   "objet"
+  ]
  },
  {
   "id": "spreading-roots",
@@ -1102,7 +1490,15 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Enracinement+",
+  "terms": [
+   "emblem",
+   "emblème",
+   "gold",
+   "or",
+   "trait"
+  ]
  },
  {
   "id": "staffsmith",
@@ -1122,7 +1518,14 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Fabricant de baguettes",
+  "terms": [
+   "baguette",
+   "composant",
+   "item",
+   "objet"
+  ]
  },
  {
   "id": "sword-overflow",
@@ -1142,7 +1545,14 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Abondance de glaives",
+  "terms": [
+   "composant",
+   "item",
+   "objet",
+   "épée"
+  ]
  },
  {
   "id": "swordsmith",
@@ -1162,7 +1572,14 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Armurier",
+  "terms": [
+   "composant",
+   "item",
+   "objet",
+   "épée"
+  ]
  },
  {
   "id": "trade-sector",
@@ -1185,7 +1602,17 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Secteur commercial",
+  "terms": [
+   "actualisation",
+   "eco",
+   "gold",
+   "or",
+   "reroll",
+   "roll",
+   "économie"
+  ]
  },
  {
   "id": "verticality-ii",
@@ -1198,7 +1625,12 @@
   "items": [],
   "transforms": null,
   "conditions": "Bonus par allié partageant un trait : plateau vertical.",
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Verticalité II",
+  "terms": [
+   "combat",
+   "stats"
+  ]
  },
  {
   "id": "wand-overflow",
@@ -1218,6 +1650,13 @@
   "items": [],
   "transforms": null,
   "conditions": null,
-  "confidence": "texte du jeu"
+  "confidence": "texte du jeu",
+  "fr": "Abondance de baguettes",
+  "terms": [
+   "baguette",
+   "composant",
+   "item",
+   "objet"
+  ]
  }
 ]

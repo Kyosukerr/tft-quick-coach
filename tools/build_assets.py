@@ -213,3 +213,6 @@ if __name__ == "__main__":
     main()
     import augment_profiles  # profils structurés relus à la main
     augment_profiles.apply()
+    import augment_fr  # noms français officiels + termes de recherche
+    augment_fr.main()
+    import runpy; runpy.run_path(str(ROOT / "tools/make_manifest.py"))  # garder le manifeste cohérent

@@ -1,12 +1,13 @@
 import { createEngine, DIRECTIONS, STAGES, STYLES } from "./engine.js";
 import { makeUi, esc, starsTxt } from "./ui.js";
 import { store, newGame } from "./store.js";
+import { makePlay } from "./play.js";
 
 const $app = document.getElementById("app");
 const DATA_FILES = ["meta", "champions", "traits", "items", "augments", "comps"];
 let db, E, U;
 const view = { compLevel: {}, augQuery: "", pivotFrom: null, returnTo: {}, scroll: {}, restore: false };
-const PARENT = { comp: "#/comps", aug: "#/plus", pivot: "#/coach" };
+const PARENT = { comp: "#/comps", aug: "#/plus", pivot: "#/coach", coach: "#/play" };
 const dataState = { source: "network", offlineReady: false, error: null };
 const SNAPSHOT_KEY = "tqc:data-snapshot";
 
@@ -200,6 +201,24 @@ function flexActionCard(fa, has) {
     ${U.portrait(b.comp.carry.u, { size: "sm" })}<span class="grow"><span class="ab-k">${b.playable ? "Joue" : "Vise"}</span> <b>${esc(b.comp.name)}</b><span class="ab-why">${esc(why)}</span></span><span class="chev">›</span></button>
     ${fa.alt ? `<button class="ab-alt" data-act="go" data-v="#/comp/${fa.alt.comp.id}">Sinon : <b>${esc(fa.alt.comp.name)}</b></button>` : ""}</div>`;
 }
+// Favorites épinglées : ouverture, premier porteur, et alternative si la partie favorise une autre ligne
+function favBlock(input, fa) {
+  if (!store.favs.length) return "";
+  const byId = new Map(fa.all.map((r) => [r.comp.id, r]));
+  const best = fa.best;
+  const rows = store.favs.map((id) => byId.get(id)).filter(Boolean).slice(0, 4).map((r) => {
+    const c = r.comp;
+    const opening = E.earlyBoard(c).slice(0, 4);
+    const holder = (c.early || []).find((e) => e.items?.length);
+    const better = best && best.comp.id !== c.id && best.score > r.score + 3 ? best : null;
+    return `<div class="fav-row"><button class="fav-main" data-act="go" data-v="#/comp/${c.id}"><b>${esc(c.name)}</b> <span class="badge ${r.playable ? "good" : "warn"}">${r.playable ? "jouable" : "cible"}</span>
+      <span class="fav-open">${opening.map((u) => U.portrait(u, { size: "sm" })).join("")}</span>
+      <span class="dim">${holder ? `Objets d'abord sur ${esc(E.unit(holder.u).name)}` : `Carry : ${esc(E.unit(c.carry.u).name)}`}${r.playable ? "" : ` · il faut ${esc(r.blockers[0])}`}</span></button>
+      <button class="chip sm" data-act="use-comp" data-v="${c.id}">Jouer</button>
+      ${better ? `<div class="fav-alt">Ta partie favorise <b>${esc(better.comp.name)}</b> : ${esc(better.reasons.filter((x) => !x.startsWith("🔒"))[0] || "meilleure correspondance")}.</div>` : ""}</div>`;
+  }).join("");
+  return rows ? `<div class="section-title">Mes favorites</div><div class="card">${rows}</div>` : "";
+}
 function viewFlex() {
   const g = G();
   const input = inputFromGame();
@@ -209,6 +228,7 @@ function viewFlex() {
   const perso = personalNote(input);
   return `${header()}
   ${flexActionCard(fa, has)}
+  ${favBlock(input, fa)}
   ${perso.length ? `<div class="perso">Personnalisé avec ta partie : ${perso.map(esc).join(" · ")} <button data-act="go" data-v="#/coach">modifier</button></div>` : ""}
   <div class="section-title">Direction <button data-act="reset-flex">Effacer</button></div>
   <div class="dir-grid">${DIRECTIONS.map((d) => `<button class="dir ${g.dirs.includes(d.id) ? "on" : ""}" data-act="dir" data-v="${d.id}">${svg(DIR_ICONS[d.id])}${esc(d.label)}</button>`).join("")}</div>
@@ -610,6 +630,17 @@ function plusDiamond() {
   <div class="section-title">Compos favorites</div>${favs.map((c) => compCard(c)).join("") || `<div class="card dim">Ajoute des favoris avec ★ dans une fiche de compo.</div>`}`;
 }
 
+function measureBlock() {
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(MEASURE_KEY) || "[]"); } catch { /* */ }
+  const groups = {};
+  for (const m of list) (groups[m.kind] ||= []).push(m.ms);
+  const q = (arr, p) => { const s = [...arr].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.ceil(p * s.length) - 1)]; };
+  const label = { ptool: "toucher un raccourci → conseil", pcraft: "toucher un composant → conseil", pstage: "changer de stage → conseil" };
+  return `<div class="row" style="justify-content:space-between"><span>Chronomètre intégré</span><button class="chip sm ${store.ui.measure ? "on" : ""}" data-act="measure">${store.ui.measure ? "activé" : "désactivé"}</button></div>
+  <div class="note">Activé, l'appli note le temps entre l'ouverture (à froid) ou un toucher, et l'affichage du conseil. Rien ne quitte le téléphone.</div>
+  ${Object.keys(groups).length ? `<dl class="kv" style="margin-top:8px">${Object.entries(groups).map(([k, arr]) => `<dt>${esc(label[k] || k)}</dt><dd>${arr.length} mesures · médiane ${q(arr, 0.5)} ms · 95 % ≤ ${q(arr, 0.95)} ms</dd>`).join("")}</dl><button class="link-btn" data-act="measure-clear">Effacer les mesures</button>` : ""}`;
+}
 function plusData() {
   const m = db.meta;
   return `<div class="section-title">Version des données</div>
@@ -618,21 +649,46 @@ function plusData() {
   <dt>Hors ligne</dt><dd>${dataState.offlineReady ? '<span class="badge good">prêt ✓</span>' : '<span class="badge warn">pas encore prêt</span>'}</dd></dl>
   ${m.launchCheck ? `<div class="note">Vérification live : ${esc(m.launchCheck.status)} (${esc(m.launchCheck.when)}).</div>` : ""}
   <div class="spacer"></div><button class="btn full" data-act="update-data">Vérifier les mises à jour des données</button></div>
+  <div class="section-title">Mesure en partie</div><div class="card">${measureBlock()}</div>
   <div class="section-title">À savoir</div><div class="card"><ul class="list-plain">${m.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>
   <div class="section-title">Sources</div><div class="card"><ul class="list-plain">${m.sources.map((s) => `<li><a href="${esc(s.url)}" style="color:var(--violet)">${esc(s.name)}</a> <span class="dim">${esc(s.date)}</span></li>`).join("")}</ul></div>
   <div class="section-title">Installer sur le téléphone</div><div class="card"><ul class="list-plain"><li><b>iPhone</b> : Safari › Partager › « Sur l'écran d'accueil ».</li><li><b>Android</b> : Chrome › ⋮ › « Installer l'application ».</li><li>Ouvre-la une fois en ligne : ensuite elle marche sans Internet.</li></ul></div>
   <p class="note">Assistant manuel : il ne lit aucune donnée du jeu et n'automatise aucune action. TFT Quick Coach n'est pas approuvé par Riot Games. Icônes et noms © Riot Games.</p>`;
 }
 
+// ---------------------------------------------------------------- Mode « En partie »
+const play = makePlay({
+  E: () => E, U: () => U, db: () => db, G, store, view, save,
+  inputFromGame, decisionCard, pivotCard, toast: (m) => toast(m),
+  rerender: () => rerender(),
+  setCompLevel: (id, lvl) => { view.compLevel[id] = lvl; },
+  // Statut des données sur l'écran En partie (seulement s'il n'est pas « à jour »)
+  offlineBadge: () => (dataState.source === "network" && navigator.onLine ? "" : `${dataBadge()} `),
+});
+
+// Mesure du temps de conseil (Plus › Données › Mesure) : ouverture → conseil, et toucher → conseil
+const MEASURE_KEY = "tqc:measures";
+function recordMeasure(kind, ms) {
+  if (!store.ui.measure) return;
+  try {
+    const list = JSON.parse(localStorage.getItem(MEASURE_KEY) || "[]");
+    list.push({ kind, ms: Math.round(ms), ts: Date.now() });
+    localStorage.setItem(MEASURE_KEY, JSON.stringify(list.slice(-200)));
+  } catch { /* */ }
+}
+function measureAfterPaint(kind, t0) {
+  requestAnimationFrame(() => requestAnimationFrame(() => recordMeasure(kind, performance.now() - t0)));
+}
+
 // ---------------------------------------------------------------- Routage et rendu
 function route() {
   const h = location.hash || "#/flex";
   const [, name, arg] = h.split("/");
-  return { name: name || "flex", arg: arg ? decodeURIComponent(arg) : null };
+  return { name: name || "play", arg: arg ? decodeURIComponent(arg) : null };
 }
 // États accessibles : boutons sélectionnés (aria-pressed), cases Unlock (checkbox), onglets
 function a11y() {
-  $app.querySelectorAll(".chips button.chip, .seg button, .lvl-tabs button, .state-btns button, .dir-grid .dir, .items-grid .ico-btn[data-act='item'], .pick, .cmp-btn, .fav, .place-btns button").forEach((b) => {
+  $app.querySelectorAll(".pseg, .pchip, .ptool, .cbtn, .chips button.chip, .seg button, .lvl-tabs button, .state-btns button, .dir-grid .dir, .items-grid .ico-btn[data-act='item'], .pick, .cmp-btn, .fav, .place-btns button").forEach((b) => {
     b.setAttribute("aria-pressed", b.classList.contains("on") ? "true" : "false");
   });
   $app.querySelectorAll(".check").forEach((b) => { b.setAttribute("role", "checkbox"); b.setAttribute("aria-checked", b.classList.contains("on") ? "true" : "false"); });
@@ -656,18 +712,31 @@ function render({ keepScroll = false } = {}) {
   else if (name === "coach") html = viewCoach();
   else if (name === "unlocks") html = viewUnlocks();
   else if (name === "plus") html = viewPlus();
-  else html = viewFlex();
+  else if (name === "flex") html = viewFlex();
+  else html = play.viewPlay();
   // Garder le focus clavier sur le même bouton après une mise à jour
   const f = document.activeElement;
   const focusKey = !fresh && f && $app.contains(f) && f.dataset ? ["act", "v", "f", "i", "input"].map((k) => f.dataset[k] != null ? `[data-${k}="${CSS.escape(f.dataset[k])}"]` : "").join("") : "";
-  $app.innerHTML = `<div class="view${fresh ? " fade" : ""}">${html}</div>`;
-  if (focusKey) $app.querySelector(focusKey)?.focus({ preventScroll: true });
-  const tab = { comp: "comps", aug: "plus", pivot: "coach" }[name] || name;
+  const current = $app.firstElementChild;
+  if (!fresh && current && current.querySelector("[data-part]")) {
+    const tpl = document.createElement("template");
+    tpl.innerHTML = html;
+    const next = [...tpl.content.querySelectorAll("[data-part]")];
+    const parts = new Map([...current.querySelectorAll("[data-part]")].map((el) => [el.dataset.part, el]));
+    if (next.length === parts.size && next.every((el) => parts.has(el.dataset.part))) {
+      for (const el of next) { const old = parts.get(el.dataset.part); if (old.outerHTML !== el.outerHTML) old.replaceWith(el); }
+    } else $app.innerHTML = `<div class="view">${html}</div>`;
+  } else $app.innerHTML = `<div class="view${fresh ? " fade" : ""}">${html}</div>`;
+  if (focusKey && !$app.contains(document.activeElement)) $app.querySelector(focusKey)?.focus({ preventScroll: true });
+  const tab = { comp: "comps", aug: "plus", pivot: "play", coach: "play" }[name] || name;
   document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("on", a.dataset.tab === tab));
   if (keepScroll) window.scrollTo(0, y);
-  else if (view.restore) { window.scrollTo(0, view.scroll[location.hash || "#/flex"] || 0); view.restore = false; }
+  else if (view.restore) { window.scrollTo(0, view.scroll[location.hash || "#/play"] || 0); view.restore = false; }
   else window.scrollTo(0, 0);
   a11y();
+  // Stage actif visible dans la bande des stages
+  const on = $app.querySelector(".pstages-row .pchip.on");
+  if (on) { const row = on.parentElement; row.scrollLeft = Math.max(0, on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2); }
 }
 const rerender = () => render({ keepScroll: true });
 
@@ -682,6 +751,9 @@ $app.addEventListener("click", async (ev) => {
   const el = ev.target.closest("[data-act]");
   if (!el) return;
   const { act, v, f } = el.dataset;
+  const t0 = performance.now();
+  if (play.handle(act, el)) { if (act === "ptool" || act === "pcraft" || act === "pstage") measureAfterPaint(act, t0); return; }
+  if (["dir", "comp+", "comp-", "item", "set", "champ", "contest", "pick", "unlock", "reset-flex"].includes(act)) store.pushUndo();
   const g = G();
   switch (act) {
     case "go": {
@@ -694,7 +766,7 @@ $app.addEventListener("click", async (ev) => {
     case "back": {
       const here = location.hash;
       const { name } = route();
-      const target = view.returnTo[here] || PARENT[name] || "#/flex";
+      const target = view.returnTo[here] || PARENT[name] || "#/play";
       if (name === "aug" && !view.returnTo[here]) { store.ui.plusTab = "aug"; store.saveUi(); }
       view.restore = true;
       location.hash = target;
@@ -727,8 +799,10 @@ $app.addEventListener("click", async (ev) => {
     }
     case "contest": g.contested = g.contested.includes(v) ? g.contested.filter((x) => x !== v) : [...g.contested, v]; break;
     case "pick": g.compId = v || null; break;
+    case "measure": store.ui.measure = !store.ui.measure; store.saveUi(); rerender(); return;
+    case "measure-clear": try { localStorage.removeItem(MEASURE_KEY); } catch { /* */ } rerender(); return;
     case "pivfrom": view.pivotFrom = v; rerender(); return;
-    case "use-comp": g.compId = v; g.style = null; save(); store.ui.coachTab = "transition"; store.saveUi(); location.hash = "#/coach"; return;
+    case "use-comp": store.pushUndo(); g.compId = v; g.style = null; g.done = []; save(); location.hash = "#/play"; toast(`${E.comp(v)?.name} est ta compo · ↶ pour annuler`); return;
     case "unlock": g.unlocked = g.unlocked.includes(v) ? g.unlocked.filter((x) => x !== v) : [...g.unlocked, v]; break;
     case "fav": store.toggleFav(v); rerender(); return;
     case "clvl": view.compLevel[el.dataset.id] = v === "early" || v === "quest" ? v : Number(v); rerender(); return;
@@ -764,6 +838,14 @@ $app.addEventListener("toggle", (ev) => {
 
 $app.addEventListener("input", (ev) => {
   const el = ev.target;
+  if (el.dataset.input === "playAugQuery") {
+    view.playAugQuery = el.value;
+    const pos = el.selectionStart;
+    rerender();
+    const again = $app.querySelector('[data-input="playAugQuery"]');
+    again?.focus(); again?.setSelectionRange(pos, pos);
+    return;
+  }
   if (el.dataset.input === "augQuery") {
     view.augQuery = el.value;
     const pos = el.selectionStart;
@@ -789,6 +871,7 @@ window.addEventListener("hashchange", () => render());
     return;
   }
   render();
+  if (route().name === "play") measureAfterPaint("ouverture (à froid)", 0);
   try { if (sessionStorage.getItem("tqc:updated")) { sessionStorage.removeItem("tqc:updated"); toast("Appli mise à jour"); } } catch { /* */ }
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     const hadController = !!navigator.serviceWorker.controller;

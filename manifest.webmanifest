@@ -3,7 +3,7 @@
  "short_name": "TFT Coach",
  "description": "Assistant de décision TFT Set 19, hors ligne.",
  "lang": "fr",
- "start_url": "./#/flex",
+ "start_url": "./#/play",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
