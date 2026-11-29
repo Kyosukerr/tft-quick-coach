@@ -270,7 +270,7 @@ try {
 
   // Audit P2 : comparer 3 augments
   await evaluate("(() => { const i = document.querySelector('[data-input=augQuery]'); if (i) { i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); } })()");
-  for (const n of ["Sword Overflow", "Wand Overflow", "Light Up the Sky"]) await click(`.cmp-btn[data-v="${n}"]`);
+  for (const n of ["Sword Overflow", "Wand Overflow", "Counting Stars"]) await click(`.cmp-btn[data-v="${n}"]`);
   const cmpTxt = await text();
   check(/PRENDS/.test(cmpTxt) && /INCONNU/.test(cmpTxt), "P2 : comparaison de 3 augments (choix + effet inconnu signalé)");
   await shot("15-p2-compare", true);
@@ -387,7 +387,7 @@ try {
   // 6. Trois augments dont un incertain, recherche anglais / français / mot-clé
   await tap('[data-act="sheet"][data-v="aug"]');
   const search = async (q) => { await evaluate(`(() => { const i = document.querySelector('[data-input=playAugQuery]'); i.value = ${JSON.stringify(q)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`); await sleep(80); };
-  await search("sky"); await tap('.sheet [data-act="cmp"][data-v="Light Up the Sky"]');
+  await search("counting"); await tap('.sheet [data-act="cmp"][data-v="Counting Stars"]');
   await search("prêt"); check(/Advanced Loan/.test(await text()), "Partie 6 : recherche par nom français (« prêt » → Advanced Loan)");
   await search("épée"); await tap('.sheet [data-act="cmp"][data-v="Sword Overflow"]');
   await search("roll"); await tap('.sheet [data-act="cmp"][data-v="Commerce Core"]');
@@ -453,7 +453,7 @@ try {
   await send("Page.navigate", { url: BASE + "#/comps" }); await sleep(1500);
   check(await evaluate("navigator.serviceWorker.controller !== null || navigator.serviceWorker.ready.then(() => true)"), "Service Worker actif");
   await sleep(2500);
-  const cached = await evaluate("caches.open('tqc-v8').then(c => c.keys()).then(k => k.length)");
+  const cached = await evaluate("caches.open('tqc-v9').then(c => c.keys()).then(k => k.length)");
   check(cached > 150, `Cache hors ligne rempli (${cached} fichiers)`);
   await send("Network.enable");
   await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });

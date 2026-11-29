@@ -1,5 +1,17 @@
 # Passation — TFT Quick Coach
 
+## État de reprise — 29/11/2026 (nuit, suite 2), Claude Code (Opus 5.5) : catalogue complet des augments
+
+- **Ticket** : impossible de trouver « Dig on This » pour choisir une compo d'après le premier augment. Cause : `augments.json` ne contenait que les 63 augments cités par les guides.
+- **Données** : `tools/set19_augments.py` (appelé par `build_assets.py`) ajoute tout le Set 19 PBE : 353 augments (tftraits.com pour liste, rang, rounds, catégorie, icône ; blitz.gg pour texte et trait lié). Champs ajoutés : `tier`, `tierFr`, `rounds`, `cats`, `trait` (nom de `traits.json`), `hero` (id de champion, 7 augments héros), `champions` donnés, `pbe` (texte PBE). Confiance « texte PBE » pour les profils déduits ; les 63 profils relus à la main sont gardés. Cache des pages dans `tools/.cache/`.
+- **Corrigé en route** : « Advanced Loan » / « Advanced Loan+ » (et Booster Pack, Champ Delivery, Heroic Grab Bag, Spreading Roots) avaient le même id : la variante + était inaccessible. Ids désormais avec « plus ».
+- **Moteur** : `searchAugments` (nom anglais ou français, trait, héros, mot-clé ; sans accents). `fitFor` : augment héros → compos qui jouent ce champion (+6 si cœur, +3 si plateau, −4 sinon) ; trait gradué selon le nombre d'unités. `augmentInfo` renvoie `traitPool`.
+- **UI** : Plus › Augments : filtres Trait / Héros, badges trait ou héros, rang et rounds sur la fiche. Coach : « Mon augment » devient une recherche (sans recherche : augments de trait et de héros). Partie › Augments : « Compos pour X » sous la comparaison, un toucher pour jouer la compo.
+- **Tests** : `npm test` 49/49 (catalogue complet, recherche, Dig on This → compos Jazz, augments héros). Exemple d'effet inconnu : « Counting Stars » (au lieu de Light Up the Sky, qui a maintenant son texte). `tests/ui_smoke.mjs` mis à jour mais **non relancé** dans cette session.
+- **Plusieurs augments (même session)** : la partie garde `augments` (jusqu'à 3, ordre de prise) au lieu d'`augment` ; migration automatique de l'ancien champ (`store.js`). `scoreComps` additionne les augments ; l'emblème du trait donné compte pour une unité. `augmentPlan(c, noms)` : palier du trait, porteur de l'emblème (unité hors trait, le moins d'objets prévus), unités données (plateau final ou transition), objets donnés (porteur prévu), héros. Carte « Avec tes augments » dans Flex (nouveau sélecteur d'augments), Coach › Transition et fiche compo. Partie › Augments : section « Pris » + « Je prends » sur chaque choix comparé → compos, carte du plan et lien plateau / objets ; les augments pris figurent dans la ligne d'hypothèses et comptent dans la comparaison des suivants. Exemple : Dig on This + Management Track → Goth Baddie (Jazz 3, Manager 3 avec l'emblème sur Bard, Warmog's sur Dr. Mundo). `npm test` 51/51.
+- Service Worker `tqc-v9`.
+
+
 ## État de reprise — 29/11/2026 (nuit), Claude Code (Opus 5.5) : retest du mode « En partie »
 
 - **P0 (audit)** : avec Ionic Spazz, 4-2, plateau faible et 0 or, « Contesté » proposait un pivot à 10 or (`bestPivot` tolérait or + 10).

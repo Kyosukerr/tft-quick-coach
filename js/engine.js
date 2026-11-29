@@ -196,7 +196,7 @@ export function createEngine(db) {
     const owned = new Map((input.champs || []).map((c) => [c.id, c.stars || 1]));
     const contested = new Set(input.contested || []);
     const contestedCarries = new Set([...contested].flatMap((id) => comp(id) ? coreUnits(comp(id)).slice(0, 2) : []));
-    const aug = input.augment ? augmentProfile(input.augment) : null;
+    const augs = augNames(input).map(augmentProfile);
     const avail = availability(input);
 
     const results = [];
@@ -238,10 +238,12 @@ export function createEngine(db) {
       }
       if (owned.size) reasons.push(`Champions gardés : ${kept}/${owned.size}`);
 
-      // Augment
-      if (aug) {
-        const fit = aug.fitFor(c);
-        if (fit > 0) { score += fit; reasons.push(`Augment ${input.augment}`); } else if (fit < 0) score += fit;
+      // Augments pris (jusqu'à 3) : chacun compte, un augment inutile pénalise
+      if (augs.length) {
+        const fits = augs.map((a) => [a.name, a.fitFor(c)]);
+        score += fits.reduce((t, [, f]) => t + f, 0);
+        const helps = fits.filter(([, f]) => f > 0).map(([n]) => n);
+        if (helps.length) reasons.push(`Augment${helps.length > 1 ? "s" : ""} ${helps.join(" + ")}`);
       }
       // Unités clés verrouillées : la compo reste une cible, mais passe après ce qui est jouable
       const lockedCore = roles(c).filter((r) => r.role !== "holder" && !avail(r.u)).map((r) => r);
@@ -371,11 +373,20 @@ export function createEngine(db) {
     const completedGiven = (a.items || []).filter((i) => item(i)?.kind === "completed");
     const econ = [...new Set((a.gains || []).map((x) => ECON_LABEL[x.type]).filter(Boolean))];
     const traitName = a.trait || null;
+    const hero = a.hero || null;
+    const emblem = !!traitName && new RegExp(`${traitName.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")} Emblem`, "i").test(a.desc || "");
+    const givenItems = db.items.filter((i) => i.kind === "completed" && (a.desc || "").includes(i.name)).map((i) => i.name);
 
     function fitFor(c) {
       let s = 0;
       if (c.augments?.includes(name)) s += 4;
-      if (traitName) s += traitUnits(c, traitName) >= 3 ? 5 : -4;
+      if (traitName) {
+        const n = traitUnits(c, traitName) + (emblem ? 1 : 0);
+        s += n >= 3 ? 5 + Math.min(n - 3, 3) * 0.5 : n === 2 ? 1 : -4;
+      }
+      // Augment héros : transforme une unité précise, utile seulement si la compo la joue
+      if (hero) s += coreUnits(c).slice(0, 3).includes(hero) ? 6 : c.board.includes(hero) ? 3 : -4;
+      if (!traitName && !hero) s += Math.min(1.5, (a.champions || []).filter((id) => c.board.includes(id)).length * 0.5);
       if (gives.length) {
         const d = componentDemand(c);
         s += gives.some((p) => (d.get(p) || 0) >= 3) ? 2 : -1.5;
@@ -386,7 +397,49 @@ export function createEngine(db) {
       if (/level 9|late game|5-cost/.test(desc) && c.style === "fast9") s += 1.5;
       return s;
     }
-    return { ...a, gives, completedGiven, econ, trait: traitName, fitFor };
+    return { ...a, gives, completedGiven, econ, trait: traitName, hero, emblem, givenItems, fitFor };
+  }
+  const augNames = (input = {}) => [...new Set((input.augments || (input.augment ? [input.augment] : [])).filter(Boolean))].slice(0, 3);
+
+  // Ce que les augments pris changent pour une compo : palier du trait, porteur de l'emblème,
+  // unités et objets donnés, héros. Règles de l'appli, pas un guide.
+  function augmentPlan(c, names = []) {
+    const lines = [];
+    const planned = new Map(roles(c).map((r) => [r.u, r.items.length]));
+    const takenHolders = new Set();
+    for (const name of [...new Set(names)].filter(Boolean)) {
+      const p = augmentProfile(name);
+      const out = [];
+      if (p.hero) {
+        const u = unit(p.hero);
+        out.push(c.board.includes(p.hero) ? `${u.name} devient sa version héros : garde-le dans le plateau${coreUnits(c).slice(0, 3).includes(p.hero) ? ", c'est une unité clé" : ""}.` : `${u.name} n'est pas dans ${c.name} : augment peu utile ici.`);
+      }
+      if (p.trait) {
+        const n = traitUnits(c, p.trait);
+        const bp = traitByName.get(p.trait)?.breakpoints || [];
+        const total = n + (p.emblem ? 1 : 0);
+        const tier = bp.filter((b) => b <= total).pop();
+        let txt = `${p.trait} : ${n} unité${n > 1 ? "s" : ""} dans le plateau final${p.emblem ? " + l'emblème" : ""} → ${tier ? `palier ${tier} actif` : "palier non atteint"} (paliers ${bp.join("/")}).`;
+        if (p.emblem) {
+          const holder = c.board.filter((id) => !unit(id).traits.includes(p.trait) && !takenHolders.has(id) && id !== "smeech")
+            .sort((x, y) => (planned.get(x) || 0) - (planned.get(y) || 0) || unit(y).cost - unit(x).cost)[0];
+          if (holder) { takenHolders.add(holder); txt += ` Emblème ${p.trait} sur ${unit(holder).name} (pas ${p.trait}, emplacement d'objet libre).`; }
+        }
+        out.push(txt);
+      }
+      const given = p.champions || [];
+      if (given.length && !p.hero) {
+        const inB = given.filter((id) => c.board.includes(id)), outB = given.filter((id) => !c.board.includes(id));
+        out.push([inB.length ? `${inB.map((id) => unit(id).name).join(", ")} : fait${inB.length > 1 ? "nt" : ""} partie du plateau final` : "",
+          outB.length ? `${outB.map((id) => unit(id).name).join(", ")} : unité${outB.length > 1 ? "s" : ""} de transition, à vendre une fois remplacée${outB.length > 1 ? "s" : ""}` : ""].filter(Boolean).join(" ; ") + ".");
+      }
+      for (const it of p.givenItems) {
+        const r = roles(c).find((x) => x.items.includes(it));
+        out.push(r ? `${it} : sur ${unit(r.u).name}, déjà prévu dans la compo.` : `${it} : sur ${unit((c.tank || c.carry).u).name} faute de porteur prévu.`);
+      }
+      if (out.length) lines.push({ aug: name, kind: p.kind, fit: p.fitFor(c), lines: out });
+    }
+    return lines;
   }
   const traitUnits = (c, t) => c.board.filter((id) => unit(id)?.traits.includes(t)).length;
 
@@ -399,18 +452,32 @@ export function createEngine(db) {
     const econText = p.confidence === "inconnu" ? "Effet inconnu : impact non évaluable." : p.econ.length ? `Apporte : ${gainTxt.join(" ; ")}.` : gainTxt.length ? `Donne : ${gainTxt.join(" ; ")}. Pas d'or, d'XP ni de champion.` : "Pas d'effet direct sur l'économie.";
     let transition = "Neutre pour les transitions.";
     if (p.transforms) transition = p.transforms;
+    else if (p.hero) transition = `Engage vers ${unit(p.hero)?.name || p.hero} : la compo doit le jouer.`;
     else if (p.trait) transition = `Engage vers ${p.trait} : pivot plus coûteux ensuite.`;
     else if (p.gives.length) transition = `Donne ${p.gives.map((g) => item(g)?.fr || g).join(", ")} : oriente vers les compos qui utilisent ce composant.`;
     else if (p.completedGiven.length) transition = `Donne ${p.completedGiven.join(", ")} : choisis un porteur qui l'utilise.`;
     else if (p.econ.length) transition = "Garde toutes les options ouvertes (augment d'économie).";
     const when = [];
+    if (p.hero) when.push(`Tu peux jouer ${unit(p.hero)?.name || p.hero} dans ta compo.`);
     if (p.trait) when.push(`Tu as déjà 2-3 unités ${p.trait} ou leurs objets.`);
     if (p.gives.length) when.push(`Tes objets vont vers ${good.slice(0, 2).map((x) => x.comp.name).join(" / ") || "une compo qui utilise ce composant"}.`);
     if (p.econ.includes("actualisations")) when.push("Tu joues reroll ou tu vas rouler beaucoup.");
     if (p.econ.includes("XP")) when.push("Tu veux monter vite (Fast 8 / Fast 9).");
     if (p.conditions) when.unshift(p.conditions);
     if (!when.length) when.push("Choix flexible : bon quand ta direction n'est pas encore fixée.");
-    return { aug: p, good, bad, econText, transition, when };
+    // Unités du trait ou héros : piste quand aucune compo intégrée n'est construite autour
+    const traitPool = p.trait ? db.champions.filter((u) => u.traits.includes(p.trait)).map((u) => u.id) : [];
+    return { aug: p, good, bad, econText, transition, when, traitPool };
+  }
+
+  // Recherche d'augment : nom anglais ou français, trait, héros, mot-clé ; sans accents ni casse
+  const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  function searchAugments(q, list = db.augments) {
+    const t = norm(q.trim());
+    if (!t) return list;
+    const hit = (a) => [a.name, a.fr, a.trait, a.hero && unit(a.hero)?.name, ...(a.terms || [])].some((x) => norm(x).includes(t));
+    const starts = (a) => norm(a.name).startsWith(t) || norm(a.fr).startsWith(t) ? 0 : 1;
+    return list.filter(hit).sort((a, b) => starts(a) - starts(b));
   }
 
   // Comparer les augments proposés (jusqu'à 3) pour la partie en cours.
@@ -418,11 +485,12 @@ export function createEngine(db) {
   function compareAugments(names, input = {}) {
     // Même référence pour tous : la compo choisie, sinon la meilleure compo jouable sans augment
     const auto = !input.compId;
-    const ranked0 = auto ? scoreComps({ ...input, augment: null }) : [];
+    const taken = augNames(input);
+    const ranked0 = auto ? scoreComps({ ...input, augments: taken, augment: null }) : [];
     const target = input.compId ? comp(input.compId) : (ranked0.find((r) => r.playable) || ranked0[0])?.comp || null;
     const rows = names.filter(Boolean).slice(0, 3).map((name) => {
       const p = augmentProfile(name);
-      const ranked = scoreComps({ ...input, augment: name });
+      const ranked = scoreComps({ ...input, augments: [...taken.filter((x) => x !== name), name].slice(-3), augment: null });
       const best = ranked.find((r) => r.playable) || ranked[0];
       const fitTarget = target ? p.fitFor(target) : null;
       const fitBest = best ? p.fitFor(best.comp) : 0;
@@ -845,7 +913,7 @@ export function createEngine(db) {
   return {
     unit, item, comp, roles, coreUnits, isStar3, activeTraits, nonUniqueActive, boardAtLevel, earlyBoard, positions,
     scoreComps, itemFit, craftPlan, augmentProfile, augmentInfo, rollLevel, transition, pivots, componentDemand, wantedItems,
-    COMPONENTS, availability, smeechRoute, holderFor, itemBreakdown, compareAugments,
+    COMPONENTS, availability, smeechRoute, holderFor, itemBreakdown, compareAugments, searchAugments, augmentPlan, augNames,
     rollPlan, craftAdvice, recipeOf, bestPivot, placementAdvice, THREATS, defaultLevel,
   };
 }

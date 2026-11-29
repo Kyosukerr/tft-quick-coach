@@ -170,7 +170,7 @@ function compCard(c, { rank = null, reasons = null, input = null } = {}) {
 
 function inputFromGame() {
   const g = G();
-  return { dirs: g.dirs, components: g.components, items: g.items, champs: g.champs, augment: g.augment, contested: g.contested, unlocked: g.unlocked, stage: g.stage, level: g.level, hp: g.hp, gold: g.gold, state: g.state };
+  return { dirs: g.dirs, components: g.components, items: g.items, champs: g.champs, augments: g.augments, contested: g.contested, unlocked: g.unlocked, stage: g.stage, level: g.level, hp: g.hp, gold: g.gold, state: g.state };
 }
 
 // ---------------------------------------------------------------- Vue : Quick Flex
@@ -183,7 +183,7 @@ function personalNote(input) {
   if (input.champs.length) bits.push(input.champs.length + " champion(s)");
   if (input.unlocked.length) bits.push(input.unlocked.length + " débloqué(s)");
   if (input.contested.length) bits.push(input.contested.length + " contestée(s)");
-  if (input.augment) bits.push(input.augment);
+  if (input.augments?.length) bits.push(input.augments.join(" + "));
   return bits;
 }
 function flexAction(input) {
@@ -234,6 +234,8 @@ function viewFlex() {
   <div class="dir-grid">${DIRECTIONS.map((d) => `<button class="dir ${g.dirs.includes(d.id) ? "on" : ""}" data-act="dir" data-v="${d.id}">${svg(DIR_ICONS[d.id])}${esc(d.label)}</button>`).join("")}</div>
   <div class="section-title">Tes composants</div>
   ${componentPicker()}
+  ${augPicker()}
+  ${fa.best ? augPlanCard(fa.best.comp) : ""}
   <div class="section-title">${has || perso.length ? "Jouables maintenant" : "Top 3 (sans critère : tier list)"}</div>
   ${ranked.map((r, i) => `<div class="card" style="padding:0;border:0;background:none">${compCard(r.comp, { rank: i + 1, reasons: r.reasons })}<div class="card" style="margin-top:-6px;border-top-left-radius:0;border-top-right-radius:0">${compFacts(r, input)}${r.playable ? "" : `<div class="note" style="color:var(--warn)">Cible : il faut d'abord ${esc(r.blockers.join(", "))}.</div>`}</div></div>`).join('<div class="spacer"></div>')}
   ${fa.target && !ranked.includes(fa.target) ? `<div class="section-title">Cible si tu stabilises / débloques</div>${compCard(fa.target.comp, { reasons: [`Il faut ${fa.target.blockers.join(", ")}`] })}` : ""}
@@ -296,6 +298,7 @@ function viewComp(id) {
   <button class="fav ${store.favs.includes(c.id) ? "on" : ""}" data-act="fav" data-v="${c.id}" aria-label="Favori">★</button></div>
   <div class="spacer"></div>
   <div class="row"><button class="btn grow" data-act="use-comp" data-v="${c.id}">Jouer cette compo</button><button class="btn danger" data-act="go" data-v="#/pivot/${c.id}">Contesté</button></div>
+  ${augPlanCard(c)}
 
   <div class="section-title">Plateau</div>
   <div class="lvl-tabs">${levels.map(([k, l]) => `<button class="${k === key ? "on" : ""}" data-act="clvl" data-id="${c.id}" data-v="${k}">${l}</button>`).join("")}</div>
@@ -454,8 +457,20 @@ function champPicker() {
 }
 function augPicker() {
   const g = G();
-  return `<details class="collapse" ${store.ui.openAug ? "open" : ""} data-key="openAug"><summary><div class="section-title">Mon augment <span class="dim">${g.augment ? esc(g.augment) : "facultatif"}</span></div></summary>
-  <div class="chips">${db.augments.map((a) => `<button class="chip sm ${g.augment === a.name ? "on" : ""}" data-act="set" data-f="augment" data-v="${esc(a.name)}">${esc(a.name)}</button>`).join("")}</div></details>`;
+  const q = view.coachAugQuery || "";
+  const mine = g.augments;
+  const list = (q ? E.searchAugments(q) : db.augments.filter((a) => a.kind === "héros" || (a.kind === "trait" && a.trait))).filter((a) => !mine.includes(a.name)).slice(0, 16);
+  return `<details class="collapse" ${store.ui.openAug ? "open" : ""} data-key="openAug"><summary><div class="section-title">Mes augments <span class="dim">${mine.length ? `${mine.length}/3 · ${esc(mine.join(" + "))}` : "facultatif"}</span></div></summary>
+  ${mine.length ? `<div class="chips" style="margin-bottom:8px">${mine.map((n) => `<button class="chip sm on" data-act="aug" data-v="${esc(n)}" aria-label="Retirer ${esc(n)}">✓ ${esc(n)} ✕</button>`).join("")}</div>` : ""}
+  <input class="search" type="search" placeholder="Nom, trait (Jazz…), héros (Sett…) ou mot-clé" value="${esc(q)}" data-input="coachAugQuery" autocomplete="off">
+  <div class="chips" style="margin-top:8px">${list.map((a) => `<button class="chip sm" data-act="aug" data-v="${esc(a.name)}" ${mine.length >= 3 ? "disabled" : ""}>${esc(a.name)}${a.trait || a.hero ? ` <span class="dim">· ${esc(a.hero ? E.unit(a.hero)?.name : a.trait)}</span>` : ""}</button>`).join("") || `<span class="dim">Aucun augment.</span>`}</div>
+  <div class="note">${mine.length >= 3 ? "3 augments choisis : retires-en un pour en changer." : q ? "Touche un augment pour l'ajouter (jusqu'à 3, dans l'ordre où tu les prends)." : `Sans recherche : augments de trait et de héros. Tape un nom pour les ${db.augments.length} augments.`}</div></details>`;
+}
+// Ce que tes augments changent pour une compo (trait, emblème, unités et objets donnés)
+function augPlanCard(c, names = G().augments) {
+  const plan = names.length ? E.augmentPlan(c, names) : [];
+  if (!plan.length) return "";
+  return `<div class="section-title">Avec tes augments</div><div class="card">${plan.map((x) => `<div class="action"><span class="tag ${x.fit > 0 ? "buy" : x.fit < 0 ? "sell" : "plan"}">${x.fit > 0 ? "SERT" : x.fit < 0 ? "PEU UTILE" : "NEUTRE"}</span><div class="grow"><b>${esc(x.aug)}</b>${x.lines.map((l) => `<div style="font-size:13px">${esc(l)}</div>`).join("")}</div></div>`).join("")}<div class="note">Calcul de l'appli d'après le texte PBE des augments.</div></div>`;
 }
 function contestPicker() {
   const g = G();
@@ -474,6 +489,7 @@ function coachTransition() {
   const crafted = r.craft.plan;
   out += `<div class="section-title">Ta direction</div>
   ${compCard(c, { reasons: r.ranked.find((x) => x.comp.id === c.id)?.reasons })}
+  ${augPlanCard(c)}
   ${others.length ? `<div class="chips" style="margin-top:8px"><span class="dim" style="align-self:center">Autres options :</span>${others.map((o) => `<button class="chip sm" data-act="pick" data-v="${o.comp.id}">${esc(o.comp.name)}</button>`).join("")}${g.compId ? `<button class="chip sm" data-act="pick" data-v="">Auto</button>` : ""}</div>` : ""}
   <div class="spacer"></div>
   <div class="card">
@@ -544,7 +560,7 @@ function viewPlus() {
 }
 
 function augKind(a) {
-  return { "éco": "econ", "objets": "items", "combat": "combat", "trait": "trait", "augment": "econ" }[a.kind] || "combat";
+  return { "éco": "econ", "objets": "items", "combat": "combat", "trait": "trait", "héros": "hero", "augment": "econ" }[a.kind] || "combat";
 }
 function compareCard() {
   const names = store.ui.augCompare || [];
@@ -560,26 +576,29 @@ function compareCard() {
 }
 function plusAugments() {
   const f = store.ui.augFilter || "all";
-  const q = view.augQuery.trim().toLowerCase();
-  const filters = [["all", "Tous"], ["econ", "Éco"], ["items", "Objets"], ["combat", "Combat"], ["trait", "Trait / Set 19"]];
-  const list = db.augments.filter((a) => (f === "all" || augKind(a) === f) && (!q || a.name.toLowerCase().includes(q) || (a.desc || "").toLowerCase().includes(q)));
-  return `<div class="spacer"></div><input class="search" type="search" placeholder="Rechercher un augment" value="${esc(view.augQuery)}" data-input="augQuery" autocomplete="off">
+  const filters = [["all", "Tous"], ["trait", "Trait"], ["hero", "Héros"], ["econ", "Éco"], ["items", "Objets"], ["combat", "Combat"]];
+  const list = E.searchAugments(view.augQuery, db.augments.filter((a) => f === "all" || augKind(a) === f));
+  return `<div class="spacer"></div><input class="search" type="search" placeholder="Nom anglais ou français, trait, héros" value="${esc(view.augQuery)}" data-input="augQuery" autocomplete="off">
   <div class="spacer"></div><div class="chips">${filters.map(([k, l]) => `<button class="chip sm ${f === k ? "on" : ""}" data-act="ui" data-f="augFilter" data-v="${k}">${l}</button>`).join("")}</div>
   <div class="section-title">Comparer mes choix</div>${compareCard()}
-  <div class="section-title">Catalogue</div><div id="aug-list">${list.map((a) => { const inCmp = (store.ui.augCompare || []).includes(a.name); return `<div class="aug-row"><button class="comp-card" data-act="go" data-v="#/aug/${a.id}">${a.icon ? `<img class="aug-ico" src="${a.icon}" alt="">` : `<span class="aug-ico ph">S19</span>`}<span class="grow"><h3 style="font-size:15px">${esc(a.name)}</h3><div class="meta">${esc((a.desc || a.note || "").slice(0, 90))}${(a.desc || "").length > 90 ? "…" : ""}</div></span><span class="chev">›</span></button><button class="cmp-btn ${inCmp ? "on" : ""}" data-act="cmp" data-v="${esc(a.name)}" aria-label="${inCmp ? "Retirer de" : "Ajouter à"} la comparaison : ${esc(a.name)}">${inCmp ? "✓" : "⊕"}</button></div>`; }).join("") || `<div class="empty">Aucun augment.</div>`}</div>
-  <p class="note">${db.augments.length} augments : ceux recommandés par les guides des compos intégrées. Textes du jeu en anglais (CommunityDragon) ; valeurs à vérifier au patch 19.1.</p>`;
+  <div class="section-title">Catalogue</div><div id="aug-list">${list.map((a) => { const inCmp = (store.ui.augCompare || []).includes(a.name); return `<div class="aug-row"><button class="comp-card" data-act="go" data-v="#/aug/${a.id}">${a.icon ? `<img class="aug-ico" src="${a.icon}" alt="" loading="lazy">` : `<span class="aug-ico ph">S19</span>`}<span class="grow"><h3 style="font-size:15px">${esc(a.name)}${augTag(a)}</h3><div class="meta">${esc((a.desc || a.note || "").slice(0, 90))}${(a.desc || "").length > 90 ? "…" : ""}</div></span><span class="chev">›</span></button><button class="cmp-btn ${inCmp ? "on" : ""}" data-act="cmp" data-v="${esc(a.name)}" aria-label="${inCmp ? "Retirer de" : "Ajouter à"} la comparaison : ${esc(a.name)}">${inCmp ? "✓" : "⊕"}</button></div>`; }).join("") || `<div class="empty">Aucun augment.</div>`}</div>
+  <p class="note">${list.length} sur ${db.augments.length} augments du Set 19 (PBE). Textes du jeu en anglais (tftraits.com, blitz.gg, CommunityDragon) ; valeurs à vérifier au patch 19.1.</p>`;
+}
+function augTag(a) {
+  const t = a.hero ? `Héros · ${E.unit(a.hero)?.name || a.hero}` : a.trait ? a.trait : "";
+  return t ? ` <span class="badge">${esc(t)}</span>` : "";
 }
 
 function viewAug(id) {
   const a = db.augments.find((x) => x.id === id);
   if (!a) return `<div class="empty">Augment introuvable.</div>`;
   const info = E.augmentInfo(a.name);
-  const selected = G().augment === a.name;
+  const selected = G().augments.includes(a.name);
   return `<button class="back" data-act="back">‹ Retour</button>
-  <div class="row">${a.icon ? `<img class="aug-ico" style="width:56px;height:56px" src="${a.icon}" alt="">` : `<span class="aug-ico ph" style="width:56px;height:56px">S19</span>`}<div class="grow"><h2>${esc(a.name)}</h2>${a.set19 ? `<span class="badge warn">Set 19 · effet non vérifié</span>` : ""}</div></div>
+  <div class="row">${a.icon ? `<img class="aug-ico" style="width:56px;height:56px" src="${a.icon}" alt="">` : `<span class="aug-ico ph" style="width:56px;height:56px">S19</span>`}<div class="grow"><h2>${esc(a.name)}</h2>${a.fr && a.fr !== a.name ? `<div class="dim">${esc(a.fr)}</div>` : ""}${a.tierFr ? `<span class="badge">${esc(a.tierFr)}</span> ` : ""}${a.rounds?.length ? `<span class="badge">${esc(a.rounds.join(" · "))}</span> ` : ""}${augTag(a)}${a.set19 ? `<span class="badge warn">Set 19 · effet non vérifié</span>` : ""}</div></div>
   <div class="spacer"></div>
-  <div class="row"><button class="btn grow ${selected ? "ghost" : ""}" data-act="set" data-f="augment" data-v="${esc(a.name)}">${selected ? "✓ C'est mon augment (retirer)" : "C'est mon augment"}</button><button class="btn ghost" data-act="cmp" data-v="${esc(a.name)}">${(store.ui.augCompare || []).includes(a.name) ? "✓ Comparé" : "⊕ Comparer"}</button></div>
-  <div class="section-title">Effet</div><div class="card">${a.desc ? `<div>${esc(a.desc)}</div><div class="note">Texte du jeu (anglais), valeurs du client actuel.</div>` : `<div class="muted">${esc(a.note || "Effet non disponible.")}</div>`}</div>
+  <div class="row"><button class="btn grow ${selected ? "ghost" : ""}" data-act="aug" data-v="${esc(a.name)}" ${!selected && G().augments.length >= 3 ? "disabled" : ""}>${selected ? "✓ Je l'ai pris (retirer)" : "Je l'ai pris"}</button><button class="btn ghost" data-act="cmp" data-v="${esc(a.name)}">${(store.ui.augCompare || []).includes(a.name) ? "✓ Comparé" : "⊕ Comparer"}</button></div>
+  <div class="section-title">Effet</div><div class="card">${a.desc ? `<div>${esc(a.desc)}</div><div class="note">Texte du jeu (anglais), ${a.confidence === "texte PBE" ? "client PBE du Set 19" : "valeurs du client actuel"}.</div>${a.pbe && a.pbe !== a.desc ? `<div class="note">Texte PBE : ${esc(a.pbe)}</div>` : ""}` : `<div class="muted">${esc(a.note || "Effet non disponible.")}</div>`}</div>
   <div class="section-title">Ce qu'il fait <span class="badge ${a.confidence === "inconnu" ? "warn" : "good"}">${esc(a.confidence || "inconnu")}</span></div><div class="card"><dl class="kv">
     <dt>Type</dt><dd>${esc(a.kind || "—")}</dd>
     <dt>Gains</dt><dd>${a.gains?.length ? `<ul class="list-plain">${a.gains.map((x) => `<li>${esc(x.type)} : ${esc(x.value || "")}${x.when ? ` <span class="dim">(${esc(x.when)})</span>` : ""}</li>`).join("")}</ul>` : "aucun gain direct"}</dd>
@@ -588,8 +607,8 @@ function viewAug(id) {
   <div class="section-title">Impact</div><div class="card"><dl class="kv"><dt>Économie</dt><dd>${esc(info.econText)}</dd><dt>Transitions</dt><dd>${esc(info.transition)}</dd></dl></div>
   <div class="section-title">Intéressant quand…</div><div class="card"><ul class="list-plain">${info.when.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>
   <div class="section-title">Compos compatibles</div>
-  ${info.good.slice(0, 5).map((x) => compCard(x.comp, { reasons: [x.listed ? "Recommandé par le guide" : "Compatible", ...(info.aug.trait ? [info.aug.trait] : [])] })).join("") || `<div class="card dim">Aucune compo intégrée ne l'utilise particulièrement.</div>`}
-  ${info.bad.length ? `<div class="section-title">Compos à éviter</div><div class="card"><div class="chips">${info.bad.slice(0, 8).map((x) => `<button class="chip sm" data-act="go" data-v="#/comp/${x.comp.id}">${esc(x.comp.name)}</button>`).join("")}</div><div class="note">${info.aug.trait ? `Pas assez d'unités ${esc(info.aug.trait)}.` : "N'utilisent pas ce que l'augment donne."}</div></div>` : ""}`;
+  ${info.good.slice(0, 5).map((x) => compCard(x.comp, { reasons: [x.listed ? "Recommandé par le guide" : "Compatible", ...(info.aug.trait ? [info.aug.trait] : []), ...(info.aug.hero ? [E.unit(info.aug.hero)?.name] : [])] })).join("") || `<div class="card dim">Aucune compo intégrée ne le met en valeur.${info.traitPool.length ? ` Unités ${esc(info.aug.trait)} : ${info.traitPool.map((id) => esc(E.unit(id).name)).join(", ")}.` : ""}${info.aug.hero ? ` Aucune compo intégrée ne joue ${esc(E.unit(info.aug.hero)?.name)}.` : ""}</div>`}
+  ${info.bad.length ? `<div class="section-title">Compos à éviter</div><div class="card"><div class="chips">${info.bad.slice(0, 8).map((x) => `<button class="chip sm" data-act="go" data-v="#/comp/${x.comp.id}">${esc(x.comp.name)}</button>`).join("")}</div><div class="note">${info.aug.hero ? `Ne jouent pas ${esc(E.unit(info.aug.hero)?.name)}.` : info.aug.trait ? `Pas assez d'unités ${esc(info.aug.trait)}.` : "N'utilisent pas ce que l'augment donne."}</div></div>` : ""}`;
 }
 
 const TIERS = ["Iron", "Bronze", "Silver", "Gold", "Platinum", "Emerald", "Diamond", "Master"];
@@ -659,7 +678,7 @@ function plusData() {
 // ---------------------------------------------------------------- Mode « En partie »
 const play = makePlay({
   E: () => E, U: () => U, db: () => db, G, store, view, save,
-  inputFromGame, decisionCard, pivotCard, toast: (m) => toast(m),
+  inputFromGame, decisionCard, pivotCard, augPlanCard, toast: (m) => toast(m),
   rerender: () => rerender(),
   setCompLevel: (id, lvl) => { view.compLevel[id] = lvl; },
   // Statut des données sur l'écran En partie (seulement s'il n'est pas « à jour »)
@@ -778,6 +797,7 @@ $app.addEventListener("click", async (ev) => {
       store.saveUi(); rerender(); return;
     }
     case "cmp-clear": store.ui.augCompare = []; store.saveUi(); rerender(); return;
+    case "aug": g.augments = g.augments.includes(v) ? g.augments.filter((x) => x !== v) : [...g.augments, v].slice(0, 3); view.coachAugQuery = ""; break;
     case "dir": g.dirs = g.dirs.includes(v) ? g.dirs.filter((x) => x !== v) : [...g.dirs, v]; break;
     case "comp+": if (g.components.length < 12) g.components.push(v); break;
     case "comp-": g.components.splice(Number(el.dataset.i), 1); break;
@@ -787,7 +807,6 @@ $app.addEventListener("click", async (ev) => {
       const num = ["hp", "level", "gold"].includes(f);
       const val = num ? Number(v) : v;
       g[f] = g[f] === val ? null : val;
-      if (f === "augment") store.ui.openAug = false;
       break;
     }
     case "champ": {
@@ -843,6 +862,14 @@ $app.addEventListener("input", (ev) => {
     const pos = el.selectionStart;
     rerender();
     const again = $app.querySelector('[data-input="playAugQuery"]');
+    again?.focus(); again?.setSelectionRange(pos, pos);
+    return;
+  }
+  if (el.dataset.input === "coachAugQuery") {
+    view.coachAugQuery = el.value;
+    const pos = el.selectionStart;
+    rerender();
+    const again = $app.querySelector('[data-input="coachAugQuery"]');
     again?.focus(); again?.setSelectionRange(pos, pos);
     return;
   }

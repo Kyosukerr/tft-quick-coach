@@ -78,6 +78,7 @@ export function makePlay(ctx) {
     if (!g.state) bits.push("plateau ?");
     if (!g.champs.length) bits.push("étoiles non saisies");
     if (g.stale) bits.push(`PV et or de ${g.stage} à vérifier`);
+    if (g.augments.length) bits.unshift(`augments : ${g.augments.join(" + ")}`);
     return `<div data-part="hyp" class="phyp">${ctx.offlineBadge()}${bits.length ? "Hypothèses : " + bits.map(esc).join(" · ") : "Toutes les infos utiles sont saisies."}</div>`;
   }
 
@@ -203,25 +204,38 @@ export function makePlay(ctx) {
       ${g.compId ? `<div class="spacer"></div><button class="btn ghost full" data-act="pcomp" data-v="">Laisser l'appli choisir</button>` : ""}`;
   }
 
-  function augMatches(q) {
-    const n = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-    const t = n(q.trim());
-    return db().augments.filter((a) => !t || n(a.name).includes(t) || n(a.fr).includes(t) || (a.terms || []).some((x) => n(x).includes(t)));
-  }
+  const augMatches = (q) => E().searchAugments(q);
   function sheetAug() {
     const names = store.ui.augCompare || [];
     const list = augMatches(view.playAugQuery || "").slice(0, 12);
     const cmp = names.length ? E().compareAugments(names, { ...input(), compId: G().compId }) : null;
     const top = cmp ? cmp.rows.find((r) => r.name === cmp.pick) : null;
-    return `<h3>Mes 3 augments</h3>
+    const mine = G().augments;
+    return `<h3>Augments</h3>
+      <div class="section-title">Pris <span class="dim">${mine.length}/3</span></div>
+      ${mine.length ? `<div class="chips">${mine.map((n) => `<button class="chip sm on" data-act="paug" data-v="${esc(n)}" aria-label="Retirer ${esc(n)}">✓ ${esc(n)} ✕</button>`).join("")}</div>${augComps(mine)}` : `<p class="note">Touche « Je prends » sur l'augment choisi : l'appli en déduit la compo, le plateau et les objets.</p>`}
+      <div class="section-title">Choix proposés</div>
       ${cmp ? `<div class="presult dec-${top ? "LEVEL_UP" : ""}" style="min-height:0">
         <div class="pact">${top ? `PRENDS · ${esc(top.name)}` : "Pas de différence nette"}</div>
         ${top ? `<div class="pline">${esc(top.pros[0] || "")}${top.cons[0] ? ` · compromis : ${esc(top.cons[0])}` : ""}</div>` : ""}
-        ${cmp.rows.map((r) => `<div class="pline"><button class="link-btn" data-act="cmp" data-v="${esc(r.name)}" aria-label="Retirer ${esc(r.name)}">✕</button> <b>${esc(r.name)}</b>${r.profile.fr ? ` <span class="dim">(${esc(r.profile.fr)})</span>` : ""}${r.known ? "" : ' <span class="badge warn">PBE · effet incertain</span>'}</div>`).join("")}
+        ${cmp.rows.map((r) => `<div class="pline"><button class="link-btn" data-act="cmp" data-v="${esc(r.name)}" aria-label="Retirer ${esc(r.name)}">✕</button> <b>${esc(r.name)}</b>${r.profile.fr ? ` <span class="dim">(${esc(r.profile.fr)})</span>` : ""}${r.known ? "" : ' <span class="badge warn">PBE · effet incertain</span>'} <button class="chip sm" data-act="paug" data-v="${esc(r.name)}" ${mine.length >= 3 ? "disabled" : ""}>Je prends</button></div>`).join("")}
         <div class="note">${cmp.target ? `${cmp.auto ? "Comparé à" : "Pour"} ${esc(cmp.target.name)}` : ""}</div></div>` : `<p class="note">Cherche et touche les 3 augments proposés.</p>`}
-      <input class="search" type="search" placeholder="Nom anglais, français ou mot-clé (épée, or, roll…)" value="${esc(view.playAugQuery || "")}" data-input="playAugQuery" autocomplete="off">
+      <input class="search" type="search" placeholder="Nom anglais, français, trait, héros ou mot-clé" value="${esc(view.playAugQuery || "")}" data-input="playAugQuery" autocomplete="off">
       <div class="chips" style="margin-top:8px">${list.map((a) => `<button class="chip sm ${names.includes(a.name) ? "on" : ""}" data-act="cmp" data-v="${esc(a.name)}">${esc(a.name)}${a.fr && a.fr !== a.name ? ` · ${esc(a.fr)}` : ""}</button>`).join("")}</div>
       ${names.length ? `<button class="link-btn" data-act="cmp-clear">Vider la comparaison</button>` : ""}`;
+  }
+
+  // Compos pour les augments pris (le premier oriente la partie : trait, héros, objets…)
+  function augComps(names) {
+    const g = G();
+    const ranked = E().scoreComps({ ...input(), compId: null, augments: names });
+    const fits = (r) => names.some((n) => E().augmentProfile(n).fitFor(r.comp) > 0);
+    const list = ranked.filter(fits).slice(0, 3);
+    const best = list[0]?.comp;
+    const pools = names.map((n) => E().augmentInfo(n)).filter((i) => i.traitPool.length && !i.good.length);
+    return `${list.length ? `<div class="chips" style="margin-top:8px">${list.map((x, i) => `<button class="chip ${g.compId === x.comp.id ? "on" : ""}" data-act="pcomp" data-v="${x.comp.id}">${i === 0 ? "★ " : ""}${esc(x.comp.name)}${x.playable ? "" : " · cible"}</button>`).join("")}</div>` : `<p class="note">Aucune compo intégrée ne met ces augments en valeur.</p>`}
+      ${pools.map((i) => `<p class="note">Unités ${esc(i.aug.trait)} : ${i.traitPool.map((id) => esc(E().unit(id).name)).join(", ")}.</p>`).join("")}
+      ${best ? `${ctx.augPlanCard(best, names)}<button class="link-btn" data-act="go" data-v="#/comp/${best.id}">Plateau et objets de ${esc(best.name)}</button>` : ""}`;
   }
 
   function sheetQuests() {
@@ -292,6 +306,7 @@ export function makePlay(ctx) {
         break;
       case "pdetails": view.showDetails = !view.showDetails; break;
       case "pplay": mutate((g2) => { g2.compId = v; g2.style = null; g2.tool = "roll"; g2.done = []; }); ctx.toast("Pivot joué · ↶ pour annuler"); break;
+      case "paug": mutate((g2) => { g2.augments = g2.augments.includes(v) ? g2.augments.filter((x) => x !== v) : [...g2.augments, v].slice(0, 3); }); store.ui.augCompare = []; ctx.store.saveUi(); break;
       case "pcomp": mutate((g2) => { g2.compId = v || null; g2.style = null; g2.done = []; }); view.sheet = null; break;
       case "pnew": if (confirm("Nouvelle partie : effacer compo, stage, objets, champions et déblocages ? (favoris conservés)")) { ctx.store.resetGame(); view.craftSel = []; view.sheet = null; view.showDetails = false; } break;
       case "undo": if (store.undo()) ctx.toast("Dernière saisie annulée"); break;

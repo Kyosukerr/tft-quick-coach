@@ -11,13 +11,20 @@ function write(k, v) {
 }
 
 export const newGame = () => ({
-  dirs: [], components: [], items: [], champs: [], augment: null, contested: [],
+  dirs: [], components: [], items: [], champs: [], augments: [], contested: [],
   stage: null, level: null, hp: null, gold: null, state: null, style: null, compId: null, unlocked: [],
   tool: "roll", done: [], stale: false,
 });
 
+// Ancienne partie : un seul augment (« augment ») → liste « augments »
+const migrate = (g) => {
+  if (!Array.isArray(g.augments)) g.augments = g.augment ? [g.augment] : [];
+  delete g.augment;
+  return g;
+};
+
 export const store = {
-  game: Object.assign(newGame(), read("game", {})),
+  game: migrate(Object.assign(newGame(), read("game", {}))),
   favs: read("favs", []),
   history: read("history", []),
   rank: read("rank", { tier: "Gold", division: "II", lp: 0, goal: "Diamond" }),
@@ -34,7 +41,7 @@ export const store = {
     const last = this.undoStack.pop();
     write("undo", this.undoStack);
     if (!last) return false;
-    this.game = Object.assign(newGame(), JSON.parse(last));
+    this.game = migrate(Object.assign(newGame(), JSON.parse(last)));
     this.saveGame();
     return true;
   },

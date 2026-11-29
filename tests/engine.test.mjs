@@ -258,13 +258,63 @@ t("P1.4 : paliers cohérents avec les textes (K/DA 21, Ionic Spark 10 marqués P
 // --- Audit P2 : augments structurés
 t("P2 : chaque augment a un profil structuré et une confiance", () => {
   for (const a of db.augments) {
-    assert.ok(["éco", "objets", "combat", "trait", "augment"].includes(a.kind), a.name);
+    assert.ok(["éco", "objets", "combat", "trait", "héros", "augment"].includes(a.kind), a.name);
     assert.ok(Array.isArray(a.gains) && "transforms" in a && "conditions" in a, a.name);
-    assert.ok(["texte du jeu", "inconnu"].includes(a.confidence), a.name);
+    assert.ok(["texte du jeu", "texte PBE", "inconnu"].includes(a.confidence), a.name);
+    if (a.trait) assert.ok(db.traits.some((t) => t.name === a.trait), `${a.name} : trait ${a.trait}`);
+    if (a.hero) assert.ok(E.unit(a.hero), `${a.name} : héros ${a.hero}`);
     for (const c of a.components) assert.ok(E.COMPONENTS.includes(c), `${a.name} : ${c}`);
     for (const i of a.items) assert.ok(E.item(i), `${a.name} : ${i}`);
   }
-  assert.equal(db.augments.find((a) => a.name === "Light Up the Sky").confidence, "inconnu");
+  assert.equal(db.augments.find((a) => a.name === "Light Up the Sky").confidence, "texte PBE");
+});
+t("catalogue Set 19 complet : augments hors guides, traits et héros", () => {
+  assert.ok(db.augments.length >= 350, db.augments.length);
+  assert.equal(db.augments.filter((a) => a.kind === "héros").length, 7);
+  const dig = db.augments.find((a) => a.name === "Dig on This");
+  assert.equal(dig.trait, "Jazz"); assert.deepEqual(dig.champions, ["lucian", "galio"]);
+  assert.equal(new Set(db.augments.map((a) => a.id)).size, db.augments.length);
+});
+t("recherche d'augment : nom, casse, trait, héros, français", () => {
+  assert.equal(E.searchAugments("dig on")[0].name, "Dig on This");
+  assert.ok(E.searchAugments("JAZZ").some((a) => a.name === "Dig on This"));
+  assert.ok(E.searchAugments("sett").some((a) => a.name === "Punch Line"));
+  assert.ok(E.searchAugments("épée").length > 0);
+});
+t("premier augment de trait → compos qui jouent ce trait", () => {
+  const info = E.augmentInfo("Dig on This");
+  assert.ok(info.good.length >= 2);
+  for (const x of info.good) assert.ok(x.comp.board.filter((u) => E.unit(u).traits.includes("Jazz")).length >= 3, x.comp.id);
+  const top = E.scoreComps({ augment: "Dig on This" }).slice(0, 3).map((r) => r.comp.id);
+  assert.ok(top.some((id) => info.good.some((x) => x.comp.id === id)), top.join());
+});
+t("plusieurs augments : Dig on This + Management Track → Goth Baddie (3 Jazz + 2 Manager)", () => {
+  const r = E.scoreComps({ augments: ["Dig on This", "Management Track"] });
+  assert.equal(r[0].comp.id, "goth-baddie");
+  assert.ok(r[0].reasons.some((x) => x.includes("Dig on This") && x.includes("Management Track")), r[0].reasons.join());
+  // Les deux augments comptent : le score dépasse celui d'un seul
+  const one = E.scoreComps({ augments: ["Dig on This"] }).find((x) => x.comp.id === "goth-baddie");
+  assert.ok(r[0].score > one.score);
+  const plan = E.augmentPlan(E.comp("goth-baddie"), ["Dig on This", "Management Track"]);
+  const mt = plan.find((x) => x.aug === "Management Track").lines.join(" ");
+  assert.match(mt, /palier 3 actif/); assert.match(mt, /Emblème Manager sur/); assert.match(mt, /Warmog's Armor : sur Dr\. Mundo/);
+  const holder = mt.match(/Emblème Manager sur ([^(]+) \(/)[1].trim();
+  assert.ok(!E.unit(E.comp("goth-baddie").board.find((id) => E.unit(id).name === holder)).traits.includes("Manager"));
+  assert.match(plan.find((x) => x.aug === "Dig on This").lines.join(" "), /Jazz : 3 unités/);
+});
+t("augments pris comptés dans la comparaison des suivants ; ancien champ « augment » accepté", () => {
+  assert.deepEqual(E.augNames({ augment: "Dig on This" }), ["Dig on This"]);
+  assert.equal(E.augNames({ augments: ["A", "B", "C", "D"] }).length, 3);
+  const r = E.compareAugments(["Management Track", "Sword Overflow"], { augments: ["Dig on This"] });
+  assert.equal(r.target.id, "goth-baddie");
+  assert.equal(r.pick, "Management Track");
+});
+t("augment héros → seulement les compos qui jouent ce champion", () => {
+  for (const a of db.augments.filter((x) => x.hero)) {
+    const info = E.augmentInfo(a.name);
+    for (const x of info.good) assert.ok(x.comp.board.includes(a.hero), `${a.name} : ${x.comp.id}`);
+    for (const x of info.bad) assert.ok(!x.comp.board.includes(a.hero) || x.fit < 0, `${a.name} : ${x.comp.id}`);
+  }
 });
 t("P2 : Pandora's Bench = transformation du banc + or, pas « champions »", () => {
   const info = E.augmentInfo("Pandora's Bench");
@@ -272,10 +322,10 @@ t("P2 : Pandora's Bench = transformation du banc + or, pas « champions »", () 
   assert.ok(/transforment/.test(info.transition));
 });
 t("P2 : comparer 3 augments selon la compo visée", () => {
-  const r = E.compareAugments(["Sword Overflow", "Wand Overflow", "Light Up the Sky"], { compId: "foxtrot-ahri" });
+  const r = E.compareAugments(["Sword Overflow", "Wand Overflow", "Counting Stars"], { compId: "foxtrot-ahri" });
   assert.equal(r.rows.length, 3);
   assert.equal(r.pick, "Wand Overflow");
-  assert.ok(r.rows.find((x) => x.name === "Light Up the Sky").cons.includes("effet inconnu"));
+  assert.ok(r.rows.find((x) => x.name === "Counting Stars").cons.includes("effet inconnu"));
   const r2 = E.compareAugments(["Sword Overflow", "Wand Overflow"], { compId: "draven-viego" });
   assert.equal(r2.pick, "Sword Overflow");
 });
@@ -351,10 +401,10 @@ t("Partie 5 : contesté avec objets saisis → pivot qui les utilise, coût mini
   if (!poor.best) assert.ok(poor.stabilize);
 });
 t("Partie 6 : 3 augments dont un incertain → incertitude signalée, choix justifié", () => {
-  const r = E.compareAugments(["Sword Overflow", "Light Up the Sky", "Commerce Core"], { compId: "draven-viego", stage: "3-2" });
-  const unk = r.rows.find((x) => x.name === "Light Up the Sky");
+  const r = E.compareAugments(["Sword Overflow", "Counting Stars", "Commerce Core"], { compId: "draven-viego", stage: "3-2" });
+  const unk = r.rows.find((x) => x.name === "Counting Stars");
   assert.ok(!unk.known && unk.cons.includes("effet inconnu"));
-  assert.ok(r.pick && r.pick !== "Light Up the Sky");
+  assert.ok(r.pick && r.pick !== "Counting Stars");
   assert.ok(r.rows.find((x) => x.name === r.pick).pros.length);
 });
 t("Placement : déplacements sur le plateau, au plus 2, cases valides", () => {
