@@ -3,22 +3,68 @@
  "dataStatus": "PBE",
  "patch": "PBE 19.1 (build 19.1.0.6018196 du 23/11/2026) — lancement officiel prévu le 2/12/2026",
  "updated": "2026-11-29",
- "version": 1,
+ "version": 2,
  "notes": [
   "Données PBE : coûts, paliers et quêtes de déblocage peuvent changer au patch 19.1 du 2 décembre.",
-  "Statut de déblocage contesté pour Nasus, Renata Glasc, Galio et Syndra (tft.ninja : à débloquer ; tftsense : débloqués d'office).",
+  "Déblocages : 32 annoncés par Riot. Nasus, Renata Glasc, Galio et Syndra sont contestés (tft.ninja : à débloquer) et considérés disponibles par défaut.",
   "Plateaux par niveau : ouverture et plateau final issus des guides ; niveaux intermédiaires construits par l'appli.",
   "Positions sur le plateau indicatives (front/arrière selon le rôle), pas copiées d'un guide.",
   "Recettes et icônes d'objets : objets standards actuels (CommunityDragon) ; le Set 19 n'y est pas encore extrait.",
   "Portraits : icônes League of Legends ou d'anciens sets TFT du même personnage."
  ],
  "sources": [
-  {"name": "tft.ninja — unités Set 19 (fichiers PBE)", "url": "https://tft.ninja/sets/19/units", "date": "2026-11-24"},
-  {"name": "tftsense.gg — champions et traits", "url": "https://tftsense.gg/study-hall/tft-set-19-champions-and-traits/", "date": "2026-11-19"},
-  {"name": "SenseOS — traits Set 19", "url": "https://senseos.gg/guides/tft/set-19-traits/", "date": "2026-11-20"},
-  {"name": "SenseOS — déblocages Set 19", "url": "https://senseos.gg/guides/tft/set-19-unlocks/", "date": "2026-11-20"},
-  {"name": "tftcoach.com — Set 19", "url": "https://tftcoach.com/set-19", "date": "2026-11-23"},
-  {"name": "TFTAcademy — compos Set 19 (PBE)", "url": "https://tftacademy.com/tierlist/comps/set19", "date": "2026-11-29"},
-  {"name": "CommunityDragon — objets, augments, icônes", "url": "https://raw.communitydragon.org/latest/cdragon/tft/en_us.json", "date": "2026-11-25"}
- ]
+  {
+   "name": "tft.ninja — unités Set 19 (fichiers PBE)",
+   "url": "https://tft.ninja/sets/19/units",
+   "date": "2026-11-24"
+  },
+  {
+   "name": "tftsense.gg — champions et traits",
+   "url": "https://tftsense.gg/study-hall/tft-set-19-champions-and-traits/",
+   "date": "2026-11-19"
+  },
+  {
+   "name": "SenseOS — traits Set 19",
+   "url": "https://senseos.gg/guides/tft/set-19-traits/",
+   "date": "2026-11-20"
+  },
+  {
+   "name": "SenseOS — déblocages Set 19",
+   "url": "https://senseos.gg/guides/tft/set-19-unlocks/",
+   "date": "2026-11-20"
+  },
+  {
+   "name": "tftcoach.com — Set 19",
+   "url": "https://tftcoach.com/set-19",
+   "date": "2026-11-23"
+  },
+  {
+   "name": "TFTAcademy — compos Set 19 (PBE)",
+   "url": "https://tftacademy.com/tierlist/comps/set19",
+   "date": "2026-11-29"
+  },
+  {
+   "name": "CommunityDragon — objets, augments, icônes",
+   "url": "https://raw.communitydragon.org/latest/cdragon/tft/en_us.json",
+   "date": "2026-11-25"
+  }
+ ],
+ "dataVersion": "19.1-pbe-2026-11-23",
+ "lockedCount": {
+  "official": 32,
+  "contested": 4,
+  "note": "Riot (17/11) annonce 32 champions à débloquer ; Nasus, Renata Glasc, Galio et Syndra sont listés à débloquer par tft.ninja (PBE 23/11) seulement."
+ },
+ "history": [
+  {
+   "dataVersion": "19.1-pbe-2026-11-23",
+   "date": "2026-11-29",
+   "changes": "Première version PBE, puis audit : statut et source pour chaque déblocage, 4 déblocages contestés considérés disponibles, palier K/DA 21 (PBE)."
+  }
+ ],
+ "launchCheck": {
+  "status": "à faire",
+  "when": "après le patch 19.1 du 2/12/2026",
+  "what": "Comparer coûts, traits, paliers et déblocages avec le client live et les notes de patch Riot ; passer dataStatus à live."
+ }
 }

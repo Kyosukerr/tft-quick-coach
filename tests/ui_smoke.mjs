@@ -14,7 +14,7 @@ const port = 9333;
 const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), "tqc-chrome-"))}`, "--no-first-run", "--hide-scrollbars", "about:blank"], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-let ws, id = 0;
+let ws, id = 0, interceptor = null;
 const pending = new Map();
 const errors = [];
 function send(method, params = {}) {
@@ -55,7 +55,8 @@ try {
     if (msg.id && pending.has(msg.id)) { pending.get(msg.id).resolve(msg.result || {}); pending.delete(msg.id); }
     if (msg.method === "Runtime.exceptionThrown") errors.push(msg.params.exceptionDetails.exception?.description);
     if (msg.method === "Runtime.consoleAPICalled" && msg.params.type === "error") errors.push(msg.params.args.map((a) => a.value || a.description).join(" "));
-    if (msg.method === "Log.entryAdded" && msg.params.entry.level === "error") errors.push(msg.params.entry.text + " " + (msg.params.entry.url || ""));
+    if (msg.method === "Log.entryAdded" && msg.params.entry.level === "error" && !/503|tqc-test/.test(msg.params.entry.text + msg.params.entry.url)) errors.push(msg.params.entry.text + " " + (msg.params.entry.url || ""));
+    if (msg.method === "Fetch.requestPaused" && interceptor) interceptor(msg.params);
   };
   await send("Runtime.enable"); await send("Log.enable"); await send("Page.enable");
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
@@ -93,9 +94,9 @@ try {
   await click('[data-act="ui"][data-v="roll"]');
   await click('[data-act="set"][data-f="stage"][data-v="4-2"]');
   await click('[data-act="set"][data-f="state"][data-v="stable"]');
-  const act1 = await evaluate("document.querySelector('.decision .act')?.textContent");
+  const act1 = await evaluate("document.querySelector('#action-bar .ab-act')?.textContent");
   await click('[data-act="set"][data-f="hp"][data-v="20"]');
-  const act2 = await evaluate("document.querySelector('.decision .act')?.textContent");
+  const act2 = await evaluate("document.querySelector('#action-bar .ab-act')?.textContent");
   check(act1 && act2 && act1 !== act2, `Roll/Level : décision change avec les PV (${act1} → ${act2})`);
   await shot("04-roll");
 
@@ -141,7 +142,7 @@ try {
   await click('[data-act="set"][data-f="state"][data-v="lose"]');
   await click('[data-act="set"][data-f="style"][data-v="fast9"]');
   await click('[data-act="set"][data-f="gold"][data-v="0"]');
-  const a0 = await evaluate("document.querySelector('.decision .act').textContent");
+  const a0 = await evaluate("document.querySelector('#action-bar .ab-act').textContent");
   const k0 = await evaluate("document.querySelector('.decision').textContent");
   check(a0 === "SAVE GOLD" && !/Garde au moins 40/.test(k0), `P0.1 : 4-2 Fast 9 0 or → ${a0}, sans « garde 40 »`);
   await shot("11-p0-zero-gold");
@@ -164,16 +165,65 @@ try {
   check(await evaluate("document.querySelectorAll('.hex.filled').length === 9"), "P0.3 : 9 unités sur le plateau de quête");
   await shot("13-p0-smeech", true);
 
+  // Audit P1.1 : carte d'action en haut, mise à jour rapide sans fondu
+  await evaluate("localStorage.clear(); location.hash = '#/flex'");
+  await send("Page.reload"); await sleep(1200);
+  const t0 = await evaluate("performance.now()");
+  await click('[data-act="dir"][data-v="AP"]');
+  await click('[data-act="comp+"][data-v="Needlessly Large Rod"]');
+  const dt = (await evaluate("performance.now()")) - t0;
+  const bar = await evaluate("(() => { const b = document.getElementById('action-bar'); const r = b.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, txt: b.textContent }; })()");
+  check(bar.bottom < 330 && /Joue|Vise/.test(bar.txt), `P1.1 : conseil Flex visible en haut (bas de carte à ${Math.round(bar.bottom)} px) en 2 interactions`);
+  check(dt < 3000, `P1.1 : 2 interactions → conseil en ${Math.round(dt)} ms (< 3 s, Chrome Mac)`);
+  check(!(await evaluate("document.querySelector('.view').classList.contains('fade')")), "P1.1 : pas de fondu ni de vue recréée visible après une saisie");
+  check(/composants compatibles 1\/1 · recettes 0/i.test(await text()), "P1.2 : composants compatibles / recettes distingués");
+  await send("Page.navigate", { url: BASE + "#/coach" }); await sleep(600);
+  await click('[data-act="ui"][data-v="roll"]');
+  await click('[data-act="set"][data-f="stage"][data-v="4-2"]');
+  await click('[data-act="set"][data-f="state"][data-v="stable"]');
+  const cbar = await evaluate("(() => { const b = document.getElementById('action-bar'); return { bottom: b.getBoundingClientRect().bottom, act: b.querySelector('.ab-act')?.textContent }; })()");
+  check(cbar.act && cbar.bottom < 300, `P1.1 : décision Coach en haut (${cbar.act})`);
+  await evaluate("window.scrollTo(0, 900)");
+  await click('[data-act="set"][data-f="gold"][data-v="0"]');
+  const stuck = await evaluate("(() => { const b = document.getElementById('action-bar').getBoundingClientRect(); return b.top >= 0 && b.top < 60; })()");
+  check(stuck, "P1.1 : carte d'action collée en haut pendant le défilement");
+  await shot("14-p1-actionbar");
+
+  // Audit P1.3 : consulter un pivot ne change pas la compo active
+  await evaluate("(() => { const g = JSON.parse(localStorage.getItem('tqc:game') || '{}'); g.compId = 'ionic-spazz'; localStorage.setItem('tqc:game', JSON.stringify(g)); location.hash = '#/flex'; })()");
+  await send("Page.reload"); await sleep(1200);
+  await send("Page.navigate", { url: BASE + "#/pivot/goth-baddie" }); await sleep(700);
+  check((await text()).includes("Pivots depuis Goth Baddie"), "P1.3 : pivots de Goth Baddie affichés");
+  check(/Estimation/.test(await text()), "P1.3 : pivot sans saisie marqué comme estimation");
+  check((await evaluate("JSON.parse(localStorage.getItem('tqc:game')).compId")) === "ionic-spazz", "P1.3 : compo active intacte après consultation");
+
+  // Audit P1.5 : réponse 503 et publication partielle → dernier jeu validé
+  await evaluate("location.hash = '#/comps'");
+  await send("Network.enable");
+  await send("Network.setBypassServiceWorker", { bypass: true });
+  await send("Fetch.enable", { patterns: [{ urlPattern: "*data/comps.json*" }] });
+  interceptor = (pr) => send("Fetch.fulfillRequest", { requestId: pr.requestId, responseCode: 503, body: Buffer.from("down").toString("base64") });
+  await send("Page.reload"); await sleep(1500);
+  check(/compos|Flex|Direction/i.test(await text()) && /Secours/.test(await text()), "P1.5 : HTTP 503 → appli chargée avec les dernières données validées");
+  interceptor = (pr) => send("Fetch.fulfillRequest", { requestId: pr.requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "application/json" }], body: Buffer.from(JSON.stringify({ source: {}, comps: [{ id: "x", board: ["unite-inconnue"], carry: { u: "zeri", items: [] }, tank: { u: "zeri", items: [] } }] })).toString("base64") });
+  await send("Page.reload"); await sleep(1500);
+  check(/Secours/.test(await text()) && (await evaluate("document.querySelectorAll('.comp-card').length")) >= 3, "P1.5 : publication partielle incohérente refusée");
+  await send("Fetch.disable"); interceptor = null;
+  await send("Network.setBypassServiceWorker", { bypass: false });
+  await send("Page.reload"); await sleep(1500);
+  check(!/Secours/.test(await text()), "P1.5 : retour aux données réseau ensuite");
+
   // Persistance + hors ligne
   await send("Page.navigate", { url: BASE + "#/comps" }); await sleep(1500);
   check(await evaluate("navigator.serviceWorker.controller !== null || navigator.serviceWorker.ready.then(() => true)"), "Service Worker actif");
   await sleep(2500);
-  const cached = await evaluate("caches.open('tqc-v3').then(c => c.keys()).then(k => k.length)");
+  const cached = await evaluate("caches.open('tqc-v4').then(c => c.keys()).then(k => k.length)");
   check(cached > 150, `Cache hors ligne rempli (${cached} fichiers)`);
   await send("Network.enable");
   await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   await send("Page.reload"); await sleep(1500);
   check((await text()).includes("compositions"), "Hors ligne : l'appli se recharge");
+  check(/Hors ligne/.test(await text()), "Hors ligne : statut « Hors ligne · données » affiché");
   check(await evaluate("[...document.images].filter(i => i.complete && i.naturalWidth === 0).length === 0"), "Hors ligne : portraits affichés");
   await shot("10-offline");
   check(errors.length === 0, "Aucune erreur console" + (errors.length ? " : " + errors.join(" / ") : ""));

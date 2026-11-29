@@ -35,7 +35,7 @@ export function createEngine(db) {
 
   // --- Disponibilité (déblocages) --------------------------------------------------------
   // Une unité à débloquer n'est jouable que si elle est cochée « débloquée » ou déjà possédée.
-  // Statut « partiel » (sources contradictoires) : considérée jouable mais signalée comme incertaine.
+  // Statut « contesté » (sources contradictoires) : considérée jouable mais signalée comme incertaine.
   function availability(input = {}) {
     const unlocked = new Set(input.unlocked || []);
     const owned = new Set((input.champs || []).map((c) => c.id));
@@ -43,9 +43,9 @@ export function createEngine(db) {
       const u = unit(id);
       if (!u) return false;
       if (!u.unlock || owned.has(id) || unlocked.has(id)) return true;
-      return u.unlock.status === "partiel";
+      return u.unlock.status === "contesté";
     };
-    avail.uncertain = (id) => { const u = unit(id); return !!u?.unlock && u.unlock.status === "partiel" && !unlocked.has(id) && !owned.has(id); };
+    avail.uncertain = (id) => { const u = unit(id); return !!u?.unlock && u.unlock.status === "contesté" && !unlocked.has(id) && !owned.has(id); };
     return avail;
   }
   const ALL = Object.assign(() => true, { uncertain: () => false });
@@ -227,8 +227,8 @@ export function createEngine(db) {
       const fit = assignComponents(c, components);
       const useful = fit.useful;
       score += fit.score;
-      const totalItems = components.length + items.length;
-      if (totalItems) reasons.push(`Objets utiles : ${useful + ownedItemsHit.length}/${totalItems}`);
+      const itemsDetail = itemBreakdown(c, components, items, avail);
+      if (components.length + items.length) reasons.push(itemsDetail.text);
 
       // Champions possédés
       let kept = 0;
@@ -250,12 +250,43 @@ export function createEngine(db) {
       // Compo contestée voisine (même carry)
       if (coreUnits(c).slice(0, 2).some((u) => contestedCarries.has(u))) { score -= 4; reasons.push("Partage un carry contesté"); }
 
-      results.push({ comp: c, score, reasons, usefulComponents: useful, itemsHit: ownedItemsHit, kept });
+      // Faisabilité dans la situation (stage, PV, niveau, or) : « jouable maintenant » ou « cible »
+      const blockers = [];
+      const lockedKey = lockedCore.filter((r) => r.role === "carry" || r.role === "tank");
+      if (lockedKey.length) blockers.push(`débloquer ${lockedKey.map((r) => unit(r.u).name).join(" et ")}`);
+      const s = input.stage ? stageNum(input.stage) : null;
+      const hp = input.hp, gold = input.gold, lvl = input.level, state = input.state;
+      const low = hp != null && ((s != null && s >= 4.1 && hp <= 40) || hp <= 25);
+      const ownsCore = coreUnits(c).slice(0, 3).some((id) => owned.has(id));
+      if (c.style === "fast9" && (low || (state === "lose" && s != null && s >= 4.1))) { score -= 3; blockers.push("stabiliser avant un fast 9"); }
+      if (c.style === "fast9" && gold != null && gold < 30 && s != null && s >= 4.2) { score -= 2; blockers.push("reconstruire ton économie (fast 9)"); }
+      if (c.style.startsWith("reroll") && s != null && s >= 4.5 && !ownsCore) { score -= 2.5; blockers.push("trop tard pour un reroll sans ses unités"); }
+      if (c.style.startsWith("reroll") && lvl != null && lvl > STYLES[c.style].rollLevel + 1 && !ownsCore) { score -= 1.5; blockers.push("niveau déjà au-delà du reroll"); }
+      if (c.style === "fast8" && s != null && s >= 4.2 && lvl != null && lvl < 7 && gold != null && gold < 20) { score -= 1.5; blockers.push("atteindre le niveau 8"); }
+      if (low && c.diff === "difficile") score -= 1.5;
+      const playable = blockers.length === 0;
+
+      results.push({ comp: c, score, reasons, usefulComponents: useful, itemsHit: ownedItemsHit, itemsDetail, kept, playable, blockers });
     }
     results.sort((a, b) => b.score - a.score);
     return results;
   }
   const label = (d) => DIRECTIONS.find((x) => x.id === d)?.label || d;
+
+  // Objets : composants compatibles / recettes réalisables / objets complets déjà prêts
+  function itemBreakdown(c, components = [], items = [], avail = ALL) {
+    const compatible = assignComponents(c, components).useful;
+    const plan = craftPlan(c, components, items, avail).plan;
+    const recipes = plan.filter((p) => p.from === "craft").length;
+    const wanted = new Set(wantedItems(c).map((w) => w.name));
+    const ready = items.filter((i) => wanted.has(i)).length;
+    const parts = [];
+    if (components.length) parts.push(`composants compatibles ${compatible}/${components.length}`);
+    if (components.length) parts.push(`recettes ${recipes}`);
+    if (items.length) parts.push(`objets prêts ${ready}/${items.length}`);
+    const txt = parts.join(" · ");
+    return { compatible, recipes, ready, components: components.length, items: items.length, text: txt.charAt(0).toUpperCase() + txt.slice(1) };
+  }
 
   // Répartit les composants dans les objets idéaux de la compo (carry d'abord).
   function assignComponents(c, components) {
@@ -544,13 +575,28 @@ export function createEngine(db) {
   }
 
   // --- Pivots -----------------------------------------------------------------------------
+  // Familles d'objets : un objet n'est transférable que vers une compo qui joue sa famille
+  const FAMILY = { AD: "AD", CRIT: "AD", AS: "AS", AP: "AP", MANA: "AP", TANK: "TANK" };
+  const itemFamilies = (name) => new Set((item(name)?.tags || []).map((t) => FAMILY[t]).filter(Boolean));
+  function compFamilies(c) {
+    const f = new Set(["TANK"]);
+    for (const t of c.tags) { if (t === "BRUISER") f.add("AD"); else if (t !== "MIX") f.add(t); }
+    return f;
+  }
+
   function pivots(fromId, input = {}) {
     const from = comp(fromId);
     if (!from) return [];
     const owned = new Set((input.champs || []).map((x) => x.id));
     const base = owned.size ? owned : new Set(from.board);
     const avail = availability(input);
-    const fromItems = roles(from).flatMap((r) => r.items.map((name) => ({ name, role: r.role })));
+    const realItems = input.items || [];
+    const components = input.components || [];
+    const estimated = { units: !owned.size, items: !realItems.length && !components.length };
+    // Objets réels si saisis ; sinon objets idéaux de la compo de départ (estimation)
+    const fromItems = realItems.length ? realItems.map((name) => ({ name, role: null }))
+      : estimated.items ? roles(from).filter((r) => r.role !== "holder").flatMap((r) => r.items.map((name) => ({ name, role: r.role }))) : [];
+    const lvl = input.level ?? (input.stage ? defaultLevel(stageNum(input.stage), from.style) + 1 : 8);
     const out = [];
     for (const c of db.comps) {
       if (c.id === fromId || (input.contested || []).includes(c.id)) continue;
@@ -558,23 +604,34 @@ export function createEngine(db) {
       const kept = c.board.filter((id) => base.has(id));
       const newUnits = c.board.filter((id) => !base.has(id));
       const replaced = [...base].filter((id) => !c.board.includes(id));
-      const crole = roles(c);
+      const crole = roles(c).filter((r) => r.role !== "holder");
+      const fams = compFamilies(c);
       const transfers = [];
-      let itemScore = 0;
       for (const it of fromItems) {
-        const tags = item(it.name)?.tags || [];
         const direct = crole.find((r) => r.items.includes(it.name));
-        const target = direct || crole.find((r) => (it.role === "tank") === (r.role === "tank") && r.items.some((n) => (item(n)?.tags || []).some((t) => tags.includes(t))));
-        if (target) { transfers.push({ name: it.name, to: target.u, exact: !!direct }); itemScore += direct ? 2 : 1; }
-        else transfers.push({ name: it.name, to: null });
+        if (direct) { transfers.push({ name: it.name, to: direct.u, kind: "validé" }); continue; }
+        const f = itemFamilies(it.name);
+        const fits = [...f].some((x) => fams.has(x));
+        if (fits) {
+          const tankItem = f.has("TANK") && f.size === 1;
+          const holder = tankItem ? c.tank?.u : crole.find((r) => r.role !== "tank" && r.items.some((n) => [...itemFamilies(n)].some((x) => f.has(x))))?.u;
+          transfers.push({ name: it.name, to: holder || null, kind: holder ? "temporaire" : "aucune" });
+        } else transfers.push({ name: it.name, to: null, kind: "aucune" });
       }
-      const goldNew = newUnits.reduce((sum, id) => sum + unit(id).cost, 0);
-      const unlocksNeeded = newUnits.filter((id) => !avail(id)).length;
+      const compUseful = assignComponents(c, components).useful;
+      // Coût minimal : une copie de chaque unité manquante du plateau jouable au niveau visé
+      const nowBoard = boardAtLevel(c, Math.min(Math.max(lvl, 4), 10), avail).units;
+      const toBuy = nowBoard.filter((id) => !base.has(id));
+      const goldMin = toBuy.reduce((sum, id) => sum + unit(id).cost, 0);
+      const unlocksLeft = c.board.filter((id) => !avail(id));
       const styleChange = c.style !== from.style;
-      const effort = newUnits.length + unlocksNeeded * 1.5 + (styleChange ? 1.5 : 0) - itemScore / 4;
+      const validated = transfers.filter((t) => t.kind === "validé").length;
+      const temp = transfers.filter((t) => t.kind === "temporaire").length;
+      const lost = transfers.filter((t) => t.kind === "aucune").length;
+      const effort = toBuy.length + unlocksLeft.length * 1.5 + (styleChange ? 1.5 : 0) + lost * 0.5 - validated / 2;
       const difficulty = effort <= 4 ? "facile" : effort <= 7 ? "moyenne" : "difficile";
-      const score = kept.length * 2 + itemScore - unlocksNeeded - (styleChange ? 1 : 0) + (TIER_BONUS[c.tier] || 0);
-      out.push({ comp: c, kept, replaced, newUnits, transfers, goldNew, unlocksNeeded, difficulty, styleChange, score });
+      const score = kept.length * 2 + validated * 2 + temp * 0.5 - lost * 0.75 + compUseful * 0.5 - unlocksLeft.length - (styleChange ? 1 : 0) + (TIER_BONUS[c.tier] || 0);
+      out.push({ comp: c, kept, replaced, newUnits, toBuy, transfers, goldMin, goldNew: goldMin, unlocksNeeded: unlocksLeft.length, unlocksLeft, difficulty, styleChange, score, estimated, compUseful, level: lvl });
     }
     out.sort((a, b) => b.score - a.score);
     return out;
@@ -583,6 +640,6 @@ export function createEngine(db) {
   return {
     unit, item, comp, roles, coreUnits, isStar3, activeTraits, nonUniqueActive, boardAtLevel, earlyBoard, positions,
     scoreComps, itemFit, craftPlan, augmentProfile, augmentInfo, rollLevel, transition, pivots, componentDemand, wantedItems,
-    COMPONENTS, availability, smeechRoute, holderFor,
+    COMPONENTS, availability, smeechRoute, holderFor, itemBreakdown,
   };
 }

@@ -112,7 +112,7 @@ UNITS = """
 """
 
 # Déblocages : condition, niveau joueur minimum, conseil, fiabilité.
-# "pbe" = chiffré par SenseOS (20/11), concordant avec tftcoach ; "partiel" = seuil non publié.
+# "pbe" = chiffré par SenseOS (20/11), concordant avec tftcoach ; "contesté" = sources contradictoires.
 U = {
  "Baron Nashor": ("Posséder les 5 Instruments mystiques (Composer) et que ton meilleur Malzahar inflige 60 000 dégâts.", None, "Joue Malzahar en reroll, achète chaque instrument dès qu'il sort.", "pbe"),
  "Rakan": ("Une série de 4 victoires ET une série de 3 défaites, au niveau 8 ou plus.", 8, "Rare à provoquer : ne le force pas, c'est un bonus.", "pbe"),
@@ -140,10 +140,10 @@ U = {
  "Zac": ("Poser 5 unités Beach Pop ou Juggernaut différentes.", 7, "Taric, Zoe, Renekton, Annie, Braum, Ekko…", "pbe"),
  "Evelynn": ("Poser 3 unités K/DA ou Renegade différentes.", None, "Faisable dès les rounds PvE du stage 1.", "pbe"),
  "Tibbers": ("Avoir Annie 2★ avec un objet.", None, "Simple : Annie 2★ + n'importe quel objet.", "pbe"),
- "Galio": ("Poser plusieurs Bodyguard, Juggernaut ou Frontman (seuil non publié).", None, "Statut contesté : tftsense le dit débloqué d'office.", "partiel"),
- "Syndra": ("Assez de niveaux d'étoiles uniques Beach Pop ou Choreographer (seuil non publié).", None, "Statut contesté : tftsense le dit débloqué d'office.", "partiel"),
- "Nasus": ("Un champion Classical avec des objets (seuil non publié).", None, "Statut contesté : tftsense le dit débloqué d'office.", "partiel"),
- "Renata Glasc": ("Un champion Classical ou Choreographer avec des objets (seuil non publié).", None, "Statut contesté : tftsense la dit débloquée d'office.", "partiel"),
+ "Galio": ("Poser plusieurs Bodyguard, Juggernaut ou Frontman (seuil non publié).", None, "Statut contesté : tftsense le dit débloqué d'office.", "contesté"),
+ "Syndra": ("Assez de niveaux d'étoiles uniques Beach Pop ou Choreographer (seuil non publié).", None, "Statut contesté : tftsense le dit débloqué d'office.", "contesté"),
+ "Nasus": ("Un champion Classical avec des objets (seuil non publié).", None, "Statut contesté : tftsense le dit débloqué d'office.", "contesté"),
+ "Renata Glasc": ("Un champion Classical ou Choreographer avec des objets (seuil non publié).", None, "Statut contesté : tftsense la dit débloquée d'office.", "contesté"),
  "Ashe": ("2 objets sur une même unité Beach Pop.", None, "Taric ou Zoe portent les objets.", "pbe"),
  "Lulu": ("Les unités Hyperpop lancent 10 sorts pendant qu'Hyperpop est actif.", None, "Ziggs + Kobuko suffisent.", "pbe"),
  "Samira": ("2 objets sur une même unité Classical, Renegade ou Trickshot.", None, "Faisable au stage 1 (Gnar ou Katarina).", "pbe"),

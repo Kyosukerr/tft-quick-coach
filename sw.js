@@ -2,7 +2,7 @@
 // - Coquille (HTML/CSS/JS) et icônes : cache d'abord.
 // - Données (data/*.json) : réseau d'abord, cache en secours → une mise à jour des JSON
 //   est visible sans reconstruire l'appli ; hors ligne, la dernière version reste disponible.
-const VERSION = "tqc-v3";
+const VERSION = "tqc-v4";
 const SHELL = [
   "./", "index.html", "css/app.css", "js/app.js", "js/engine.js", "js/ui.js", "js/store.js",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
@@ -41,12 +41,21 @@ self.addEventListener("fetch", (event) => {
     event.respondWith((async () => {
       const cache = await caches.open(VERSION);
       const key = new Request(url.origin + url.pathname);
+      // Réponse en erreur ou réseau coupé : version en cache, marquée pour que l'appli l'affiche.
+      // L'appli valide ensuite l'ensemble des fichiers et garde le dernier jeu cohérent.
+      const fromCache = async () => {
+        const hit = await cache.match(key);
+        if (!hit) return null;
+        const headers = new Headers(hit.headers);
+        headers.set("X-TQC-Cache", "1");
+        return new Response(await hit.blob(), { status: 200, headers });
+      };
       try {
         const res = await fetch(event.request, { cache: "no-store" });
-        if (res.ok) cache.put(key, res.clone());
-        return res;
+        if (res.ok) { cache.put(key, res.clone()); return res; }
+        return (await fromCache()) || res;
       } catch {
-        return (await cache.match(key)) || new Response("{}", { status: 503, headers: { "Content-Type": "application/json" } });
+        return (await fromCache()) || new Response("{}", { status: 503, headers: { "Content-Type": "application/json" } });
       }
     })());
     return;

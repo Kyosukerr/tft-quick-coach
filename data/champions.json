@@ -72,7 +72,8 @@
    "cond": "Avoir Ziggs 2★ avec un objet.",
    "level": null,
    "tip": "Simple : Ziggs 2★ + un objet.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/kobuko.png"
  },
@@ -213,7 +214,8 @@
    "cond": "2 objets sur une même unité Beach Pop.",
    "level": null,
    "tip": "Taric ou Zoe portent les objets.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/ashe.png"
  },
@@ -316,7 +318,8 @@
    "cond": "Les unités Hyperpop lancent 10 sorts pendant qu'Hyperpop est actif.",
    "level": null,
    "tip": "Ziggs + Kobuko suffisent.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/lulu.png"
  },
@@ -344,8 +347,9 @@
   "unlock": {
    "cond": "Un champion Classical avec des objets (seuil non publié).",
    "level": null,
-   "tip": "Statut contesté : tftsense le dit débloqué d'office.",
-   "status": "partiel"
+   "tip": "Considéré disponible par défaut (Riot annonce 32 déblocages). Si la boutique ne le propose pas, remplis la condition.",
+   "status": "contesté",
+   "source": "tft.ninja (PBE 23/11) : à débloquer ; tftsense 19/11 et présentation Riot (32 déblocages) : disponible d'office"
   },
   "icon": "assets/champions/nasus.png"
  },
@@ -373,8 +377,9 @@
   "unlock": {
    "cond": "Un champion Classical ou Choreographer avec des objets (seuil non publié).",
    "level": null,
-   "tip": "Statut contesté : tftsense la dit débloquée d'office.",
-   "status": "partiel"
+   "tip": "Considéré disponible par défaut (Riot annonce 32 déblocages). Si la boutique ne le propose pas, remplis la condition.",
+   "status": "contesté",
+   "source": "tft.ninja (PBE 23/11) : à débloquer ; tftsense 19/11 et présentation Riot (32 déblocages) : disponible d'office"
   },
   "icon": "assets/champions/renata-glasc.png"
  },
@@ -404,7 +409,8 @@
    "cond": "2 objets sur une même unité Classical, Renegade ou Trickshot.",
    "level": null,
    "tip": "Faisable au stage 1 (Gnar ou Katarina).",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/samira.png"
  },
@@ -420,7 +426,8 @@
    "cond": "Actualiser la boutique 4 fois avant le carrousel du stage 2.",
    "level": null,
    "tip": "Coûte 8 or : à faire seulement si tu joues reroll.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/seraphine.png"
  },
@@ -437,7 +444,8 @@
    "cond": "5 éliminations pendant qu'Hyperpop est actif.",
    "level": null,
    "tip": "Ziggs + Kobuko tôt.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/tristana.png"
  },
@@ -526,7 +534,8 @@
    "cond": "Poser 3 unités K/DA ou Renegade différentes.",
    "level": null,
    "tip": "Faisable dès les rounds PvE du stage 1.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/evelynn.png"
  },
@@ -542,8 +551,9 @@
   "unlock": {
    "cond": "Poser plusieurs Bodyguard, Juggernaut ou Frontman (seuil non publié).",
    "level": null,
-   "tip": "Statut contesté : tftsense le dit débloqué d'office.",
-   "status": "partiel"
+   "tip": "Considéré disponible par défaut (Riot annonce 32 déblocages). Si la boutique ne le propose pas, remplis la condition.",
+   "status": "contesté",
+   "source": "tft.ninja (PBE 23/11) : à débloquer ; tftsense 19/11 et présentation Riot (32 déblocages) : disponible d'office"
   },
   "icon": "assets/champions/galio.png"
  },
@@ -620,8 +630,9 @@
   "unlock": {
    "cond": "Assez de niveaux d'étoiles uniques Beach Pop ou Choreographer (seuil non publié).",
    "level": null,
-   "tip": "Statut contesté : tftsense le dit débloqué d'office.",
-   "status": "partiel"
+   "tip": "Considéré disponible par défaut (Riot annonce 32 déblocages). Si la boutique ne le propose pas, remplis la condition.",
+   "status": "contesté",
+   "source": "tft.ninja (PBE 23/11) : à débloquer ; tftsense 19/11 et présentation Riot (32 déblocages) : disponible d'office"
   },
   "icon": "assets/champions/syndra.png"
  },
@@ -638,7 +649,8 @@
    "cond": "Avoir Annie 2★ avec un objet.",
    "level": null,
    "tip": "Simple : Annie 2★ + n'importe quel objet.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/tibbers.png"
  },
@@ -679,7 +691,8 @@
    "cond": "Donner une Cotte de mailles (Chain Vest) à un mage ou un tireur.",
    "level": 7,
    "tip": "Faisable sur un round PvE puis récupère l'objet.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/alistar.png"
  },
@@ -697,7 +710,8 @@
    "cond": "Poser 4 unités Heartsteel ou Prodigy différentes.",
    "level": 7,
    "tip": "Kayn, Sett, Ezreal, Neeko, Lux, Ekko, K'Sante…",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/alune.png"
  },
@@ -762,7 +776,8 @@
    "cond": "3 objets sur une même unité Ionic Spark ou Hitmaker.",
    "level": 7,
    "tip": "Yunara, Lucian ou Tristana portent les objets en attendant.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/jinx.png"
  },
@@ -779,7 +794,8 @@
    "cond": "Poser 4 unités Pentakill ou Swiftstriker différentes.",
    "level": 7,
    "tip": "Gnar, Olaf, Karthus, Viego, Yunara, Ziggs, Jax…",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/kayle.png"
  },
@@ -845,7 +861,8 @@
    "cond": "Cumuler 275 secondes de captivation Classical.",
    "level": null,
    "tip": "Garde Classical actif longtemps (Katarina, Nasus, Samira, Jhin).",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/thresh.png"
  },
@@ -862,7 +879,8 @@
    "cond": "Rock actif pendant 3 combats.",
    "level": 7,
    "tip": "Olaf, Varus, Camille, Swain en début de partie.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/vayne.png"
  },
@@ -878,7 +896,8 @@
    "cond": "Tes unités infligent 25 000 dégâts avec Xayah sur le plateau.",
    "level": null,
    "tip": "Pose Xayah dès le stage 3.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/wukong.png"
  },
@@ -907,7 +926,8 @@
    "cond": "6 niveaux d'étoiles sur des unités True Damage ou Slayer différentes.",
    "level": 7,
    "tip": "Kennen, Qiyana, Ekko, Senna, Katarina, Kayn…",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/yasuo.png"
  },
@@ -960,7 +980,8 @@
    "cond": "Poser 5 unités Beach Pop ou Juggernaut différentes.",
    "level": 7,
    "tip": "Taric, Zoe, Renekton, Annie, Braum, Ekko…",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/zac.png"
  },
@@ -976,7 +997,8 @@
    "cond": "12 niveaux d'étoiles K/DA uniques, tant qu'Akali True Damage est verrouillée.",
    "level": null,
    "tip": "Les deux Akali s'excluent : débloquer l'une ferme l'autre.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/akali-kda.png"
  },
@@ -993,7 +1015,8 @@
    "cond": "Accumuler 350 Bling, tant qu'Akali K/DA est verrouillée.",
    "level": null,
    "tip": "Série de victoires (face A) ou de défaites (face B).",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/akali-true-damage.png"
  },
@@ -1009,7 +1032,9 @@
    "cond": "Avoir Alune ou Yone 2★.",
    "level": null,
    "tip": "La vidéo de Riot montrait une autre quête (arc courbe sur Heartsteel) : à revérifier au patch.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026",
+   "alt": "Vidéo Riot : arc courbe (Recurve Bow) sur une unité Heartsteel"
   },
   "icon": "assets/champions/aphelios.png"
  },
@@ -1038,7 +1063,8 @@
    "cond": "Les fans d'Ionic Spark applaudissent 250 fois.",
    "level": null,
    "tip": "Garde Ionic Spark actif tôt (Elise, Yunara, Annie, Lux).",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/gwen.png"
  },
@@ -1056,7 +1082,8 @@
    "cond": "Gagner 25 or d'intérêts avec Xayah sur le plateau.",
    "level": null,
    "tip": "Pose Xayah dès que possible et garde 50 or.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/janna.png"
  },
@@ -1072,7 +1099,8 @@
    "cond": "Infliger 40 dégâts aux joueurs avec Xayah sur le plateau.",
    "level": null,
    "tip": "Gagne des combats avec Xayah posée.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/lee-sin.png"
  },
@@ -1100,7 +1128,9 @@
    "cond": "10 niveaux d'étoiles Pentakill uniques.",
    "level": null,
    "tip": "tftcoach indique 11 : vérifie en jeu. Un emblème Pentakill aide.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026",
+   "alt": "tftcoach : 11 niveaux d'étoiles Pentakill"
   },
   "icon": "assets/champions/mordekaiser.png"
  },
@@ -1141,7 +1171,8 @@
    "cond": "Finir un combat avec 85 or ou plus.",
    "level": 7,
    "tip": "Économise dès le stage 3 ; un augment d'économie aide.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/pyke.png"
  },
@@ -1170,7 +1201,8 @@
    "cond": "Commencer un combat avec une unité de chaque coût (1 à 5) sur des cases Beach Pop.",
    "level": null,
    "tip": "Garde une 5-coûts sur le banc et fais-le sur un round PvE.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/taliyah.png"
  },
@@ -1187,7 +1219,8 @@
    "cond": "Accumuler 900 Hype (Hyperpop).",
    "level": null,
    "tip": "Hyperpop actif toute la partie, unités 2★ et éliminations.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/teemo.png"
  },
@@ -1228,7 +1261,8 @@
    "cond": "Une seule unité dans tes deux premières rangées.",
    "level": 8,
    "tip": "Faisable sur un round PvE : un tank devant, le reste derrière.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/vladimir.png"
  },
@@ -1256,7 +1290,8 @@
    "cond": "Posséder les 5 Instruments mystiques (Composer) et que ton meilleur Malzahar inflige 60 000 dégâts.",
    "level": null,
    "tip": "Joue Malzahar en reroll, achète chaque instrument dès qu'il sort.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/baron-nashor.png"
  },
@@ -1273,7 +1308,8 @@
    "cond": "Une série de 4 victoires ET une série de 3 défaites, au niveau 8 ou plus.",
    "level": 8,
    "tip": "Rare à provoquer : ne le force pas, c'est un bonus.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/rakan.png"
  },
@@ -1290,7 +1326,8 @@
    "cond": "Avoir 8 traits non uniques actifs en même temps.",
    "level": 9,
    "tip": "Au niveau 9, ajoute des unités à 2 traits (Jax, Lucian, Swain…) pour atteindre 8 traits.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/smeech.png"
  },
@@ -1307,7 +1344,8 @@
    "cond": "Inspirer 15 fois des unités Collab en combat contre un joueur.",
    "level": 10,
    "tip": "Réservé aux parties longues au niveau 10.",
-   "status": "pbe"
+   "status": "pbe",
+   "source": "SenseOS 20/11/2026, recoupé avec tftcoach 23/11/2026"
   },
   "icon": "assets/champions/sona.png"
  }

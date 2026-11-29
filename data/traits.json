@@ -149,6 +149,9 @@
    "jinx",
    "shyvana",
    "gwen"
+  ],
+  "pbeOnly": [
+   10
   ]
  },
  {
@@ -178,9 +181,10 @@
    7,
    10,
    13,
-   15
+   15,
+   21
   ],
-  "desc": "Paliers en étoiles cumulées, pas en unités. Chansons qui renforcent les membres ; à 21 (PBE) ils deviennent 4★.",
+  "desc": "Paliers en étoiles cumulées, pas en unités. Chansons qui renforcent les membres ; au palier 21 (PBE uniquement), ils deviennent 4★.",
   "units": [
    "lillia",
    "neeko",
@@ -190,6 +194,9 @@
    "ahri",
    "leona",
    "akali-kda"
+  ],
+  "pbeOnly": [
+   21
   ]
  },
  {

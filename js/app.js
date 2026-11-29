@@ -5,19 +5,79 @@ import { store, newGame } from "./store.js";
 const $app = document.getElementById("app");
 const DATA_FILES = ["meta", "champions", "traits", "items", "augments", "comps"];
 let db, E, U;
-const view = { compLevel: {}, augQuery: "" };
+const view = { compLevel: {}, augQuery: "", pivotFrom: null };
+const dataState = { source: "network", offlineReady: false, error: null };
+const SNAPSHOT_KEY = "tqc:data-snapshot";
 
 // ---------------------------------------------------------------- Chargement
-async function loadData(bust = false) {
-  const q = bust ? `?t=${Date.now()}` : "";
-  const parts = await Promise.all(DATA_FILES.map((f) => fetch(`data/${f}.json${q}`, bust ? { cache: "no-store" } : {}).then((r) => {
-    if (!r.ok) throw new Error(`data/${f}.json : ${r.status}`);
-    return r.json();
-  })));
+// Les six fichiers forment un tout : ils ne sont acceptés qu'ensemble et après validation.
+// Sinon (réponse en erreur, publication partielle, hors ligne) on garde le dernier jeu validé.
+function buildDb(parts) {
   const [meta, champions, traits, items, augments, comps] = parts;
-  db = { meta, champions, traits, items, augments, comps: comps.comps, compsSource: comps.source };
+  return { meta, champions, traits, items, augments, comps: comps.comps, compsSource: comps.source };
+}
+function validateDb(d) {
+  const fail = (m) => { throw new Error(m); };
+  if (!d.meta?.dataVersion || !d.meta?.patch) fail("meta incomplète");
+  for (const k of ["champions", "traits", "items", "augments", "comps"]) if (!Array.isArray(d[k]) || !d[k].length) fail(`${k} vide`);
+  const units = new Set(d.champions.map((c) => c.id));
+  const items = new Set(d.items.map((i) => i.name));
+  const augs = new Set(d.augments.map((a) => a.name));
+  for (const c of d.comps) {
+    for (const id of [...c.board, ...(c.flex || []), ...(c.early || []).map((e) => e.u)]) if (!units.has(id)) fail(`${c.id} : unité ${id} inconnue`);
+    for (const r of [c.carry, c.carry2, c.tank, ...(c.holders || [])].filter(Boolean)) {
+      if (!units.has(r.u)) fail(`${c.id} : unité ${r.u} inconnue`);
+      for (const i of r.items) if (!items.has(i)) fail(`${c.id} : objet ${i} inconnu`);
+    }
+    for (const a of c.augments || []) if (!augs.has(a)) fail(`${c.id} : augment ${a} inconnu`);
+  }
+  return d;
+}
+function readSnapshot() {
+  try { const s = JSON.parse(localStorage.getItem(SNAPSHOT_KEY)); return s?.parts ? s : null; } catch { return null; }
+}
+function writeSnapshot(parts) {
+  try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify({ version: parts[0].dataVersion, parts })); } catch { /* stockage plein ou indisponible */ }
+}
+async function fetchParts(bust) {
+  const q = bust ? `?t=${Date.now()}` : "";
+  let fromCache = false;
+  const parts = await Promise.all(DATA_FILES.map(async (f) => {
+    const r = await fetch(`data/${f}.json${q}`, bust ? { cache: "no-store" } : {});
+    if (!r.ok) throw new Error(`data/${f}.json : HTTP ${r.status}`);
+    if (r.headers.get("X-TQC-Cache")) fromCache = true;
+    return r.json();
+  }));
+  return { parts, fromCache };
+}
+async function loadData(bust = false) {
+  let parts = null, source = "network", error = null;
+  try {
+    const res = await fetchParts(bust);
+    validateDb(buildDb(res.parts));
+    parts = res.parts;
+    source = res.fromCache || !navigator.onLine ? "cache" : "network";
+  } catch (e) {
+    error = e.message;
+    const snap = readSnapshot();
+    if (!snap) throw e;
+    parts = snap.parts;
+    source = "snapshot";
+  }
+  if (source === "network") writeSnapshot(parts);
+  else if (!readSnapshot()) writeSnapshot(parts);
+  db = buildDb(parts);
+  Object.assign(dataState, { source, error });
   E = createEngine(db);
   U = makeUi(E);
+  return source;
+}
+async function checkOfflineReady() {
+  try {
+    const keys = await caches.keys();
+    const ok = navigator.serviceWorker?.controller && keys.some((k) => k.startsWith("tqc-"));
+    dataState.offlineReady = !!ok;
+  } catch { dataState.offlineReady = false; }
 }
 
 const DIR_ICONS = {
@@ -35,8 +95,14 @@ const G = () => store.game;
 const save = () => store.saveGame();
 
 // ---------------------------------------------------------------- Blocs réutilisés
+function dataBadge() {
+  const v = db.meta.dataVersion;
+  if (dataState.source === "snapshot") return `<span class="badge bad" title="${esc(dataState.error || "")}">Secours · ${esc(v)}</span>`;
+  if (dataState.source === "cache" || !navigator.onLine) return `<span class="badge warn">Hors ligne · ${esc(db.meta.dataStatus)} ${esc(v.split("-")[0])}</span>`;
+  return `<span class="badge ${db.meta.dataStatus === "PBE" ? "warn" : "good"}" title="${esc(db.meta.patch)}">${esc(db.meta.dataStatus)}</span>`;
+}
 function header(sub) {
-  return `<header class="top"><img class="logo" src="icons/icon-192.png" alt=""><div class="grow"><h1>TFT QUICK COACH</h1><div class="sub">${esc(sub || "Set 19 — Road to Diamond")}</div></div><span class="badge ${db.meta.dataStatus === "PBE" ? "warn" : "good"}" title="${esc(db.meta.patch)}">${esc(db.meta.dataStatus)}</span></header>`;
+  return `<header class="top"><img class="logo" src="icons/icon-192.png" alt=""><div class="grow"><h1>TFT QUICK COACH</h1><div class="sub">${esc(sub || "Set 19 — Road to Diamond")}</div></div>${dataBadge()}</header>`;
 }
 
 function chips(field, values, labelFn = (v) => v, cls = "") {
@@ -58,7 +124,6 @@ function componentPicker() {
 
 function compFacts(r, input) {
   const c = r.comp;
-  const fit = E.itemFit(c, input.components, input.items);
   const avail = E.availability(input);
   const unlocks = c.board.filter((id) => !avail(id));
   const piv = E.pivots(c.id, input).filter((p) => p.difficulty === "facile").length;
@@ -66,7 +131,7 @@ function compFacts(r, input) {
   return `<div class="facts">
     <div>${U.portrait(c.carry.u, { size: "sm" })}<span>Carry</span><b>${esc(E.unit(c.carry.u).name)}</b></div>
     <div>${U.portrait(c.tank.u, { size: "sm" })}<span>Tank</span><b>${esc(E.unit(c.tank.u).name)}</b></div>
-    <div><span>Objets</span><b>${fit.total + fit.itemsTotal ? `${fit.useful + fit.itemsHit}/${fit.total + fit.itemsTotal} utiles` : "—"}</b></div>
+    <div style="grid-column:1/-1"><span>Objets</span><b>${r.itemsDetail && (r.itemsDetail.components + r.itemsDetail.items) ? esc(r.itemsDetail.text) : "—"}</b></div>
     <div><span>Roll</span><b>${esc(st.label)} · niv. ${st.rollLevel}</b></div>
     <div><span>Transition</span><b>${esc(c.diff)}</b></div>
     <div><span>Pivots faciles</span><b>${piv}</b></div>
@@ -91,18 +156,50 @@ function inputFromGame() {
 }
 
 // ---------------------------------------------------------------- Vue : Quick Flex
+function personalNote(input) {
+  const bits = [];
+  if (input.stage) bits.push(input.stage);
+  if (input.hp != null) bits.push(input.hp + " PV");
+  if (input.level) bits.push("niv. " + input.level);
+  if (input.gold != null) bits.push(input.gold + " or");
+  if (input.champs.length) bits.push(input.champs.length + " champion(s)");
+  if (input.unlocked.length) bits.push(input.unlocked.length + " débloqué(s)");
+  if (input.contested.length) bits.push(input.contested.length + " contestée(s)");
+  if (input.augment) bits.push(input.augment);
+  return bits;
+}
+function flexAction(input) {
+  const all = E.scoreComps(input);
+  const playable = all.filter((r) => r.playable);
+  const best = playable[0] || all[0];
+  const target = all.find((r) => !r.playable && r.score > (playable[2]?.score ?? -Infinity));
+  return { all, playable, best, alt: playable[1] || all[1], target };
+}
+function flexActionCard(fa, has) {
+  const b = fa.best;
+  if (!b) return "";
+  const why = b.reasons.filter((x) => !x.startsWith("🔒"))[0] || (has ? "Meilleure correspondance" : "Tier list (aucun critère)");
+  return `<div class="action-bar" id="action-bar"><button class="ab-main" data-act="go" data-v="#/comp/${b.comp.id}">
+    ${U.portrait(b.comp.carry.u, { size: "sm" })}<span class="grow"><span class="ab-k">${b.playable ? "Joue" : "Vise"}</span> <b>${esc(b.comp.name)}</b><span class="ab-why">${esc(why)}</span></span><span class="chev">›</span></button>
+    ${fa.alt ? `<button class="ab-alt" data-act="go" data-v="#/comp/${fa.alt.comp.id}">Sinon : <b>${esc(fa.alt.comp.name)}</b></button>` : ""}</div>`;
+}
 function viewFlex() {
   const g = G();
   const input = inputFromGame();
   const has = g.dirs.length || g.components.length || g.items.length;
-  const ranked = E.scoreComps(input).slice(0, 3);
+  const fa = flexAction(input);
+  const ranked = fa.playable.length >= 3 ? fa.playable.slice(0, 3) : fa.all.slice(0, 3);
+  const perso = personalNote(input);
   return `${header()}
+  ${flexActionCard(fa, has)}
+  ${perso.length ? `<div class="perso">Personnalisé avec ta partie : ${perso.map(esc).join(" · ")} <button data-act="go" data-v="#/coach">modifier</button></div>` : ""}
   <div class="section-title">Direction <button data-act="reset-flex">Effacer</button></div>
   <div class="dir-grid">${DIRECTIONS.map((d) => `<button class="dir ${g.dirs.includes(d.id) ? "on" : ""}" data-act="dir" data-v="${d.id}">${svg(DIR_ICONS[d.id])}${esc(d.label)}</button>`).join("")}</div>
   <div class="section-title">Tes composants</div>
   ${componentPicker()}
-  <div class="section-title">${has ? "Top 3 pour ta situation" : "Top 3 (sans critère : tier list)"}</div>
-  ${ranked.map((r, i) => `<div class="card" style="padding:0;border:0;background:none">${compCard(r.comp, { rank: i + 1, reasons: r.reasons })}<div class="card" style="margin-top:-6px;border-top-left-radius:0;border-top-right-radius:0">${compFacts(r, input)}</div></div>`).join('<div class="spacer"></div>')}
+  <div class="section-title">${has || perso.length ? "Jouables maintenant" : "Top 3 (sans critère : tier list)"}</div>
+  ${ranked.map((r, i) => `<div class="card" style="padding:0;border:0;background:none">${compCard(r.comp, { rank: i + 1, reasons: r.reasons })}<div class="card" style="margin-top:-6px;border-top-left-radius:0;border-top-right-radius:0">${compFacts(r, input)}${r.playable ? "" : `<div class="note" style="color:var(--warn)">Cible : il faut d'abord ${esc(r.blockers.join(", "))}.</div>`}</div></div>`).join('<div class="spacer"></div>')}
+  ${fa.target && !ranked.includes(fa.target) ? `<div class="section-title">Cible si tu stabilises / débloques</div>${compCard(fa.target.comp, { reasons: [`Il faut ${fa.target.blockers.join(", ")}`] })}` : ""}
   ${g.contested.length ? `<div class="note">Exclues (contestées) : ${g.contested.map((id) => esc(E.comp(id)?.name)).join(", ")}</div>` : ""}`;
 }
 
@@ -165,7 +262,7 @@ function viewComp(id) {
 
   <div class="section-title">Plateau</div>
   <div class="lvl-tabs">${levels.map(([k, l]) => `<button class="${k === key ? "on" : ""}" data-act="clvl" data-id="${c.id}" data-v="${k}">${l}</button>`).join("")}</div>
-  <div class="card">${U.board(c, b.units, { temp: b.temp })}
+  <div class="card"><div class="row" style="justify-content:flex-end;gap:6px;margin-bottom:4px">${key === "early" || (typeof key === "number" && key >= c.board.length) ? `<span class="badge good">Plateau : guide</span>` : `<span class="badge warn">Plateau : calculé</span>`}<span class="badge">Placement : calculé</span></div>${U.board(c, b.units, { temp: b.temp })}
     <div class="spacer"></div>${U.traitsHtml(traits)}
     ${b.temp.length ? `<div class="note">Translucides : unités de transition (à remplacer).</div>` : ""}
     ${b.quest ? `<div class="note" style="color:var(--text)">${b.quest.ok ? `${b.quest.traits}/${b.quest.need} traits non uniques sans Smeech${b.quest.added[0] ? ` grâce à <b>${esc(E.unit(b.quest.added[0]).name)}</b>, à remplacer par Smeech une fois débloqué` : ""}. Calcul de l'appli, unités 2★.` : "Itinéraire à construire : joue la variante sans Smeech."}</div>` : ""}
@@ -174,7 +271,7 @@ function viewComp(id) {
       ${keep.length ? `<div class="action"><span class="tag keep">GARDE</span><div class="units-inline">${keep.map((u) => U.unitInline(u)).join("")}</div></div>` : ""}
       ${sell.length ? `<div class="action"><span class="tag sell">VENDS</span><div class="units-inline">${sell.map((u) => U.unitInline(u)).join("")}</div></div>` : ""}` : ""}
   </div>
-  <p class="note">Ouverture et plateau final : guide source. Niveaux intermédiaires et placement : calculés par l'appli.${c.summons?.length ? ` Invocations à placer en plus : ${c.summons.map(esc).join(", ")}.` : ""}</p>
+  <p class="note">Guide (${esc(db.compsSource.site)}) : ouverture, plateau final, objets, augments, plan. Calculé par l'appli : niveaux intermédiaires, quête Smeech, placement, achète/garde/vends, pivots.${c.summons?.length ? ` Invocations à placer en plus : ${c.summons.map(esc).join(", ")}.` : ""}</p>
 
   <div class="section-title">Objets idéaux (BIS)</div>
   <div class="card">${E.roles(c).map(roleRow).join("")}</div>
@@ -214,13 +311,23 @@ function questBlock(c, q) {
 function pivotCard(p) {
   const c = p.comp;
   const seen = new Set();
-  const moved = p.transfers.filter((t) => t.to && !seen.has(t.name + t.to) && seen.add(t.name + t.to)).slice(0, 6);
+  const uniq = p.transfers.filter((t) => { const k = t.name + t.kind + t.to; if (seen.has(k)) return false; seen.add(k); return true; });
+  const group = (kind) => uniq.filter((t) => t.kind === kind);
+  const itemsRow = (kind, tag, label, cls) => {
+    const list = group(kind);
+    if (!list.length) return "";
+    return `<div class="action"><span class="tag ${cls}">${tag}</span><div><div class="units-inline">${list.map((t) => `<span class="u-inline">${U.itemIco(t.name)}${t.to ? `→ ${esc(E.unit(t.to).name)}` : esc(t.name)}</span>`).join("")}</div><div class="dim">${label}</div></div></div>`;
+  };
   return `<div class="card"><button class="row" style="width:100%;text-align:left" data-act="go" data-v="#/comp/${c.id}">
-    <span class="duo row">${U.portrait(c.carry.u)}</span><span class="grow"><b style="font-size:16px">${esc(c.name)}</b> <span class="badge tier-${c.tier}">${c.tier}</span><div class="dim">${esc(STYLES[c.style].label)} · transition ${esc(p.difficulty)} · ~${p.goldNew} or d'unités${p.unlocksNeeded ? ` · ${p.unlocksNeeded} 🔒` : ""}</div></span><span class="chev">›</span></button>
+    <span class="duo row">${U.portrait(c.carry.u)}</span><span class="grow"><b style="font-size:16px">${esc(c.name)}</b> <span class="badge tier-${c.tier}">${c.tier}</span><div class="dim">${esc(STYLES[c.style].label)} · transition ${esc(p.difficulty)} · coût minimal ~${p.goldMin} or${p.estimated.units || p.estimated.items ? " · estimation" : ""}</div></span><span class="chev">›</span></button>
     ${p.kept.length ? `<div class="action"><span class="tag keep">GARDE</span><div class="units-inline">${p.kept.map((u) => U.unitInline(u)).join("")}</div></div>` : ""}
-    ${p.newUnits.length ? `<div class="action"><span class="tag buy">CHERCHE</span><div class="units-inline">${p.newUnits.map((u) => U.unitInline(u)).join("")}</div></div>` : ""}
+    ${p.toBuy.length ? `<div class="action"><span class="tag buy">ACHÈTE</span><div class="units-inline">${p.toBuy.map((u) => U.unitInline(u)).join("")}</div></div>` : ""}
     ${p.replaced.length ? `<div class="action"><span class="tag sell">REMPLACE</span><div class="units-inline">${p.replaced.map((u) => U.unitInline(u)).join("")}</div></div>` : ""}
-    ${moved.length ? `<div class="action"><span class="tag equip">OBJETS</span><div class="units-inline">${moved.map((t) => `<span class="u-inline">${U.itemIco(t.name)}→ ${esc(E.unit(t.to).name)}${t.exact ? "" : " <span class='dim'>(proche)</span>"}</span>`).join("")}</div></div>` : ""}
+    ${itemsRow("validé", "OBJETS ✓", "objets idéaux de la nouvelle compo", "equip")}
+    ${itemsRow("temporaire", "TEMPORAIRE", "même famille d'objet : utile en attendant mieux", "plan")}
+    ${itemsRow("aucune", "SANS USAGE", "pas de porteur pertinent dans cette compo", "sell")}
+    ${p.unlocksLeft.length ? `<div class="action"><span class="tag lock">🔒 RESTE</span><div class="units-inline">${p.unlocksLeft.map((u) => U.unitInline(u)).join("")}</div></div>` : ""}
+    <button class="btn ghost full" style="margin-top:8px" data-act="use-comp" data-v="${c.id}">Passer sur ${esc(c.name)}</button>
   </div>`;
 }
 
@@ -230,9 +337,40 @@ function viewCoach() {
   const tabs = [["roll", "Roll / Level"], ["transition", "Transition"], ["contest", "Contesté"]];
   const body = tab === "roll" ? coachRoll() : tab === "transition" ? coachTransition() : coachContest();
   return `${header("Coach en partie")}
+  ${coachActionBar(tab)}
   <div class="seg">${tabs.map(([k, l]) => `<button class="${tab === k ? "on" : ""}" data-act="ui" data-f="coachTab" data-v="${k}">${l}</button>`).join("")}</div>
   ${body}
   <div class="spacer"></div><button class="btn ghost full" data-act="reset-game">Nouvelle partie (tout effacer)</button>`;
+}
+
+function rollStyle() {
+  const g = G();
+  return g.style || (g.compId ? E.comp(g.compId)?.style : null) || "fast8";
+}
+function rollDecision() {
+  const g = G();
+  if (!g.stage || !g.state) return null;
+  const style = rollStyle();
+  return E.rollLevel({ stage: g.stage, state: g.state, hp: g.hp, level: g.level, gold: g.gold, style, unlocked: g.unlocked, champs: g.champs, compId: g.compId && E.comp(g.compId)?.style === style ? g.compId : null });
+}
+// Carte compacte en haut du Coach : action immédiate, raison, alternative
+function coachActionBar(tab) {
+  const g = G();
+  if (tab === "contest") return "";
+  let d = null, head = "", alt = "";
+  if (tab === "roll") d = rollDecision();
+  else if (g.state) {
+    const r = E.transition({ ...inputFromGame(), stage: g.stage || "3-2", compId: g.compId });
+    d = r?.decision;
+    head = r ? `${esc(r.comp.name)} · ` : "";
+    const other = r?.ranked.find((x) => x.comp.id !== r.comp.id);
+    if (other) alt = `Autre direction : ${esc(other.comp.name)}`;
+  }
+  if (!d) return `<div class="action-bar muted-bar" id="action-bar"><span class="ab-why">${tab === "roll" ? "Touche le stage puis ta situation : la décision s'affiche ici." : "Touche le stage et ta situation (gagne / stable / perds) : le conseil s'affiche ici."}</span></div>`;
+  const reason = d.why[0] || "";
+  alt = d.condition ? d.condition : alt;
+  return `<div class="action-bar dec-${d.action.replace(/ /g, "_")}" id="action-bar" role="status" aria-live="polite"><div class="ab-row"><span class="ab-act">${esc(d.action)}</span>${d.keep != null && (g.gold == null || g.gold >= d.keep) ? `<span class="ab-keep">garde ${d.keep} or</span>` : ""}</div>
+    <div class="ab-why">${head}${esc(reason)}</div>${alt ? `<div class="ab-alt-txt">${esc(alt)}</div>` : ""}</div>`;
 }
 
 const STATE_LABEL = { win: "Je gagne", stable: "Stable", lose: "Je perds" };
@@ -249,7 +387,8 @@ function optionalPickers() {
 
 function decisionCard(d) {
   const look = d.look?.length ? `<div class="action" style="text-align:left;border:0;padding-bottom:0"><span class="tag buy">CHERCHE</span><div class="units-inline">${d.look.map((l) => U.unitInline(l.id, ` <span class="dim">${starsTxt(l.target)}</span>`)).join("")}</div></div>` : "";
-  return `<div class="decision ${d.action.replace(/ /g, "_")}"><div class="act">${esc(d.action)}</div>
+  // L'action elle-même est dans la carte collée en haut ; ici, le détail.
+  return `<div class="decision ${d.action.replace(/ /g, "_")}"><div class="section-title" style="margin:0 0 4px">Pourquoi ${esc(d.action)}</div>
     ${d.keep != null && (G().gold == null || G().gold >= d.keep) ? `<div class="keep">Garde au moins <b style="color:var(--gold)">${d.keep} or</b>${d.interest != null ? ` · intérêt actuel +${d.interest}` : ""}</div>` : d.interest != null ? `<div class="keep">Intérêt actuel +${d.interest}</div>` : ""}
     <ul>${d.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>
     ${d.condition ? `<div class="cond-line">⚠️ ${esc(d.condition)}</div>` : ""}${look}</div>`;
@@ -257,10 +396,9 @@ function decisionCard(d) {
 
 function coachRoll() {
   const g = G();
-  const style = g.style || (g.compId ? E.comp(g.compId)?.style : null) || "fast8";
+  const style = rollStyle();
   const styleChips = Object.entries(STYLES).map(([k, s]) => `<button class="chip sm ${style === k ? "on" : ""}" data-act="set" data-f="style" data-v="${k}">${esc(s.label)}</button>`).join("");
-  const ready = g.stage && g.state;
-  const d = ready ? E.rollLevel({ stage: g.stage, state: g.state, hp: g.hp, level: g.level, gold: g.gold, style, unlocked: g.unlocked, champs: g.champs, compId: g.compId && E.comp(g.compId)?.style === style ? g.compId : null }) : null;
+  const d = rollDecision();
   return `${situationPickers()}
   <div class="spacer"></div>
   ${d ? decisionCard(d) : `<div class="card empty">Choisis le stage et ta situation.</div>`}
@@ -322,12 +460,14 @@ function coachTransition() {
 
 function coachContest() {
   const g = G();
-  const from = g.compId ? E.comp(g.compId) : null;
-  const list = `<div class="section-title">Ma compo contestée</div><div class="chips">${db.comps.map((c) => `<button class="chip sm ${g.compId === c.id ? "on" : ""}" data-act="pick" data-v="${c.id}">${esc(c.name)}</button>`).join("")}</div>`;
+  const fromId = view.pivotFrom || g.compId;
+  const from = fromId ? E.comp(fromId) : null;
+  const list = `<div class="section-title">Ma compo contestée</div><div class="chips">${db.comps.map((c) => `<button class="chip sm ${fromId === c.id ? "on" : ""}" data-act="pivfrom" data-v="${c.id}" aria-pressed="${fromId === c.id}">${esc(c.name)}</button>`).join("")}</div>`;
   if (!from) return `${list}<div class="spacer"></div><div class="card empty">Choisis la compo que tu jouais.</div>`;
   const piv = E.pivots(from.id, inputFromGame()).slice(0, 4);
-  const ownedNote = g.champs.length ? "Calculé avec tes champions (onglet Transition)." : "Sans champions saisis : calculé depuis le plateau de la compo.";
-  return `${list}<div class="section-title">Pivots depuis ${esc(from.name)}</div><p class="note" style="margin-top:0">${ownedNote} « Or d'unités » = une copie de chaque nouvelle unité.</p>${piv.map(pivotCard).join("")}`;
+  const est = piv[0]?.estimated || {};
+  const notes = [est.units ? "unités : plateau théorique de la compo (saisis tes champions dans Transition)" : "unités : tes champions", est.items ? "objets : objets idéaux de la compo (estimation, saisis tes objets)" : "objets : ceux que tu as saisis"];
+  return `${list}<div class="section-title">Pivots depuis ${esc(from.name)}</div><p class="note" style="margin-top:0">${est.units || est.items ? "⚠️ Estimation · " : ""}${notes.join(" · ")}. Coût minimal = une copie de chaque unité manquante au niveau ${piv[0]?.level ?? "—"}.</p>${piv.map(pivotCard).join("")}`;
 }
 
 // ---------------------------------------------------------------- Vue : déblocages
@@ -339,19 +479,23 @@ function viewUnlocks() {
   else if (f !== "all") list = list.filter((c) => String(c.cost) === f);
   const compsOf = (id) => db.comps.filter((c) => c.board.includes(id) || (c.flex || []).includes(id));
   const filters = [["all", "Tous"], ["todo", "Restants"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"], ["7", "7"]];
-  return `${header(`${db.champions.filter((c) => c.unlock).length} champions à débloquer · ${done.size} faits`)}
+  const nOfficial = db.champions.filter((c) => c.unlock && c.unlock.status !== "contesté").length;
+  const nContested = db.champions.filter((c) => c.unlock?.status === "contesté").length;
+  return `${header(`${nOfficial} à débloquer${nContested ? ` + ${nContested} contestés` : ""} · ${done.size} faits`)}
   <div class="chips">${filters.map(([k, l]) => `<button class="chip sm ${f === k ? "on" : ""}" data-act="ui" data-f="unlockFilter" data-v="${k}">${/\d/.test(l) ? l + " or" : l}</button>`).join("")}</div>
   <div class="spacer"></div>
   ${list.sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name)).map((c) => `<div class="card unlock ${done.has(c.id) ? "done" : ""}">
     ${U.portrait(c.id, { size: "lg" })}
-    <div class="grow"><div class="row" style="gap:6px;flex-wrap:wrap"><b style="font-size:16px">${esc(c.name)}</b><span class="badge gold">${c.cost} or</span>${c.unlock.level ? `<span class="badge">niv. ${c.unlock.level}+</span>` : ""}${c.unlock.status === "partiel" ? `<span class="badge warn">seuil non publié</span>` : ""}</div>
+    <div class="grow"><div class="row" style="gap:6px;flex-wrap:wrap"><b style="font-size:16px">${esc(c.name)}</b><span class="badge gold">${c.cost} or</span>${c.unlock.level ? `<span class="badge">niv. ${c.unlock.level}+</span>` : ""}${c.unlock.status === "contesté" ? `<span class="badge warn">contesté · dispo par défaut</span>` : ""}</div>
     <div class="dim">${c.traits.map(esc).join(" · ")}</div>
     <div class="cond">${esc(c.unlock.cond)}</div>
     <div class="tip">💡 ${esc(c.unlock.tip)}</div>
+    ${c.unlock.alt ? `<div class="tip">↔ Autre version : ${esc(c.unlock.alt)}</div>` : ""}
+    <div class="tip src">Source : ${esc(c.unlock.source || "—")}</div>
     ${compsOf(c.id).length ? `<div class="chips" style="margin-top:6px">${compsOf(c.id).map((k) => `<button class="chip sm" data-act="go" data-v="#/comp/${k.id}">${esc(k.name)}</button>`).join("")}</div>` : ""}</div>
     <button class="check ${done.has(c.id) ? "on" : ""}" data-act="unlock" data-v="${c.id}" aria-label="Débloqué">✓</button>
   </div>`).join("")}
-  <p class="note">Conditions PBE (SenseOS 20/11, recoupées avec tftcoach). Les cases se vident avec « Nouvelle partie ».</p>`;
+  <p class="note">${esc(db.meta.lockedCount?.note || "")} Les cases se vident avec « Nouvelle partie ».</p>`;
 }
 
 // ---------------------------------------------------------------- Vue : Plus
@@ -438,7 +582,10 @@ function plusDiamond() {
 function plusData() {
   const m = db.meta;
   return `<div class="section-title">Version des données</div>
-  <div class="card"><dl class="kv"><dt>Set</dt><dd>${esc(m.set)}</dd><dt>Statut</dt><dd><span class="badge warn">${esc(m.dataStatus)}</span></dd><dt>Patch</dt><dd>${esc(m.patch)}</dd><dt>Mise à jour</dt><dd>${esc(m.updated)}</dd></dl>
+  <div class="card"><dl class="kv"><dt>Set</dt><dd>${esc(m.set)}</dd><dt>Statut</dt><dd><span class="badge warn">${esc(m.dataStatus)}</span></dd><dt>Version</dt><dd>${esc(m.dataVersion)}</dd><dt>Patch</dt><dd>${esc(m.patch)}</dd><dt>Mise à jour</dt><dd>${esc(m.updated)}</dd>
+  <dt>Source</dt><dd>${{ network: "réseau (à jour)", cache: "cache hors ligne", snapshot: "dernière version validée (secours)" }[dataState.source]}</dd>
+  <dt>Hors ligne</dt><dd>${dataState.offlineReady ? '<span class="badge good">prêt ✓</span>' : '<span class="badge warn">pas encore prêt</span>'}</dd></dl>
+  ${m.launchCheck ? `<div class="note">Vérification live : ${esc(m.launchCheck.status)} (${esc(m.launchCheck.when)}).</div>` : ""}
   <div class="spacer"></div><button class="btn full" data-act="update-data">Vérifier les mises à jour des données</button></div>
   <div class="section-title">À savoir</div><div class="card"><ul class="list-plain">${m.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>
   <div class="section-title">Sources</div><div class="card"><ul class="list-plain">${m.sources.map((s) => `<li><a href="${esc(s.url)}" style="color:var(--violet)">${esc(s.name)}</a> <span class="dim">${esc(s.date)}</span></li>`).join("")}</ul></div>
@@ -452,19 +599,23 @@ function route() {
   const [, name, arg] = h.split("/");
   return { name: name || "flex", arg: arg ? decodeURIComponent(arg) : null };
 }
+let lastRoute = null;
 function render({ keepScroll = false } = {}) {
   const { name, arg } = route();
   const y = window.scrollY;
+  const routeKey = name + "/" + (arg || "");
+  const fresh = routeKey !== lastRoute;
+  lastRoute = routeKey;
   let html;
   if (name === "comp") html = viewComp(arg);
   else if (name === "aug") html = viewAug(arg);
-  else if (name === "pivot") { if (arg && G().compId !== arg) { G().compId = arg; save(); } store.ui.coachTab = "contest"; html = viewCoach(); }
+  else if (name === "pivot") { view.pivotFrom = arg; store.ui.coachTab = "contest"; html = viewCoach(); }
   else if (name === "comps") html = viewComps();
   else if (name === "coach") html = viewCoach();
   else if (name === "unlocks") html = viewUnlocks();
   else if (name === "plus") html = viewPlus();
   else html = viewFlex();
-  $app.innerHTML = `<div class="view">${html}</div>`;
+  $app.innerHTML = `<div class="view${fresh ? " fade" : ""}">${html}</div>`;
   const tab = { comp: "comps", aug: "plus", pivot: "coach" }[name] || name;
   document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("on", a.dataset.tab === tab));
   if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
@@ -507,6 +658,7 @@ $app.addEventListener("click", async (ev) => {
     }
     case "contest": g.contested = g.contested.includes(v) ? g.contested.filter((x) => x !== v) : [...g.contested, v]; break;
     case "pick": g.compId = v || null; break;
+    case "pivfrom": view.pivotFrom = v; rerender(); return;
     case "use-comp": g.compId = v; g.style = null; save(); store.ui.coachTab = "transition"; store.saveUi(); location.hash = "#/coach"; return;
     case "unlock": g.unlocked = g.unlocked.includes(v) ? g.unlocked.filter((x) => x !== v) : [...g.unlocked, v]; break;
     case "fav": store.toggleFav(v); rerender(); return;
@@ -521,9 +673,13 @@ $app.addEventListener("click", async (ev) => {
       view.newPlace = null; view.newLp = null; toast("Partie enregistrée"); rerender(); return;
     case "del-entry": store.removeGame(Number(v)); rerender(); return;
     case "update-data": {
-      const before = db.meta.updated + "/" + db.meta.version;
-      try { await loadData(true); toast(before === db.meta.updated + "/" + db.meta.version ? "Données déjà à jour" : `Données mises à jour (${db.meta.updated})`); }
-      catch { toast("Hors ligne : données en cache conservées"); }
+      const before = db.meta.dataVersion;
+      try {
+        const src = await loadData(true);
+        if (src === "snapshot") toast(`Mise à jour refusée (${dataState.error}) : données ${db.meta.dataVersion} conservées`);
+        else if (src === "cache") toast("Hors ligne : impossible de vérifier, données en cache conservées");
+        else toast(before === db.meta.dataVersion ? `Données à jour (${db.meta.dataVersion})` : `Données mises à jour : ${db.meta.dataVersion}`);
+      } catch { toast("Hors ligne : données en cache conservées"); }
       rerender(); return;
     }
     default: return;
@@ -566,7 +722,10 @@ window.addEventListener("hashchange", () => render());
   render();
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker.ready.then(() => setTimeout(async () => { await checkOfflineReady(); if (route().name === "plus") rerender(); }, 1500)).catch(() => {});
   }
+  window.addEventListener("online", rerender);
+  window.addEventListener("offline", rerender);
 })();
 
 export { newGame };

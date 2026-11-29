@@ -191,4 +191,67 @@ t("P0.3 : au niveau 9 sans Smeech, le Coach vise le plateau de quête", () => {
   assert.ok(!early.craft.plan.some((p) => p.for === "smeech"), "objets de Smeech pas confiés à un porteur");
 });
 
+// --- Audit P1.2 : faisabilité et détail des objets
+t("P1.2 : mêmes objets, situation différente → classement et statut différents", () => {
+  const base = { dirs: ["AS"], items: ["Spear of Shojin", "Infinity Edge"] };
+  const good = E.scoreComps({ ...base, stage: "4-2", state: "win", hp: 90, gold: 60, level: 8 });
+  const bad = E.scoreComps({ ...base, stage: "4-2", state: "lose", hp: 20, gold: 0, level: 6 });
+  const gGood = good.find((x) => x.comp.id === "goth-baddie"), gBad = bad.find((x) => x.comp.id === "goth-baddie");
+  assert.ok(gGood.playable && !gBad.playable);
+  assert.ok(gBad.blockers.some((b) => /fast 9/.test(b)));
+  assert.notEqual(good.slice(0, 3).map((x) => x.comp.id).join(), bad.slice(0, 3).map((x) => x.comp.id).join());
+});
+t("P1.2 : reroll tardif sans ses unités → cible, pas jouable", () => {
+  const r = E.scoreComps({ stage: "5-1", level: 8 }).find((x) => x.comp.id === "hyperpop-reroll");
+  assert.ok(!r.playable);
+  const r2 = E.scoreComps({ stage: "5-1", level: 8, champs: [{ id: "ziggs", stars: 3 }] }).find((x) => x.comp.id === "hyperpop-reroll");
+  assert.ok(!r2.blockers.some((b) => /reroll/.test(b)));
+});
+t("P1.2 : AP + Baguette → 1 composant compatible, 0 recette, pas « objets utiles 1/1 »", () => {
+  const r = E.scoreComps({ dirs: ["AP"], components: ["Needlessly Large Rod"] })[0];
+  assert.equal(r.itemsDetail.compatible, 1);
+  assert.equal(r.itemsDetail.recipes, 0);
+  assert.ok(!r.reasons.some((x) => /Objets utiles/.test(x)));
+  const r2 = E.scoreComps({ dirs: ["AP"], components: ["Needlessly Large Rod", "Sparring Gloves"] })[0];
+  assert.ok(r2.itemsDetail.recipes >= 1, "Baguette + Gants = Jeweled Gauntlet");
+});
+
+// --- Audit P1.3 : pivots sur l'inventaire réel
+t("P1.3 : sans saisie, pivot marqué comme estimation", () => {
+  const p = E.pivots("goth-baddie")[0];
+  assert.ok(p.estimated.items && p.estimated.units);
+});
+t("P1.3 : objets AD réels → pas « proches » d'Ahri (compo AP)", () => {
+  const p = E.pivots("goth-baddie", { items: ["Infinity Edge", "Last Whisper"] }).find((x) => x.comp.id === "foxtrot-ahri");
+  assert.ok(!p.estimated.items);
+  assert.ok(p.transfers.every((t) => t.kind === "aucune" && !t.to), JSON.stringify(p.transfers));
+  const ad = E.pivots("goth-baddie", { items: ["Infinity Edge", "Last Whisper"] }).find((x) => x.comp.id === "jhin-flex");
+  assert.ok(ad.transfers.filter((t) => t.kind === "validé").length === 2);
+});
+t("P1.3 : coût minimal = unités manquantes du plateau jouable, déblocages restants listés", () => {
+  const p = E.pivots("goth-baddie", { level: 7, champs: [{ id: "galio", stars: 2 }] }).find((x) => x.comp.id === "ionic-spazz");
+  assert.ok(p.toBuy.length <= 7 && !p.toBuy.includes("galio") && !p.toBuy.includes("jinx"));
+  assert.equal(p.goldMin, p.toBuy.reduce((s, id) => s + E.unit(id).cost, 0));
+  assert.ok(p.unlocksLeft.includes("jinx"));
+});
+
+// --- Audit P1.4 : données versionnées et cohérentes
+t("P1.4 : 32 déblocages officiels + 4 contestés, chacun avec statut et source", () => {
+  const locked = db.champions.filter((c) => c.unlock);
+  assert.equal(locked.filter((c) => c.unlock.status === "pbe").length, 32);
+  assert.deepEqual(locked.filter((c) => c.unlock.status === "contesté").map((c) => c.id).sort(), ["galio", "nasus", "renata-glasc", "syndra"]);
+  for (const c of locked) assert.ok(c.unlock.source && c.unlock.cond, c.id);
+  const meta = load("meta.json");
+  assert.equal(meta.lockedCount.official, 32);
+  assert.ok(meta.dataVersion && meta.history?.length);
+});
+t("P1.4 : paliers cohérents avec les textes (K/DA 21, Ionic Spark 10 marqués PBE)", () => {
+  for (const tr of db.traits) {
+    assert.deepEqual([...tr.breakpoints].sort((a, b) => a - b), tr.breakpoints, tr.name);
+    for (const n of (tr.desc.match(/palier (\d+)/g) || [])) assert.ok(tr.breakpoints.includes(Number(n.split(" ")[1])), `${tr.name} : ${n}`);
+    for (const p of tr.pbeOnly || []) assert.ok(tr.breakpoints.includes(p), tr.name);
+  }
+  assert.ok(db.traits.find((x) => x.name === "K/DA").pbeOnly.includes(21));
+});
+
 console.log(`\n${n} tests OK`);

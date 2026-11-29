@@ -1,5 +1,36 @@
 # Passation — TFT Quick Coach
 
+## État de reprise — 29/11/2026 (nuit), Claude Code (Opus 5.5) : audit P1 livré
+
+- **P1.1** : carte d'action collante `#action-bar` en haut de Flex (compo à jouer, raison, alternative) et du Coach (action, raison, condition ou autre direction).
+  - Fondu uniquement au changement de route (`.view.fade`), plus à chaque saisie.
+  - La grande carte du dessous ne montre plus que le détail (« Pourquoi … »).
+- **P1.2** :
+  - `scoreComps` renvoie `playable`, `blockers` et `itemsDetail` (composants compatibles / recettes / objets prêts).
+  - Bloquants : carry ou tank verrouillé, fast 9 avec PV bas ou défaites, économie insuffisante, reroll tardif sans ses unités, niveau 8 lointain.
+  - Flex : « Jouables maintenant », bloc « Cible si… », et une ligne « Personnalisé avec ta partie ».
+- **P1.3** : `pivots` utilise les objets saisis, sinon les objets idéaux (`estimated`).
+  - Transferts classés `validé` / `temporaire` / `aucune` selon la famille d'objet.
+  - Coût minimal = unités manquantes du plateau jouable au niveau visé. `unlocksLeft` liste les déblocages restants.
+  - La route `#/pivot/:id` n'écrit plus `compId` (`view.pivotFrom`) ; bouton « Passer sur … » explicite.
+- **P1.4** :
+  - `meta.dataVersion`, `history`, `lockedCount` et `launchCheck`.
+  - Chaque déblocage a un `status` (`pbe` ou `contesté`) et une `source`, avec `alt` pour Mordekaiser et Aphelios.
+  - 32 officiels + 4 contestés (disponibles par défaut). K/DA 21 et Ionic Spark 10 sont dans `pbeOnly`.
+  - Fiche compo : badges « Plateau : guide / calculé » et « Placement : calculé ».
+- **P1.5** :
+  - L'appli valide les 6 JSON ensemble (`validateDb`) et garde un instantané validé dans localStorage (`tqc:data-snapshot`).
+  - En cas de HTTP en erreur, de publication incohérente ou de hors-ligne : instantané utilisé et badge « Secours » ou « Hors ligne ».
+  - Le Service Worker (`tqc-v4`) sert le cache, marqué `X-TQC-Cache`, si la réponse réseau n'est pas OK.
+  - Plus › Données affiche la source et l'état « Prêt hors ligne ».
+- **Tests** : `npm test` 33/33. `tests/ui_smoke.mjs` sans échec (P0 + P1 : barre d'action, 2 interactions → 25 ms sur Mac, 503, publication partielle, pivot sans effet de bord, hors ligne).
+- **Non vérifié** :
+  - Temps réel sur téléphone (95e centile) et démarrage à froid.
+  - Safari iOS, PWA installée, mode avion sur iOS et Android.
+  - Fallback 503 au niveau du Service Worker (test fait au niveau de l'appli, Service Worker contourné).
+  - Comparaison avec le client live (après le 2/12).
+
+
 ## État de reprise — 29/11/2026 (soir), Claude Code (Opus 5.5) : audit P0 corrigé
 
 - **Demande** : audit externe (P0/P1/P2). Seuls les trois **P0** sont livrés ; P1 et P2 restent ouverts.
