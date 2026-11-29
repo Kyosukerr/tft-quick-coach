@@ -11,7 +11,9 @@
 - **Tests exécutés** :
   - `npm test` : 15/15.
   - `node tests/ui_smoke.mjs` (Chrome sans fenêtre, 390×844) : 21/21. Couvre Flex, fiche compo, Roll/Level, transition, contesté, déblocages, augments, Diamond, Service Worker, rechargement hors ligne et aucune erreur console.
-- **Non vérifié** : installation réelle sur iPhone ou Android ; mise en ligne (pas encore faite, elle attend l'accord de Jérémy).
+- **En ligne (29/11, accord de Jérémy)** : https://kyosukerr.github.io/tft-quick-coach/. Dépôt public https://github.com/Kyosukerr/tft-quick-coach (branche `main`, GitHub Pages depuis `/`). `tests/ui_smoke.mjs` passe aussi sur le site en ligne (21/21, hors ligne compris).
+- **Non vérifié** : installation réelle sur iPhone ou Android.
+- **Publier une mise à jour** : modifier les fichiers, `npm test`, puis `git commit` et `git push`. Pages redéploie en environ 1 min.
 - **Limites connues** :
   - Données PBE.
   - Les plateaux intermédiaires et les positions sont calculés, pas tirés des guides.
@@ -21,4 +23,3 @@
   1. Après le patch 19.1 (2/12), revérifier les déblocages, les paliers et les compos.
   2. Passer `meta.dataStatus` à `live`.
   3. Si CommunityDragon extrait le Set 19, relancer `tools/build_assets.py --refresh`.
-  4. Mettre en ligne (GitHub Pages ou Netlify) si Jérémy le valide.
