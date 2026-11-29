@@ -362,18 +362,14 @@ export function createEngine(db) {
   }
 
   // --- Augments -------------------------------------------------------------------------
+  // Profil d'augment : champs structurés de data/augments.json (relus à la main depuis le texte du jeu).
+  const ECON_LABEL = { or: "or", xp: "XP", actualisations: "actualisations", champion: "champions" };
   function augmentProfile(name) {
-    const a = augByName.get(name) || { name };
+    const a = augByName.get(name) || { name, confidence: "inconnu", gains: [] };
     const desc = (a.desc || "").toLowerCase();
-    const gives = COMPONENTS.filter((p) => desc.includes(p.toLowerCase()));
-    const completedGiven = db.items.filter((i) => i.kind === "completed" && desc.includes(i.name.toLowerCase())).map((i) => i.name);
-    const builds = /build from ([a-z.' ]+)/i.exec(a.desc || "");
-    if (builds) { const p = COMPONENTS.find((x) => builds[1].toLowerCase().startsWith(x.toLowerCase())); if (p && !gives.includes(p)) gives.push(p); }
-    const econ = [];
-    if (/\bgold\b/.test(desc)) econ.push("or");
-    if (/reroll/.test(desc)) econ.push("actualisations");
-    if (/\bxp\b/.test(desc)) econ.push("XP");
-    if (/champion/.test(desc) && /gain/.test(desc) && /cost/.test(desc)) econ.push("champions");
+    const gives = (a.components || []).filter((p) => COMPONENTS.includes(p));
+    const completedGiven = (a.items || []).filter((i) => item(i)?.kind === "completed");
+    const econ = [...new Set((a.gains || []).map((x) => ECON_LABEL[x.type]).filter(Boolean))];
     const traitName = a.trait || null;
 
     function fitFor(c) {
@@ -399,9 +395,11 @@ export function createEngine(db) {
     const scored = db.comps.map((c) => ({ comp: c, fit: p.fitFor(c), listed: !!c.augments?.includes(name) })).sort((a, b) => b.fit - a.fit);
     const good = scored.filter((x) => x.fit >= 2);
     const bad = scored.filter((x) => x.fit < 0);
-    const econText = p.econ.length ? `Apporte : ${p.econ.join(", ")}.` : "Pas d'effet direct sur l'économie.";
+    const gainTxt = (p.gains || []).map((x) => `${x.value ? x.value : x.type}${x.when ? ` (${x.when})` : ""}`);
+    const econText = p.confidence === "inconnu" ? "Effet inconnu : impact non évaluable." : p.econ.length ? `Apporte : ${gainTxt.join(" ; ")}.` : gainTxt.length ? `Donne : ${gainTxt.join(" ; ")}. Pas d'or, d'XP ni de champion.` : "Pas d'effet direct sur l'économie.";
     let transition = "Neutre pour les transitions.";
-    if (p.trait) transition = `Engage vers ${p.trait} : pivot plus coûteux ensuite.`;
+    if (p.transforms) transition = p.transforms;
+    else if (p.trait) transition = `Engage vers ${p.trait} : pivot plus coûteux ensuite.`;
     else if (p.gives.length) transition = `Donne ${p.gives.map((g) => item(g)?.fr || g).join(", ")} : oriente vers les compos qui utilisent ce composant.`;
     else if (p.completedGiven.length) transition = `Donne ${p.completedGiven.join(", ")} : choisis un porteur qui l'utilise.`;
     else if (p.econ.length) transition = "Garde toutes les options ouvertes (augment d'économie).";
@@ -410,8 +408,40 @@ export function createEngine(db) {
     if (p.gives.length) when.push(`Tes objets vont vers ${good.slice(0, 2).map((x) => x.comp.name).join(" / ") || "une compo qui utilise ce composant"}.`);
     if (p.econ.includes("actualisations")) when.push("Tu joues reroll ou tu vas rouler beaucoup.");
     if (p.econ.includes("XP")) when.push("Tu veux monter vite (Fast 8 / Fast 9).");
+    if (p.conditions) when.unshift(p.conditions);
     if (!when.length) when.push("Choix flexible : bon quand ta direction n'est pas encore fixée.");
     return { aug: p, good, bad, econText, transition, when };
+  }
+
+  // Comparer les augments proposés (jusqu'à 3) pour la partie en cours.
+  // Critère : ce que chacun apporte à la compo visée (ou à la meilleure compo jouable), sans probabilité.
+  function compareAugments(names, input = {}) {
+    // Même référence pour tous : la compo choisie, sinon la meilleure compo jouable sans augment
+    const auto = !input.compId;
+    const ranked0 = auto ? scoreComps({ ...input, augment: null }) : [];
+    const target = input.compId ? comp(input.compId) : (ranked0.find((r) => r.playable) || ranked0[0])?.comp || null;
+    const rows = names.filter(Boolean).slice(0, 3).map((name) => {
+      const p = augmentProfile(name);
+      const ranked = scoreComps({ ...input, augment: name });
+      const best = ranked.find((r) => r.playable) || ranked[0];
+      const fitTarget = target ? p.fitFor(target) : null;
+      const fitBest = best ? p.fitFor(best.comp) : 0;
+      const known = p.confidence !== "inconnu";
+      const value = (target ? fitTarget : fitBest) + (p.econ.length ? 0.5 : 0) - (p.transforms ? 0.5 : 0) - (known ? 0 : 3);
+      const pros = [], cons = [];
+      if (target && fitTarget > 0) pros.push(`sert ${target.name}`);
+      if (target && fitTarget < 0) cons.push(`peu utile à ${target.name}`);
+      if (!target && best) pros.push(`oriente vers ${best.comp.name}`);
+      if (p.econ.length) pros.push(`apporte ${p.econ.join(", ")}`);
+      if (p.gives.length || p.completedGiven.length) pros.push(`donne ${[...p.completedGiven, ...p.gives.map((x) => item(x)?.fr || x)].join(", ")}`);
+      if (p.transforms) cons.push("modifie ton banc ou ton plateau");
+      if (p.conditions && /Risqué|seulement|demandent/.test(p.conditions)) cons.push(p.conditions);
+      if (!known) cons.push("effet inconnu");
+      return { name, profile: p, best: best?.comp || null, fitTarget, value, pros, cons, known };
+    });
+    const sorted = [...rows].sort((a, b) => b.value - a.value);
+    const pick = sorted[0] && (sorted.length < 2 || sorted[0].value > sorted[1].value) ? sorted[0].name : null;
+    return { rows, pick, target, auto };
   }
 
   // --- Roll ou Level ----------------------------------------------------------------------
@@ -640,6 +670,6 @@ export function createEngine(db) {
   return {
     unit, item, comp, roles, coreUnits, isStar3, activeTraits, nonUniqueActive, boardAtLevel, earlyBoard, positions,
     scoreComps, itemFit, craftPlan, augmentProfile, augmentInfo, rollLevel, transition, pivots, componentDemand, wantedItems,
-    COMPONENTS, availability, smeechRoute, holderFor, itemBreakdown,
+    COMPONENTS, availability, smeechRoute, holderFor, itemBreakdown, compareAugments,
   };
 }

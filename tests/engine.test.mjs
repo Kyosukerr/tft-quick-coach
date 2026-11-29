@@ -254,4 +254,29 @@ t("P1.4 : paliers cohérents avec les textes (K/DA 21, Ionic Spark 10 marqués P
   assert.ok(db.traits.find((x) => x.name === "K/DA").pbeOnly.includes(21));
 });
 
+// --- Audit P2 : augments structurés
+t("P2 : chaque augment a un profil structuré et une confiance", () => {
+  for (const a of db.augments) {
+    assert.ok(["éco", "objets", "combat", "trait", "augment"].includes(a.kind), a.name);
+    assert.ok(Array.isArray(a.gains) && "transforms" in a && "conditions" in a, a.name);
+    assert.ok(["texte du jeu", "inconnu"].includes(a.confidence), a.name);
+    for (const c of a.components) assert.ok(E.COMPONENTS.includes(c), `${a.name} : ${c}`);
+    for (const i of a.items) assert.ok(E.item(i), `${a.name} : ${i}`);
+  }
+  assert.equal(db.augments.find((a) => a.name === "Light Up the Sky").confidence, "inconnu");
+});
+t("P2 : Pandora's Bench = transformation du banc + or, pas « champions »", () => {
+  const info = E.augmentInfo("Pandora's Bench");
+  assert.deepEqual(info.aug.econ, ["or"]);
+  assert.ok(/transforment/.test(info.transition));
+});
+t("P2 : comparer 3 augments selon la compo visée", () => {
+  const r = E.compareAugments(["Sword Overflow", "Wand Overflow", "Light Up the Sky"], { compId: "foxtrot-ahri" });
+  assert.equal(r.rows.length, 3);
+  assert.equal(r.pick, "Wand Overflow");
+  assert.ok(r.rows.find((x) => x.name === "Light Up the Sky").cons.includes("effet inconnu"));
+  const r2 = E.compareAugments(["Sword Overflow", "Wand Overflow"], { compId: "draven-viego" });
+  assert.equal(r2.pick, "Sword Overflow");
+});
+
 console.log(`\n${n} tests OK`);

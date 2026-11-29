@@ -3,247 +3,791 @@
   "id": "advanced-loan",
   "name": "Advanced Loan",
   "desc": "Gain 20 Gold. Your next augment is one tier lower.",
-  "icon": "assets/augments/advanced-loan.png"
+  "icon": "assets/augments/advanced-loan.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "or",
+    "value": "20"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "Ton prochain augment sera d'un rang inférieur.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "advanced-loan",
   "name": "Advanced Loan+",
   "desc": "Gain 33 Gold. Your next augment is one tier lower.",
-  "icon": "assets/augments/advanced-loan.png"
+  "icon": "assets/augments/advanced-loan.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "or",
+    "value": "33"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "Ton prochain augment sera d'un rang inférieur.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "all-that-shimmers",
   "name": "All That Shimmers",
   "desc": "Choose a gold-generating Artifact item and gain a Magnetic Remover.",
-  "icon": "assets/augments/all-that-shimmers.png"
+  "icon": "assets/augments/all-that-shimmers.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "artefact",
+    "value": "un artefact qui rapporte de l'or"
+   },
+   {
+    "type": "objet",
+    "value": "Magnetic Remover"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "ascension",
   "name": "Ascension",
   "desc": "After 12 seconds of combat, your team gains 35% Damage Amp.",
-  "icon": "assets/augments/ascension.png"
+  "icon": "assets/augments/ascension.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "Bonus de dégâts seulement après plusieurs secondes de combat.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "augmented-power",
   "name": "Augmented Power",
   "desc": "Your next augment is one tier higher.",
-  "icon": "assets/augments/augmented-power.png"
+  "icon": "assets/augments/augmented-power.png",
+  "kind": "augment",
+  "gains": [
+   {
+    "type": "augment",
+    "value": "prochain augment d'un rang supérieur"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "backup-bows",
   "name": "Backup Bows",
-  "desc": "Gain a Recurve Bow. After your team attacks 1000 times, gain 2 more. Attacks: ?",
-  "icon": "assets/augments/backup-bows.png"
+  "desc": "Gain a Recurve Bow. After your team attacks 1000 times, gain 2 more. Attacks:",
+  "icon": "assets/augments/backup-bows.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "composant",
+    "value": "Recurve Bow"
+   },
+   {
+    "type": "composant",
+    "value": "2 Recurve Bow",
+    "when": "après 1000 attaques de l'équipe"
+   }
+  ],
+  "components": [
+   "Recurve Bow"
+  ],
+  "items": [],
+  "transforms": null,
+  "conditions": "Les 2 arcs suivants demandent beaucoup d'attaques.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "baron-s-lair",
   "name": "Baron's Lair",
-  "desc": "Gain a random Tank item. After 8 seconds of combat, your team gains 5% bonus Attack Damage and Ability Power every second for the rest of combat. TFT Paris Open, 2025",
-  "icon": "assets/augments/baron-s-lair.png"
+  "desc": "Gain a random Tank item. After 8 seconds of combat, your team gains 5% bonus",
+  "icon": "assets/augments/baron-s-lair.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "objet",
+    "value": "un objet de tank au hasard"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "Bonus AD/AP de l'équipe après 8 s de combat.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "birthday-present",
   "name": "Birthday Present",
   "desc": "Gain a 2-star champion and 1 gold every time you level up. The champion's cost tier is your level minus 4 (max: 5-cost).",
-  "icon": "assets/augments/birthday-present.png"
+  "icon": "assets/augments/birthday-present.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "champion",
+    "value": "un champion 2★",
+    "when": "à chaque niveau gagné"
+   },
+   {
+    "type": "or",
+    "value": "1",
+    "when": "à chaque niveau gagné"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "Rapporte en montant de niveau.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "birthday-reunion",
   "name": "Birthday Reunion",
-  "desc": "Gain 1 gold. At Level 5, gain a random 2-star 2-cost champion. At Level 7, gain a Thief's Gloves. At Level 9, gain a random 2-star 5-cost champion. Inkborn Fables Tactician's Crown, 2024",
-  "icon": "assets/augments/birthday-reunion.png"
+  "desc": "Gain 1 gold. At Level 5, gain a random 2-star 2-cost champion. At Level 7, gain a Thief's Gloves. At Level 9, gain a random 2-star 5-cost champion.",
+  "icon": "assets/augments/birthday-reunion.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "or",
+    "value": "1"
+   },
+   {
+    "type": "champion",
+    "value": "2-coûts 2★",
+    "when": "niveau 5"
+   },
+   {
+    "type": "objet",
+    "value": "Thief's Gloves",
+    "when": "niveau 7"
+   },
+   {
+    "type": "champion",
+    "value": "5-coûts 2★",
+    "when": "niveau 9"
+   }
+  ],
+  "components": [],
+  "items": [
+   "Thief's Gloves"
+  ],
+  "transforms": null,
+  "conditions": "Rapporte surtout si tu atteins les niveaux 7 et 9.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "bodyguard-training",
   "name": "Bodyguard Training",
-  "desc": "Allies gain 15 Armor and Magic Resist, increased by 2 per player level. Gizmos & Gadgets Championship, 2022",
-  "icon": "assets/augments/bodyguard-training.png"
+  "desc": "Allies gain 15 Armor and Magic Resist, increased by 2 per player level.",
+  "icon": "assets/augments/bodyguard-training.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "Armure et RM pour l'équipe, plus forts aux niveaux élevés.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "booster-pack",
   "name": "Booster Pack",
   "desc": "Gain 12 gold of random champions. (At least one 3-cost guaranteed!) (Each champion has a small chance of being holographic!)",
-  "icon": "assets/augments/booster-pack.png"
+  "icon": "assets/augments/booster-pack.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "champion",
+    "value": "12 or de champions, dont une 3-coûts"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "booster-pack",
   "name": "Booster Pack++",
   "desc": "Gain 26 gold of random champions. (At least one 5-cost guaranteed!) (Each champion has a small chance of being holographic!)",
-  "icon": "assets/augments/booster-pack.png"
+  "icon": "assets/augments/booster-pack.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "champion",
+    "value": "26 or de champions, dont une 5-coûts"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "boxing-lessons",
   "name": "Boxing Lessons",
   "desc": "Your team gains 30 Health for each ally that starts combat in the front row.",
-  "icon": "assets/augments/boxing-lessons.png"
+  "icon": "assets/augments/boxing-lessons.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "PV pour l'équipe selon le nombre d'alliés au premier rang.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "buried-treasures-iii",
   "name": "Buried Treasures III",
-  "desc": "Gain a random item component now and at the start of the next ? rounds.",
-  "icon": "assets/augments/buried-treasures-iii.png"
+  "desc": "Gain a random item component now and at the start of the next rounds.",
+  "icon": "assets/augments/buried-treasures-iii.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "composant",
+    "value": "un composant au hasard",
+    "when": "maintenant puis à plusieurs rounds"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "carve-a-path",
   "name": "Carve a Path",
-  "desc": "Gain a B.F. Sword. After your team deals 82000 physical damage, gain 2 more. Damage dealt: ?",
-  "icon": "assets/augments/carve-a-path.png"
+  "desc": "Gain a B.F. Sword. After your team deals 82000 physical damage, gain 2 more. Damage dealt:",
+  "icon": "assets/augments/carve-a-path.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "composant",
+    "value": "B.F. Sword"
+   },
+   {
+    "type": "composant",
+    "value": "2 B.F. Sword",
+    "when": "après beaucoup de dégâts physiques"
+   }
+  ],
+  "components": [
+   "B.F. Sword"
+  ],
+  "items": [],
+  "transforms": null,
+  "conditions": "Les 2 épées suivantes demandent des dégâts physiques.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "champ-delivery",
   "name": "Champ Delivery+",
-  "desc": "Gain ? 3-cost champions. After 6 rounds, gain ? more.",
-  "icon": "assets/augments/champ-delivery.png"
+  "desc": "Gain 3-cost champions. After 6 rounds, gain more.",
+  "icon": "assets/augments/champ-delivery.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "champion",
+    "value": "des 3-coûts",
+    "when": "maintenant et 6 rounds plus tard"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "cluttered-mind",
   "name": "Cluttered Mind",
   "desc": "Gain 4 random 1-cost champions now. If your bench is full at the end of player combat, gain 3 XP.",
-  "icon": "assets/augments/cluttered-mind.png"
+  "icon": "assets/augments/cluttered-mind.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "champion",
+    "value": "4 champions 1-coût"
+   },
+   {
+    "type": "xp",
+    "value": "3",
+    "when": "si ton banc est plein après un combat"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "Garder le banc plein.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "comeback-story",
   "name": "Comeback Story",
-  "desc": "Your team gains 4 Health and 0.4% Attack Speed per missing player Health. ?",
-  "icon": "assets/augments/comeback-story.png"
+  "desc": "Your team gains 4 Health and 0.4% Attack Speed per missing player Health.",
+  "icon": "assets/augments/comeback-story.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "Plus fort quand tu as perdu beaucoup de PV.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "commerce-core",
   "name": "Commerce Core",
   "desc": "Gain 16 free Shop rerolls now and 3 every round for the rest of the game.",
-  "icon": "assets/augments/commerce-core.png"
+  "icon": "assets/augments/commerce-core.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "actualisations",
+    "value": "16",
+    "when": "maintenant"
+   },
+   {
+    "type": "actualisations",
+    "value": "3",
+    "when": "à chaque round"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "cooking-pot",
   "name": "Cooking Pot",
   "desc": "At the start of each turn, all allies holding a Frying Pan or Spatula item grant the nearest champion 70 permanent Health. Gain a Frying Pan.",
-  "icon": "assets/augments/cooking-pot.png"
+  "icon": "assets/augments/cooking-pot.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "objet",
+    "value": "Frying Pan"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "PV permanents via les porteurs de Poêle ou Spatule.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "cry-me-a-river",
   "name": "Cry Me A River",
   "desc": "Gain a Tear of the Goddess. Your team gains 1 Mana Regen. After 12 seconds in combat, increase this to 4.",
-  "icon": "assets/augments/cry-me-a-river.png"
+  "icon": "assets/augments/cry-me-a-river.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "composant",
+    "value": "Tear of the Goddess"
+   }
+  ],
+  "components": [
+   "Tear of the Goddess"
+  ],
+  "items": [],
+  "transforms": null,
+  "conditions": "Régénération de mana pour l'équipe.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "cybernetic-implants",
   "name": "Cybernetic Implants",
   "desc": "Allies holding an item gain 100 Health and 15% Attack Damage. Gain a B.F. Sword.",
-  "icon": "assets/augments/cybernetic-implants.png"
+  "icon": "assets/augments/cybernetic-implants.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "composant",
+    "value": "B.F. Sword"
+   }
+  ],
+  "components": [
+   "B.F. Sword"
+  ],
+  "items": [],
+  "transforms": null,
+  "conditions": "Bonus PV et AD pour les unités qui portent un objet.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "cybernetic-uplink",
   "name": "Cybernetic Uplink",
   "desc": "Allies holding an item gain 100 Health and 2 Mana Regen. Gain a Tear of the Goddess.",
-  "icon": "assets/augments/cybernetic-uplink.png"
+  "icon": "assets/augments/cybernetic-uplink.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "composant",
+    "value": "Tear of the Goddess"
+   }
+  ],
+  "components": [
+   "Tear of the Goddess"
+  ],
+  "items": [],
+  "transforms": null,
+  "conditions": "Bonus PV et mana pour les unités qui portent un objet.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "deadlier-blades",
   "name": "Deadlier Blades",
-  "desc": "Gain a Deathblade. Deathblades permanently gain ?% Attack Damage whenever their holders score a takedown.",
-  "icon": "assets/augments/deadlier-blades.png"
+  "desc": "Gain a Deathblade. Deathblades permanently gain% Attack Damage whenever their holders score a takedown.",
+  "icon": "assets/augments/deadlier-blades.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "objet",
+    "value": "Deathblade"
+   }
+  ],
+  "components": [],
+  "items": [
+   "Deathblade"
+  ],
+  "transforms": null,
+  "conditions": "L'AD de la Deathblade grandit avec les éliminations.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "deadlier-caps",
   "name": "Deadlier Caps",
-  "desc": "Gain a Rabadon's Deathcap. Rabadon's Deathcaps grant 1 Mana Regen and permanently gain ?% Ability Power whenever their holders score a takedown.",
-  "icon": "assets/augments/deadlier-caps.png"
+  "desc": "Gain a Rabadon's Deathcap. Rabadon's Deathcaps grant 1 Mana Regen and permanently gain% Ability Power whenever their holders score a takedown.",
+  "icon": "assets/augments/deadlier-caps.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "objet",
+    "value": "Rabadon's Deathcap"
+   }
+  ],
+  "components": [],
+  "items": [
+   "Rabadon's Deathcap"
+  ],
+  "transforms": null,
+  "conditions": "L'AP de la Deathcap grandit.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "duo-queue",
   "name": "Duo Queue",
   "desc": "Gain 2 random 5-cost champions and 2 copies of a random component.",
-  "icon": "assets/augments/duo-queue.png"
+  "icon": "assets/augments/duo-queue.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "champion",
+    "value": "2 champions 5-coûts au hasard"
+   },
+   {
+    "type": "composant",
+    "value": "2 copies d'un composant au hasard"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "early-learnings",
   "name": "Early Learnings",
-  "desc": "Your team gains 5% Attack Damage & Ability Power. This increases by 1% after each player combat. 1-cost champions gain double. ? TFT Vegas Open, 2023",
-  "icon": "assets/augments/early-learnings.png"
+  "desc": "Your team gains 5% Attack Damage & Ability Power. This increases by 1% after each player combat. 1-cost champions gain double.",
+  "icon": "assets/augments/early-learnings.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "AD/AP qui grandit après chaque combat ; double pour les 1-coût.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "epic-rolldown",
   "name": "Epic Rolldown",
-  "desc": "When you reach Level 8, gain 20 Shop rerolls. Runeterra Reforged Championship, 2023",
-  "icon": "assets/augments/epic-rolldown.png"
+  "desc": "When you reach Level 8, gain 20",
+  "icon": "assets/augments/epic-rolldown.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "actualisations",
+    "value": "20",
+    "when": "en atteignant le niveau 8"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "Atteindre le niveau 8.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "flowing-tears",
   "name": "Flowing Tears",
-  "desc": "Gain a Tear of the Goddess. After your team spends 7800 Mana, gain 2 more. Mana spent: ?",
-  "icon": "assets/augments/flowing-tears.png"
+  "desc": "Gain a Tear of the Goddess. After your team spends 7800 Mana, gain 2 more. Mana spent:",
+  "icon": "assets/augments/flowing-tears.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "composant",
+    "value": "Tear of the Goddess"
+   },
+   {
+    "type": "composant",
+    "value": "2 Tear of the Goddess",
+    "when": "après beaucoup de mana dépensé"
+   }
+  ],
+  "components": [
+   "Tear of the Goddess"
+  ],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "focused-fire",
   "name": "Focused Fire",
   "desc": "Your team gains 10% Attack Damage. Every 5 seconds, they gain 5% more.",
-  "icon": "assets/augments/focused-fire.png"
+  "icon": "assets/augments/focused-fire.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "AD qui grandit pendant le combat.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "gilded-steel",
   "name": "Gilded Steel",
-  "desc": "Gain 2 non-Tank 5-cost champions. If you field at least one 5-cost champion, your 1 to 4-cost champions gain 8% Durability. K.O. Coliseum Tactician's Crown, 2025",
-  "icon": "assets/augments/gilded-steel.png"
+  "desc": "Gain 2 non-Tank 5-cost champions. If you field at least one 5-cost champion, your 1 to 4-cost champions gain 8%",
+  "icon": "assets/augments/gilded-steel.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "champion",
+    "value": "2 champions 5-coûts non tanks"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "Bonus de résistance si une 5-coûts est posée.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "glass-cannon-ii",
   "name": "Glass Cannon II",
   "desc": "Allies that start combat in the back row begin combat at 80% Health but gain 25% Damage Amp.",
-  "icon": "assets/augments/glass-cannon-ii.png"
+  "icon": "assets/augments/glass-cannon-ii.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "Rang arrière : moins de PV au départ, plus de dégâts.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "group-hug-ii",
   "name": "Group Hug II",
   "desc": "Combat start: Allies grant other adjacent allies 9 Armor and Magic Resist. This effect stacks.",
-  "icon": "assets/augments/group-hug-ii.png"
+  "icon": "assets/augments/group-hug-ii.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "Résistances selon les alliés adjacents : plateau groupé.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "heroic-grab-bag",
   "name": "Heroic Grab Bag",
   "desc": "Gain 2 Lesser Champion Duplicators and 5 gold. This item allows you to copy a 3-cost or less champion.",
-  "icon": "assets/augments/heroic-grab-bag.png"
+  "icon": "assets/augments/heroic-grab-bag.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "champion",
+    "value": "2 duplicateurs (3-coûts ou moins)"
+   },
+   {
+    "type": "or",
+    "value": "5"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "heroic-grab-bag",
   "name": "Heroic Grab Bag++",
   "desc": "Gain 2 Lesser Champion Duplicators and 14 gold. This item allows you to copy a 3-cost or less champion.",
-  "icon": "assets/augments/heroic-grab-bag.png"
+  "icon": "assets/augments/heroic-grab-bag.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "champion",
+    "value": "2 duplicateurs (3-coûts ou moins)"
+   },
+   {
+    "type": "or",
+    "value": "14"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "hold-the-line",
   "name": "Hold the Line",
   "desc": "Allies in your back 2 rows gain 9% Ability Power and 8% Attack Damage for each ally that starts combat in your front row.",
-  "icon": "assets/augments/hold-the-line.png"
+  "icon": "assets/augments/hold-the-line.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "Bonus pour les 2 rangs arrière selon les alliés au premier rang.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "infinity-protection",
   "name": "Infinity Protection",
-  "desc": "Gain 3 gold now. On Stage 3-7, gain an Infinity Force. Infinity Force gives allies in the same row a 12% Health shield. Monsters Attack Championship, 2023",
-  "icon": "assets/augments/infinity-protection.png"
+  "desc": "Gain 3 gold now. On Stage 3-7, gain an Infinity Force. Infinity Force gives allies in the same row a 12%",
+  "icon": "assets/augments/infinity-protection.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "or",
+    "value": "3"
+   },
+   {
+    "type": "objet",
+    "value": "Infinity Force",
+    "when": "au stage 3-7"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "late-game-scaling",
   "name": "Late Game Scaling",
-  "desc": "Gain 2 XP at the start of player combat rounds. Your 5-cost champions gain 12% Health and 12% Attack Speed. Cyber City Tactician's Crown, 2025",
-  "icon": "assets/augments/late-game-scaling.png"
+  "desc": "Gain 2 XP at the start of player combat rounds. Your 5-cost champions gain 12% Health and 12%",
+  "icon": "assets/augments/late-game-scaling.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "xp",
+    "value": "2",
+    "when": "à chaque round de combat contre un joueur"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "Bonus pour les 5-coûts.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "late-game-specialist",
   "name": "Late Game Specialist",
   "desc": "When you reach Level 9, gain 27 gold.",
-  "icon": "assets/augments/late-game-specialist.png"
+  "icon": "assets/augments/late-game-specialist.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "or",
+    "value": "27",
+    "when": "en atteignant le niveau 9"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "Atteindre le niveau 9.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "legion-of-threes",
   "name": "Legion of Threes",
-  "desc": "Gain a random Emblem. Your 3-cost champions and all allies equipped with an Emblem gain 150 Health and 12% Attack Speed. Reckoning Championship, 2021",
-  "icon": "assets/augments/legion-of-threes.png"
+  "desc": "Gain a random Emblem. Your 3-cost champions and all allies equipped with an Emblem gain 150 Health and 12%",
+  "icon": "assets/augments/legion-of-threes.png",
+  "kind": "trait",
+  "gains": [
+   {
+    "type": "emblème",
+    "value": "un emblème au hasard"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "Bonus pour les 3-coûts et les porteurs d'emblème.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "level-up",
   "name": "Level Up!",
   "desc": "When you buy XP, gain an additional 2. Gain 12 immediately.",
-  "icon": "assets/augments/level-up.png"
+  "icon": "assets/augments/level-up.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "xp",
+    "value": "12",
+    "when": "maintenant"
+   },
+   {
+    "type": "xp",
+    "value": "2 de plus",
+    "when": "à chaque achat d'XP"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "light-up-the-sky",
@@ -252,132 +796,428 @@
   "icon": null,
   "trait": "Ionic Spark",
   "note": "Augment Ionic Spark du Set 19, recommandé par TFTAcademy pour la compo Ionic Spark. Effet exact non publié dans les sources consultées.",
-  "set19": true
+  "set19": true,
+  "kind": "trait",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "Lié au trait Ionic Spark.",
+  "confidence": "inconnu"
  },
  {
   "id": "luxury-subscription",
   "name": "Luxury Subscription",
   "desc": "Gain a package containing a 5-cost champion, a 2-star 1-cost champion, and 7 gold. At the start of the next 2 stages, gain the package again.",
-  "icon": "assets/augments/luxury-subscription.png"
+  "icon": "assets/augments/luxury-subscription.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "champion",
+    "value": "une 5-coûts et une 1-coût 2★"
+   },
+   {
+    "type": "or",
+    "value": "7"
+   },
+   {
+    "type": "champion",
+    "value": "le même lot",
+    "when": "aux 2 stages suivants"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "money-hungry",
   "name": "Money Hungry",
   "desc": "Gain 7 gold now, then 7 gold at the start of every stage. Picking up gold makes your Tactician larger.",
-  "icon": "assets/augments/money-hungry.png"
+  "icon": "assets/augments/money-hungry.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "or",
+    "value": "7",
+    "when": "maintenant puis à chaque stage"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "no-scout-no-pivot",
   "name": "NO SCOUT NO PIVOT",
-  "desc": "Champions that fight in player combat cannot be benched or sold. Your team gains 1% Health, and 1% Attack Damage and Ability Power after player combat. ?",
-  "icon": "assets/augments/no-scout-no-pivot.png"
+  "desc": "Champions that fight in player combat cannot be benched or sold. Your team gains 1% Health, and 1% Attack Damage and Ability Power after player combat.",
+  "icon": "assets/augments/no-scout-no-pivot.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": "Les champions qui ont combattu ne peuvent plus être mis sur le banc ni vendus.",
+  "conditions": "Bonus qui grandissent après chaque combat ; plateau figé.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "pandora-s-bench",
   "name": "Pandora's Bench",
   "desc": "At the start of every round, champions on the 3 rightmost bench slots transform into random champions of the same cost. Gain 6 gold.",
-  "icon": "assets/augments/pandora-s-bench.png"
+  "icon": "assets/augments/pandora-s-bench.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "or",
+    "value": "6"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": "Au début de chaque round, les champions des 3 cases de droite du banc se transforment en champions au hasard du même coût.",
+  "conditions": "Utile pour chercher des unités précises (reroll).",
+  "confidence": "texte du jeu"
  },
  {
   "id": "pandora-s-items-ii",
   "name": "Pandora's Items II+",
-  "desc": "Round start: items on your bench are randomized. Gain ? random components and ? gold.",
-  "icon": "assets/augments/pandora-s-items-ii.png"
+  "desc": "Round start: items on your bench are randomized. Gain random components and gold.",
+  "icon": "assets/augments/pandora-s-items-ii.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "composant",
+    "value": "des composants au hasard"
+   },
+   {
+    "type": "or",
+    "value": "un peu d'or"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": "Au début de chaque round, les objets sur ton banc sont tirés au hasard.",
+  "conditions": "Garde sur le banc seulement les objets que tu acceptes de perdre.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "patient-study",
   "name": "Patient Study",
   "desc": "After player combat, gain 2 XP if you won or 3 XP if you lost.",
-  "icon": "assets/augments/patient-study.png"
+  "icon": "assets/augments/patient-study.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "xp",
+    "value": "2 si victoire, 3 si défaite",
+    "when": "après chaque combat contre un joueur"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "prismatic-ticket",
   "name": "Prismatic Ticket",
   "desc": "Each time your Shop is rerolled, you have a 45% chance to gain a free reroll.",
-  "icon": "assets/augments/prismatic-ticket.png"
+  "icon": "assets/augments/prismatic-ticket.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "actualisations",
+    "value": "45 % de chance d'une actualisation gratuite",
+    "when": "à chaque actualisation"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "Rentable si tu roules beaucoup.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "promised-protection",
   "name": "Promised Protection",
   "desc": "Gain a Protector's Vow. Protector's Vow grants its holder 20% additional Mana from all sources.",
-  "icon": "assets/augments/promised-protection.png"
+  "icon": "assets/augments/promised-protection.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "objet",
+    "value": "Protector's Vow"
+   }
+  ],
+  "components": [],
+  "items": [
+   "Protector's Vow"
+  ],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "seraphim-s-staff",
   "name": "Seraphim's Staff",
   "desc": "Gain an Archangel's Staff. Archangel's Staff grants 2 additional Mana Regen if its holder has 90% or more Ability Power.",
-  "icon": "assets/augments/seraphim-s-staff.png"
+  "icon": "assets/augments/seraphim-s-staff.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "objet",
+    "value": "Archangel's Staff"
+   }
+  ],
+  "components": [],
+  "items": [
+   "Archangel's Staff"
+  ],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "small-grab-bag",
   "name": "Small Grab Bag",
   "desc": "Gain 2 random item components.",
-  "icon": "assets/augments/small-grab-bag.png"
+  "icon": "assets/augments/small-grab-bag.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "composant",
+    "value": "2 composants au hasard"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "solo-leveling",
   "name": "Solo Leveling",
   "desc": "For the next 5 combats, your team size is 1 but the champion you field has massively increased stats. Gain 1 XP for every kill they get. Afterwards, gain 2 item components.",
-  "icon": "assets/augments/solo-leveling.png"
+  "icon": "assets/augments/solo-leveling.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": "Pendant 5 combats, ton équipe se limite à un seul champion très renforcé.",
+  "conditions": "Risqué : 5 combats à un seul champion.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "solo-plate",
   "name": "Solo Plate",
   "desc": "Gain a Gargoyle Stoneplate. Combat start: Allies holding Gargoyle Stoneplate gain 17% max Health if they're the only one in their row.",
-  "icon": "assets/augments/solo-plate.png"
+  "icon": "assets/augments/solo-plate.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "objet",
+    "value": "Gargoyle Stoneplate"
+   }
+  ],
+  "components": [],
+  "items": [
+   "Gargoyle Stoneplate"
+  ],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "speedy-double-kill",
   "name": "Speedy Double Kill",
-  "desc": "Gain a Guinsoo's Rageblade. When 2 players are eliminated, gain 40 gold. Fates Championship, 2021",
-  "icon": "assets/augments/speedy-double-kill.png"
+  "desc": "Gain a Guinsoo's Rageblade. When 2 players are eliminated, gain 40 gold.",
+  "icon": "assets/augments/speedy-double-kill.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "objet",
+    "value": "Guinsoo's Rageblade"
+   },
+   {
+    "type": "or",
+    "value": "40",
+    "when": "quand 2 joueurs sont éliminés"
+   }
+  ],
+  "components": [],
+  "items": [
+   "Guinsoo's Rageblade"
+  ],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "spirit-of-redemption",
   "name": "Spirit of Redemption",
   "desc": "Gain a Spirit Visage. Every 5 seconds, Spirit Visage heals allies within 1 hex for 7.5% of their missing Health.",
-  "icon": "assets/augments/spirit-of-redemption.png"
+  "icon": "assets/augments/spirit-of-redemption.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "objet",
+    "value": "Spirit Visage"
+   }
+  ],
+  "components": [],
+  "items": [
+   "Spirit Visage"
+  ],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "spreading-roots",
   "name": "Spreading Roots+",
   "desc": "Gain 2 random Emblems, a Reforger, and 2 gold.",
-  "icon": "assets/augments/spreading-roots.png"
+  "icon": "assets/augments/spreading-roots.png",
+  "kind": "trait",
+  "gains": [
+   {
+    "type": "emblème",
+    "value": "2 emblèmes au hasard"
+   },
+   {
+    "type": "objet",
+    "value": "Reforger"
+   },
+   {
+    "type": "or",
+    "value": "2"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "staffsmith",
   "name": "Staffsmith",
   "desc": "Gain 2 random completed items that build from Needlessly Large Rod.",
-  "icon": "assets/augments/staffsmith.png"
+  "icon": "assets/augments/staffsmith.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "objet",
+    "value": "2 objets complets à base de Needlessly Large Rod"
+   }
+  ],
+  "components": [
+   "Needlessly Large Rod"
+  ],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "sword-overflow",
   "name": "Sword Overflow",
   "desc": "Gain 4 B.F. Swords. Your B.F. Swords grant +4% Attack Speed.",
-  "icon": "assets/augments/sword-overflow.png"
+  "icon": "assets/augments/sword-overflow.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "composant",
+    "value": "4 B.F. Sword"
+   }
+  ],
+  "components": [
+   "B.F. Sword"
+  ],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "swordsmith",
   "name": "Swordsmith",
   "desc": "Gain 2 random completed items that build from B.F. Sword.",
-  "icon": "assets/augments/swordsmith.png"
+  "icon": "assets/augments/swordsmith.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "objet",
+    "value": "2 objets complets à base de B.F. Sword"
+   }
+  ],
+  "components": [
+   "B.F. Sword"
+  ],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "trade-sector",
   "name": "Trade Sector",
   "desc": "Gain a free Shop reroll every round. Gain 4 gold.",
-  "icon": "assets/augments/trade-sector.png"
+  "icon": "assets/augments/trade-sector.png",
+  "kind": "éco",
+  "gains": [
+   {
+    "type": "actualisations",
+    "value": "1 gratuite",
+    "when": "à chaque round"
+   },
+   {
+    "type": "or",
+    "value": "4"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  },
  {
   "id": "verticality-ii",
   "name": "Verticality II",
   "desc": "Champions gain 2.5% Attack Damage, 2.5% Ability Power, 2 Armor, and 2 Magic Resist for each ally that shares a trait with them.",
-  "icon": "assets/augments/verticality-ii.png"
+  "icon": "assets/augments/verticality-ii.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "Bonus par allié partageant un trait : plateau vertical.",
+  "confidence": "texte du jeu"
  },
  {
   "id": "wand-overflow",
   "name": "Wand Overflow",
   "desc": "Gain 4 Needlessly Large Rods. Your Needlessly Large Rods grant +5% Attack Speed.",
-  "icon": "assets/augments/wand-overflow.png"
+  "icon": "assets/augments/wand-overflow.png",
+  "kind": "objets",
+  "gains": [
+   {
+    "type": "composant",
+    "value": "4 Needlessly Large Rod"
+   }
+  ],
+  "components": [
+   "Needlessly Large Rod"
+  ],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu"
  }
 ]

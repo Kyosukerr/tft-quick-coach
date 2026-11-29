@@ -1,5 +1,28 @@
 # Passation — TFT Quick Coach
 
+## État de reprise — 29/11/2026 (nuit, suite), Claude Code (Opus 5.5) : audit P2 livré
+
+- **Augments** :
+  - `tools/augment_profiles.py`, appelé par `build_assets.py`, ajoute à chaque augment `kind`, `gains[]`, `components`, `items`, `transforms`, `conditions` et `confidence` (« texte du jeu » ou « inconnu »). Profils relus à la main depuis le texte du jeu.
+  - `augmentProfile` lit ces champs (fini les mots-clés) : Pandora's Bench = transformation du banc + or.
+  - `compareAugments(names, input)` compare jusqu'à 3 augments par rapport à une même référence (compo choisie, sinon meilleure compo jouable).
+  - UI : boutons ⊕ dans le catalogue, carte « Comparer mes choix » (PRENDS / OPTION / INCONNU, avantages et inconvénients), fiche « Ce qu'il fait ».
+- **Navigation** :
+  - Retour interne (`view.returnTo`, sinon parent : comp → Compos, aug → Plus, pivot → Coach).
+  - Position de défilement restaurée (`view.scroll`) ; filtres (`store.ui`) et recherche (`view.augQuery`) conservés.
+- **Accessibilité** :
+  - `--dim` passe à `#8a91ad` (5,04:1 sur `--card2`).
+  - Commandes fréquentes ≥ 44 px ; Diamond en 4 colonnes ; `:focus-visible`.
+  - `a11y()` pose `aria-pressed`, et `role="checkbox"` + `aria-checked` sur les cases Unlock ; libellés des portraits avec le nombre d'étoiles.
+  - Le focus clavier est conservé après une mise à jour.
+- **Corrections** :
+  - Étiquette `.tag.lock` qui flottait en haut de la page (conflit avec le cadenas `.lock` en absolu) → `.tag.locktag`.
+  - Favicon intégré en SVG (data URI) : plus de requête réseau hors ligne.
+  - Service Worker `tqc-v5`.
+- **Tests** : `npm test` 36/36. `tests/ui_smoke.mjs` 55/55 (P0, P1, P2 : Retour ×3, comparaison, ARIA, ≥ 44 px, contraste, clavier, 320 px et zoom 200 % sur 7 routes, étiquettes dans le flux, hors ligne, aucune erreur console).
+- **Toujours non vérifié** : Safari iOS / PWA installée / mode avion sur téléphone, temps réel au 95e centile, lecteur d'écran réel, client live du 2/12.
+
+
 ## État de reprise — 29/11/2026 (nuit), Claude Code (Opus 5.5) : audit P1 livré
 
 - **P1.1** : carte d'action collante `#action-bar` en haut de Flex (compo à jouer, raison, alternative) et du Coach (action, raison, condition ou autre direction).

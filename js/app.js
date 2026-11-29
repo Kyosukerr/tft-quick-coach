@@ -5,7 +5,8 @@ import { store, newGame } from "./store.js";
 const $app = document.getElementById("app");
 const DATA_FILES = ["meta", "champions", "traits", "items", "augments", "comps"];
 let db, E, U;
-const view = { compLevel: {}, augQuery: "", pivotFrom: null };
+const view = { compLevel: {}, augQuery: "", pivotFrom: null, returnTo: {}, scroll: {}, restore: false };
+const PARENT = { comp: "#/comps", aug: "#/plus", pivot: "#/coach" };
 const dataState = { source: "network", offlineReady: false, error: null };
 const SNAPSHOT_KEY = "tqc:data-snapshot";
 
@@ -326,7 +327,7 @@ function pivotCard(p) {
     ${itemsRow("validé", "OBJETS ✓", "objets idéaux de la nouvelle compo", "equip")}
     ${itemsRow("temporaire", "TEMPORAIRE", "même famille d'objet : utile en attendant mieux", "plan")}
     ${itemsRow("aucune", "SANS USAGE", "pas de porteur pertinent dans cette compo", "sell")}
-    ${p.unlocksLeft.length ? `<div class="action"><span class="tag lock">🔒 RESTE</span><div class="units-inline">${p.unlocksLeft.map((u) => U.unitInline(u)).join("")}</div></div>` : ""}
+    ${p.unlocksLeft.length ? `<div class="action"><span class="tag locktag">🔒 RESTE</span><div class="units-inline">${p.unlocksLeft.map((u) => U.unitInline(u)).join("")}</div></div>` : ""}
     <button class="btn ghost full" style="margin-top:8px" data-act="use-comp" data-v="${c.id}">Passer sur ${esc(c.name)}</button>
   </div>`;
 }
@@ -443,7 +444,7 @@ function coachTransition() {
     ${r.buy.length ? `<div class="action"><span class="tag buy">ACHÈTE</span><div class="units-inline">${r.buy.map((u) => U.unitInline(u)).join("")}</div></div>` : ""}
     ${r.keep.length ? `<div class="action"><span class="tag keep">GARDE</span><div class="units-inline">${r.keep.map((u) => U.unitInline(u)).join("")}</div></div>` : ""}
     ${r.holdTemp.length ? `<div class="action"><span class="tag plan">EN ATTENDANT</span><div><div class="units-inline">${r.holdTemp.map((u) => U.unitInline(u)).join("")}</div><div class="dim">garde-les jusqu'à leur remplacement</div></div></div>` : ""}
-    ${r.prepare.length ? `<div class="action"><span class="tag lock">À PRÉPARER</span><div style="display:flex;flex-direction:column;gap:6px">${r.prepare.map((p) => `<div>${U.unitInline(p.id)}<div class="dim">${esc(p.cond)}${p.level ? ` (niv. ${p.level}+)` : ""}${p.holder ? ` · en attendant : <b>${esc(E.unit(p.holder).name)}</b>${p.role ? " porte ses objets" : ""}` : ""}</div></div>`).join("")}</div></div>` : ""}
+    ${r.prepare.length ? `<div class="action"><span class="tag locktag">À PRÉPARER</span><div style="display:flex;flex-direction:column;gap:6px">${r.prepare.map((p) => `<div>${U.unitInline(p.id)}<div class="dim">${esc(p.cond)}${p.level ? ` (niv. ${p.level}+)` : ""}${p.holder ? ` · en attendant : <b>${esc(E.unit(p.holder).name)}</b>${p.role ? " porte ses objets" : ""}` : ""}</div></div>`).join("")}</div></div>` : ""}
     ${r.upgrade.length ? `<div class="action"><span class="tag plan">AMÉLIORE</span><div class="units-inline">${r.upgrade.map((u) => U.unitInline(u, ` <span class="dim">→ ${starsTxt(E.isStar3(c, u) ? 3 : 2)}</span>`)).join("")}</div></div>` : ""}
     ${r.sell.length ? `<div class="action"><span class="tag sell">VENDS</span><div><div class="units-inline">${r.sell.map((u) => U.unitInline(u)).join("")}</div><div class="dim">après les avoir remplacés</div></div></div>` : ""}
     ${crafted.length ? `<div class="action"><span class="tag equip">ÉQUIPE</span><div class="units-inline" style="flex-direction:column;align-items:flex-start">${crafted.map((p) => `<span class="u-inline">${U.itemIco(p.name)} ${esc(p.name)} → ${esc(E.unit(p.on).name)}${p.for ? ` <span class="dim">(pour ${esc(E.unit(p.for).name)})</span>` : ""}${p.from === "craft" ? ` <span class="dim">(${p.recipe.map((x) => esc(E.item(x)?.fr || x)).join(" + ")})</span>` : ""}</span>`).join("")}</div></div>` : ""}
@@ -507,11 +508,19 @@ function viewPlus() {
 }
 
 function augKind(a) {
-  const p = E.augmentProfile(a.name);
-  if (a.set19 || p.trait) return "trait";
-  if (p.gives.length || p.completedGiven.length) return "items";
-  if (p.econ.length) return "econ";
-  return "combat";
+  return { "éco": "econ", "objets": "items", "combat": "combat", "trait": "trait", "augment": "econ" }[a.kind] || "combat";
+}
+function compareCard() {
+  const names = store.ui.augCompare || [];
+  if (!names.length) return `<div class="card dim">Comparer tes 3 choix : touche « ⊕ » sur les augments proposés en jeu.</div>`;
+  const g = G();
+  const cmp = E.compareAugments(names, { ...inputFromGame(), compId: g.compId });
+  return `<div class="card"><div class="row" style="justify-content:space-between"><b>Comparer ${names.length}/3</b><button class="link-btn" data-act="cmp-clear">Vider</button></div>
+  <div class="dim" style="margin:2px 0 8px">${cmp.target ? `${cmp.auto ? "Comparé à ta meilleure compo jouable" : "Pour ta compo"} : <b>${esc(cmp.target.name)}</b>${cmp.auto ? " (choisis-en une avec « Jouer cette compo »)" : ""}` : ""}</div>
+  ${cmp.rows.map((r) => `<div class="action"><span class="tag ${cmp.pick === r.name ? "buy" : "plan"}">${cmp.pick === r.name ? "PRENDS" : r.known ? "OPTION" : "INCONNU"}</span><div class="grow"><b>${esc(r.name)}</b>
+    ${r.pros.length ? `<div style="font-size:13px;color:var(--good)">+ ${r.pros.map(esc).join(" · ")}</div>` : ""}
+    ${r.cons.length ? `<div style="font-size:13px;color:var(--warn)">− ${r.cons.map(esc).join(" · ")}</div>` : ""}</div><button class="link-btn" data-act="cmp" data-v="${esc(r.name)}" aria-label="Retirer ${esc(r.name)}">✕</button></div>`).join("")}
+  ${!cmp.pick && names.length > 1 ? `<div class="note">Pas de différence nette : prends celui qui sert le plus tes objets actuels.</div>` : ""}</div>`;
 }
 function plusAugments() {
   const f = store.ui.augFilter || "all";
@@ -520,7 +529,8 @@ function plusAugments() {
   const list = db.augments.filter((a) => (f === "all" || augKind(a) === f) && (!q || a.name.toLowerCase().includes(q) || (a.desc || "").toLowerCase().includes(q)));
   return `<div class="spacer"></div><input class="search" type="search" placeholder="Rechercher un augment" value="${esc(view.augQuery)}" data-input="augQuery" autocomplete="off">
   <div class="spacer"></div><div class="chips">${filters.map(([k, l]) => `<button class="chip sm ${f === k ? "on" : ""}" data-act="ui" data-f="augFilter" data-v="${k}">${l}</button>`).join("")}</div>
-  <div class="spacer"></div><div id="aug-list">${list.map((a) => `<button class="comp-card" data-act="go" data-v="#/aug/${a.id}">${a.icon ? `<img class="aug-ico" src="${a.icon}" alt="" loading="lazy">` : `<span class="aug-ico ph">S19</span>`}<span class="grow"><h3 style="font-size:15px">${esc(a.name)}</h3><div class="meta">${esc((a.desc || a.note || "").slice(0, 90))}${(a.desc || "").length > 90 ? "…" : ""}</div></span><span class="chev">›</span></button>`).join("") || `<div class="empty">Aucun augment.</div>`}</div>
+  <div class="section-title">Comparer mes choix</div>${compareCard()}
+  <div class="section-title">Catalogue</div><div id="aug-list">${list.map((a) => { const inCmp = (store.ui.augCompare || []).includes(a.name); return `<div class="aug-row"><button class="comp-card" data-act="go" data-v="#/aug/${a.id}">${a.icon ? `<img class="aug-ico" src="${a.icon}" alt="">` : `<span class="aug-ico ph">S19</span>`}<span class="grow"><h3 style="font-size:15px">${esc(a.name)}</h3><div class="meta">${esc((a.desc || a.note || "").slice(0, 90))}${(a.desc || "").length > 90 ? "…" : ""}</div></span><span class="chev">›</span></button><button class="cmp-btn ${inCmp ? "on" : ""}" data-act="cmp" data-v="${esc(a.name)}" aria-label="${inCmp ? "Retirer de" : "Ajouter à"} la comparaison : ${esc(a.name)}">${inCmp ? "✓" : "⊕"}</button></div>`; }).join("") || `<div class="empty">Aucun augment.</div>`}</div>
   <p class="note">${db.augments.length} augments : ceux recommandés par les guides des compos intégrées. Textes du jeu en anglais (CommunityDragon) ; valeurs à vérifier au patch 19.1.</p>`;
 }
 
@@ -532,8 +542,13 @@ function viewAug(id) {
   return `<button class="back" data-act="back">‹ Retour</button>
   <div class="row">${a.icon ? `<img class="aug-ico" style="width:56px;height:56px" src="${a.icon}" alt="">` : `<span class="aug-ico ph" style="width:56px;height:56px">S19</span>`}<div class="grow"><h2>${esc(a.name)}</h2>${a.set19 ? `<span class="badge warn">Set 19 · effet non vérifié</span>` : ""}</div></div>
   <div class="spacer"></div>
-  <button class="btn full ${selected ? "ghost" : ""}" data-act="set" data-f="augment" data-v="${esc(a.name)}">${selected ? "✓ C'est mon augment (retirer)" : "C'est mon augment"}</button>
+  <div class="row"><button class="btn grow ${selected ? "ghost" : ""}" data-act="set" data-f="augment" data-v="${esc(a.name)}">${selected ? "✓ C'est mon augment (retirer)" : "C'est mon augment"}</button><button class="btn ghost" data-act="cmp" data-v="${esc(a.name)}">${(store.ui.augCompare || []).includes(a.name) ? "✓ Comparé" : "⊕ Comparer"}</button></div>
   <div class="section-title">Effet</div><div class="card">${a.desc ? `<div>${esc(a.desc)}</div><div class="note">Texte du jeu (anglais), valeurs du client actuel.</div>` : `<div class="muted">${esc(a.note || "Effet non disponible.")}</div>`}</div>
+  <div class="section-title">Ce qu'il fait <span class="badge ${a.confidence === "inconnu" ? "warn" : "good"}">${esc(a.confidence || "inconnu")}</span></div><div class="card"><dl class="kv">
+    <dt>Type</dt><dd>${esc(a.kind || "—")}</dd>
+    <dt>Gains</dt><dd>${a.gains?.length ? `<ul class="list-plain">${a.gains.map((x) => `<li>${esc(x.type)} : ${esc(x.value || "")}${x.when ? ` <span class="dim">(${esc(x.when)})</span>` : ""}</li>`).join("")}</ul>` : "aucun gain direct"}</dd>
+    ${a.transforms ? `<dt>Transforme</dt><dd>${esc(a.transforms)}</dd>` : ""}
+    ${a.conditions ? `<dt>Condition</dt><dd>${esc(a.conditions)}</dd>` : ""}</dl></div>
   <div class="section-title">Impact</div><div class="card"><dl class="kv"><dt>Économie</dt><dd>${esc(info.econText)}</dd><dt>Transitions</dt><dd>${esc(info.transition)}</dd></dl></div>
   <div class="section-title">Intéressant quand…</div><div class="card"><ul class="list-plain">${info.when.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>
   <div class="section-title">Compos compatibles</div>
@@ -599,6 +614,17 @@ function route() {
   const [, name, arg] = h.split("/");
   return { name: name || "flex", arg: arg ? decodeURIComponent(arg) : null };
 }
+// États accessibles : boutons sélectionnés (aria-pressed), cases Unlock (checkbox), onglets
+function a11y() {
+  $app.querySelectorAll(".chips button.chip, .seg button, .lvl-tabs button, .state-btns button, .dir-grid .dir, .items-grid .ico-btn[data-act='item'], .pick, .cmp-btn, .fav, .place-btns button").forEach((b) => {
+    b.setAttribute("aria-pressed", b.classList.contains("on") ? "true" : "false");
+  });
+  $app.querySelectorAll(".check").forEach((b) => { b.setAttribute("role", "checkbox"); b.setAttribute("aria-checked", b.classList.contains("on") ? "true" : "false"); });
+  $app.querySelectorAll(".pick").forEach((b) => {
+    const stars = (b.querySelector(".stars")?.textContent || "").length;
+    b.setAttribute("aria-label", `${b.textContent.trim()}${stars ? `, ${stars} étoile${stars > 1 ? "s" : ""}` : ", non possédé"}`);
+  });
+}
 let lastRoute = null;
 function render({ keepScroll = false } = {}) {
   const { name, arg } = route();
@@ -615,10 +641,17 @@ function render({ keepScroll = false } = {}) {
   else if (name === "unlocks") html = viewUnlocks();
   else if (name === "plus") html = viewPlus();
   else html = viewFlex();
+  // Garder le focus clavier sur le même bouton après une mise à jour
+  const f = document.activeElement;
+  const focusKey = !fresh && f && $app.contains(f) && f.dataset ? ["act", "v", "f", "i", "input"].map((k) => f.dataset[k] != null ? `[data-${k}="${CSS.escape(f.dataset[k])}"]` : "").join("") : "";
   $app.innerHTML = `<div class="view${fresh ? " fade" : ""}">${html}</div>`;
+  if (focusKey) $app.querySelector(focusKey)?.focus({ preventScroll: true });
   const tab = { comp: "comps", aug: "plus", pivot: "coach" }[name] || name;
   document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("on", a.dataset.tab === tab));
-  if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
+  if (keepScroll) window.scrollTo(0, y);
+  else if (view.restore) { window.scrollTo(0, view.scroll[location.hash || "#/flex"] || 0); view.restore = false; }
+  else window.scrollTo(0, 0);
+  a11y();
 }
 const rerender = () => render({ keepScroll: true });
 
@@ -635,8 +668,28 @@ $app.addEventListener("click", async (ev) => {
   const { act, v, f } = el.dataset;
   const g = G();
   switch (act) {
-    case "go": location.hash = v; return;
-    case "back": history.length > 1 ? history.back() : (location.hash = "#/flex"); return;
+    case "go": {
+      const here = location.hash || "#/flex";
+      view.scroll[here] = window.scrollY;
+      view.returnTo[v] = here;
+      location.hash = v;
+      return;
+    }
+    case "back": {
+      const here = location.hash;
+      const { name } = route();
+      const target = view.returnTo[here] || PARENT[name] || "#/flex";
+      if (name === "aug" && !view.returnTo[here]) { store.ui.plusTab = "aug"; store.saveUi(); }
+      view.restore = true;
+      location.hash = target;
+      return;
+    }
+    case "cmp": {
+      const list = store.ui.augCompare || [];
+      store.ui.augCompare = list.includes(v) ? list.filter((x) => x !== v) : [...list, v].slice(-3);
+      store.saveUi(); rerender(); return;
+    }
+    case "cmp-clear": store.ui.augCompare = []; store.saveUi(); rerender(); return;
     case "dir": g.dirs = g.dirs.includes(v) ? g.dirs.filter((x) => x !== v) : [...g.dirs, v]; break;
     case "comp+": if (g.components.length < 12) g.components.push(v); break;
     case "comp-": g.components.splice(Number(el.dataset.i), 1); break;

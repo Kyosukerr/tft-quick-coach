@@ -211,3 +211,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+    import augment_profiles  # profils structurés relus à la main
+    augment_profiles.apply()

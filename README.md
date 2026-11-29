@@ -68,9 +68,9 @@ Une fois en ligne, il suffit de republier les JSON. Sur le téléphone, *Plus �
 ## Tests
 
 ```bash
-npm test                    # moteur : 25 tests (données, Flex, faisabilité Roll/Level, déblocages, quête Smeech, transition, pivots, augments)
+npm test                    # moteur : 36 tests (données, faisabilité Roll/Level, déblocages, quête Smeech, jouable/cible, pivots réels, augments structurés)
 npm run serve &             # puis, dans un autre terminal :
-node tests/ui_smoke.mjs     # interface dans Chrome sans fenêtre, format iPhone, y compris hors ligne
+node tests/ui_smoke.mjs     # interface dans Chrome sans fenêtre : 55 vérifications (iPhone, 320 px, zoom 200 %, clavier, 503, hors ligne)
 ```
 
 ## Fiabilité des données (29/11/2026)

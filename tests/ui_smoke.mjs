@@ -157,7 +157,7 @@ try {
   await click('[data-act="unlock"][data-v="jinx"]');
   await send("Page.navigate", { url: BASE + "#/coach" }); await sleep(800);
   tt = await text();
-  check(!/Jinx3 objets/.test(tt) && !(await evaluate("[...document.querySelectorAll('.tag.lock')].some(t => t.parentElement.textContent.includes('Jinx'))")), "P0.2 : cocher Jinx actualise le Coach");
+  check(!/Jinx3 objets/.test(tt) && !(await evaluate("[...document.querySelectorAll('.tag.locktag')].some(t => t.parentElement.textContent.includes('Jinx'))")), "P0.2 : cocher Jinx actualise le Coach");
   await send("Page.navigate", { url: BASE + "#/comp/goth-baddie" }); await sleep(800);
   await click('[data-act="clvl"][data-v="quest"]');
   tt = await text();
@@ -213,11 +213,77 @@ try {
   await send("Page.reload"); await sleep(1500);
   check(!/Secours/.test(await text()), "P1.5 : retour aux données réseau ensuite");
 
+  // Audit P2 : navigation (Retour interne, filtre, recherche et position restaurés)
+  await evaluate("localStorage.clear(); location.hash = '#/comps'");
+  await send("Page.reload"); await sleep(1200);
+  await click('[data-act="ui"][data-f="compFilter"][data-v="reroll"]');
+  await evaluate("window.scrollTo(0, 400)"); await sleep(100);
+  const y0 = await evaluate("window.scrollY");
+  await click('.comp-card[data-v="#/comp/sad-sax"]'); await sleep(300);
+  await click('[data-act="back"]'); await sleep(400);
+  check(await evaluate("location.hash === '#/comps'"), "P2 : Compos → fiche → Retour revient à Compos");
+  check(await evaluate("document.querySelector('[data-f=compFilter][data-v=reroll]').getAttribute('aria-pressed') === 'true'"), "P2 : filtre Reroll conservé");
+  check(Math.abs((await evaluate("window.scrollY")) - y0) < 5, `P2 : position restaurée (${y0} px)`);
+  await send("Page.navigate", { url: BASE + "#/plus" }); await sleep(500);
+  await click('[data-act="ui"][data-v="aug"]');
+  await evaluate("(() => { const i = document.querySelector('[data-input=augQuery]'); i.value = 'sky'; i.dispatchEvent(new Event('input', { bubbles: true })); })()");
+  await click('.comp-card[data-v="#/aug/light-up-the-sky"]'); await sleep(300);
+  await click('[data-act="back"]'); await sleep(400);
+  check(await evaluate("location.hash === '#/plus' && document.querySelector('[data-input=augQuery]').value === 'sky' && document.querySelectorAll('#aug-list .comp-card').length === 1"), "P2 : Plus → recherche → augment → Retour garde la recherche");
+  await evaluate("location.hash = '#/aug/sword-overflow'"); await send("Page.reload"); await sleep(1200);
+  await click('[data-act="back"]'); await sleep(300);
+  check(await evaluate("location.hash === '#/plus'"), "P2 : lien direct vers un augment → Retour vers Plus");
+
+  // Audit P2 : comparer 3 augments
+  await evaluate("(() => { const i = document.querySelector('[data-input=augQuery]'); if (i) { i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); } })()");
+  for (const n of ["Sword Overflow", "Wand Overflow", "Light Up the Sky"]) await click(`.cmp-btn[data-v="${n}"]`);
+  const cmpTxt = await text();
+  check(/PRENDS/.test(cmpTxt) && /INCONNU/.test(cmpTxt), "P2 : comparaison de 3 augments (choix + effet inconnu signalé)");
+  await shot("15-p2-compare", true);
+
+  // Audit P2 : accessibilité
+  check(await evaluate("[...document.querySelectorAll('.cmp-btn')].filter(b => b.getAttribute('aria-pressed') === 'true').length === 3"), "P2 : aria-pressed sur les boutons sélectionnés");
+  await send("Page.navigate", { url: BASE + "#/unlocks" }); await sleep(500);
+  check(await evaluate("[...document.querySelectorAll('.check')].every(c => c.getAttribute('role') === 'checkbox' && c.hasAttribute('aria-checked'))"), "P2 : cases Unlock accessibles (checkbox)");
+  const small = await evaluate("[...document.querySelectorAll('.chip, .check, .lvl-tabs button, .state-btns button, .dir, .seg button, .back, .fav')].filter(b => b.offsetParent && (b.getBoundingClientRect().height < 44)).map(b => b.className + ':' + Math.round(b.getBoundingClientRect().height))");
+  check(small.length === 0, "P2 : commandes fréquentes ≥ 44 px" + (small.length ? " — " + small.slice(0, 5).join(", ") : ""));
+  const contrast = await evaluate(`(() => {
+    const css = getComputedStyle(document.documentElement);
+    const hex = (v) => { v = css.getPropertyValue(v).trim().slice(1); return [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16) / 255).map((c) => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4); };
+    const L = (v) => { const [r, g, b] = hex(v); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const a = L("--dim"), b = L("--card2"); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); })()`);
+  check(contrast >= 4.5, `P2 : contraste texte secondaire ${contrast.toFixed(2)}:1 (≥ 4,5)`);
+  // Clavier : Tab jusqu'à un bouton de direction puis Entrée
+  await send("Page.navigate", { url: BASE + "#/flex" }); await sleep(500);
+  await evaluate("document.querySelector('[data-act=dir][data-v=AD]').focus()");
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+  await sleep(200);
+  check(await evaluate("document.querySelector('[data-act=dir][data-v=AD]').getAttribute('aria-pressed') === 'true'"), "P2 : utilisable au clavier (Entrée sur une direction)");
+  check(await evaluate("document.activeElement?.dataset.v === 'AD'"), "P2 : le focus clavier reste sur le bouton après la mise à jour");
+  // Largeur 320 px et zoom 200 % : pas de défilement horizontal
+  for (const [w, label] of [[320, "320 px"], [195, "zoom 200 %"]]) {
+    await send("Emulation.setDeviceMetricsOverride", { width: w, height: 800, deviceScaleFactor: 2, mobile: true });
+    const bad = [];
+    for (const r of ["#/flex", "#/comps", "#/comp/goth-baddie", "#/coach", "#/unlocks", "#/plus", "#/aug/pandoras-bench"]) {
+      await evaluate(`location.hash = '${r}'`); await sleep(350);
+      if (await evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")) bad.push(r + ":" + await evaluate("document.documentElement.scrollWidth"));
+    }
+    check(bad.length === 0, `P2 : ${label} sans défilement horizontal` + (bad.length ? " — " + bad.join(", ") : ""));
+  }
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await evaluate("location.hash = '#/pivot/goth-baddie'"); await sleep(400);
+  check(await evaluate("[...document.querySelectorAll('.tag')].every(t => getComputedStyle(t).position === 'static')"), "P2 : étiquettes dans le flux (aucune ne flotte)");
+  await send("Emulation.setDeviceMetricsOverride", { width: 320, height: 700, deviceScaleFactor: 2, mobile: true });
+  await evaluate("location.hash = '#/comp/goth-baddie'"); await sleep(400);
+  await shot("16-p2-320");
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+
   // Persistance + hors ligne
   await send("Page.navigate", { url: BASE + "#/comps" }); await sleep(1500);
   check(await evaluate("navigator.serviceWorker.controller !== null || navigator.serviceWorker.ready.then(() => true)"), "Service Worker actif");
   await sleep(2500);
-  const cached = await evaluate("caches.open('tqc-v4').then(c => c.keys()).then(k => k.length)");
+  const cached = await evaluate("caches.open('tqc-v5').then(c => c.keys()).then(k => k.length)");
   check(cached > 150, `Cache hors ligne rempli (${cached} fichiers)`);
   await send("Network.enable");
   await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
