@@ -95,15 +95,20 @@ export function makePlay(ctx) {
       } };
   }
 
+  const COMPONENTS = () => db().items.filter((i) => i.kind === "component" && !["Spatula", "Frying Pan"].includes(i.name));
+  // Bande de composants permanente : 2 touches depuis n'importe quel raccourci donnent la recette
+  function partCpad() {
+    const sel = G().tool === "craft" ? view.craftSel : [];
+    return `<div data-part="cpad" class="cpad" aria-label="Composants : touches-en deux pour la recette">${COMPONENTS().map((i) => { const n = sel.filter((x) => x === i.name).length; return `<button class="cbtn ${n ? "on" : ""}" data-act="pcraft" data-v="${esc(i.name)}" aria-label="${esc(i.fr || i.name)}"><img src="${i.icon}" alt="">${n ? `<span class="count">${n}</span>` : ""}</button>`; }).join("")}</div>`;
+  }
   function resultCraft() {
-    const comps = db().items.filter((i) => i.kind === "component" && !["Spatula", "Frying Pan"].includes(i.name));
     const sel = view.craftSel;
-    const pad = `<div class="cpad">${comps.map((i) => { const n = sel.filter((x) => x === i.name).length; return `<button class="cbtn ${n ? "on" : ""}" data-act="pcraft" data-v="${esc(i.name)}" aria-label="${esc(i.fr || i.name)}"><img src="${i.icon}" alt="">${n ? `<span class="count">${n}</span>` : ""}</button>`; }).join("")}</div>`;
-    if (sel.length < 2) return { act: sel.length ? `${esc(E().item(sel[0]).fr)} + ?` : "Touche 2 composants", cls: "", body: pad, fallback: null, details: () => stockDetails() };
+    const pad = "";
+    if (sel.length < 2) return { act: sel.length ? `${esc(E().item(sel[0]).fr)} + ?` : "Touche 2 composants", cls: "", body: `<div class="pline">${sel.length ? "Touche le 2e composant juste en dessous." : "Touche deux composants dans la bande juste au-dessus des raccourcis (deux fois le même si besoin)."}</div>`, fallback: null, details: () => stockDetails() };
     const a = E().craftAdvice(sel[0], sel[1], input());
     const who = a.holderNow ? `${esc(E().unit(a.holderNow).name)}${a.transfer && a.finalHolder ? ` <span class="dim">puis ${esc(E().unit(a.finalHolder).name)}</span>` : ""}` : `<span class="dim">${esc(a.profile || "le porteur qui en profite le plus")}</span>`;
     return { act: `${a.verdict === "maintenant" ? "FABRIQUE" : "ATTENDS"} · ${esc(a.item.name)}`, cls: a.verdict === "maintenant" ? "LEVEL_UP" : "SAVE_GOLD",
-      body: `${pad}<div class="craft-res">${U().itemIco(a.item.name, "lg")}<div class="grow"><div><b>${esc(a.item.name)}</b> <span class="dim">${a.recipe.map((x) => esc(E().item(x).fr)).join(" + ")}</span></div><div>Sur : ${who}</div></div></div><div class="pline">${esc(a.reason)}</div>`,
+      body: `<div class="craft-res">${U().itemIco(a.item.name, "lg")}<div class="grow"><div><b>${esc(a.item.name)}</b> <span class="dim">${a.recipe.map((x) => esc(E().item(x).fr)).join(" + ")}</span></div><div>Sur : ${who}</div></div></div><div class="pline">${esc(a.reason)}</div>`,
       fallback: null, details: () => stockDetails(a) };
   }
   function stockDetails(a) {
@@ -121,10 +126,14 @@ export function makePlay(ctx) {
     const r = E().bestPivot(c.id, input());
     const p = r.best;
     if (!p) {
-      const inter = r.intermediate;
-      return { act: "Reste et stabilise", cls: r.stabilize?.action?.replace(/ /g, "_") || "", body: `<div class="pline">Aucun pivot faisable maintenant (or, unités ou déblocages).</div>
-        <div class="pline">${esc(r.stabilize?.action || "")} : ${esc(r.stabilize?.why[0] || "")}</div>
-        ${inter ? `<div class="pline">Transition possible plus tard : <b>${esc(inter.comp.name)}</b> (garde ${inter.kept.length} unités).</div>` : ""}`, fallback: null, details: () => (inter ? ctx.pivotCard(inter) : "") };
+      const later = r.later;
+      const st = r.stabilize;
+      return { act: "Stabilise ce round", cls: st?.action?.replace(/ /g, "_") || "SAVE_GOLD",
+        body: `<div class="pline">${later ? "Pas assez d'or pour pivoter maintenant." : "Aucun pivot faisable maintenant (unités ou déblocages)."}</div>
+        ${st ? `<div class="pline"><b>${esc(st.action)}</b> : ${esc(st.why[0] || "")}</div>` : ""}
+        ${later ? `<div class="pline gold">Pour plus tard : <b>${esc(later.pivot.comp.name)}</b> · ~${later.pivot.goldMin} or, il manque ${later.missing} or.</div>
+          <button class="btn ghost full" style="margin-top:6px" data-act="go" data-v="#/comp/${later.pivot.comp.id}">Voir ${esc(later.pivot.comp.name)}</button>` : r.intermediate ? `<div class="pline">Transition possible plus tard : <b>${esc(r.intermediate.comp.name)}</b> (garde ${r.intermediate.kept.length} unités).</div>` : ""}`,
+        fallback: null, details: () => (later ? ctx.pivotCard(later.pivot) : r.intermediate ? ctx.pivotCard(r.intermediate) : "") };
     }
     const moved = p.transfers.filter((t) => t.to && t.kind !== "aucune");
     return { act: `PIVOT · ${esc(p.comp.name)}`, cls: "SLOW_ROLL",
@@ -133,7 +142,7 @@ export function makePlay(ctx) {
         <div class="prow-u"><span class="tag buy">CHERCHE</span>${p.toBuy.slice(0, 3).map((u) => `${U().portrait(u, { size: "sm" })}`).join("")}<span class="dim">${p.toBuy.slice(0, 3).map((u) => esc(E().unit(u).name)).join(", ")}</span></div>
         ${moved.length ? `<div class="pline">${moved.slice(0, 3).map((t) => `${esc(t.name)} → ${esc(E().unit(t.to).name)}`).join(" · ")}</div>` : ""}
         <div class="row" style="gap:8px;margin-top:6px"><button class="btn ghost grow" data-act="go" data-v="#/comp/${p.comp.id}">Voir le pivot</button><button class="btn grow" data-act="pplay" data-v="${p.comp.id}">Jouer ce pivot</button></div>`,
-      fallback: null, details: () => ctx.pivotCard(p) + r.others.map(ctx.pivotCard).join("") };
+      fallback: r.condition, details: () => ctx.pivotCard(p) + r.others.map(ctx.pivotCard).join("") };
   }
 
   function resultLevel() {
@@ -254,7 +263,7 @@ export function makePlay(ctx) {
   }
 
   function viewPlay() {
-    return `<div class="play">${partStatus()}${partStages()}${partState()}${partHyp()}${partResult()}${partTools()}${partExtra()}${partDetails()}${partSheet()}</div>`;
+    return `<div class="play">${partStatus()}${partStages()}${partState()}${partHyp()}${partResult()}${partCpad()}${partTools()}${partExtra()}${partDetails()}${partSheet()}</div>`;
   }
 
   // --- Actions (retourne true si gérée) -------------------------------------------------
@@ -277,7 +286,10 @@ export function makePlay(ctx) {
         if (i < 0) g2.champs.push({ id: v, stars: target }); else g2.champs[i].stars = Math.max(g2.champs[i].stars, target);
         g2.done = [...new Set([...(g2.done || []), v])];
       }); break;
-      case "pcraft": view.craftSel = view.craftSel.length >= 2 ? [v] : [...view.craftSel, v]; break;
+      case "pcraft":
+        if (g.tool !== "craft") { g.tool = "craft"; view.craftSel = [v]; view.showDetails = false; ctx.save(); }
+        else view.craftSel = view.craftSel.length >= 2 ? [v] : [...view.craftSel, v];
+        break;
       case "pdetails": view.showDetails = !view.showDetails; break;
       case "pplay": mutate((g2) => { g2.compId = v; g2.style = null; g2.tool = "roll"; g2.done = []; }); ctx.toast("Pivot joué · ↶ pour annuler"); break;
       case "pcomp": mutate((g2) => { g2.compId = v || null; g2.style = null; g2.done = []; }); view.sheet = null; break;

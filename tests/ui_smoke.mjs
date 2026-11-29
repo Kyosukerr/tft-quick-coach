@@ -396,6 +396,19 @@ try {
   await shot("24-partie-augments");
   await tap('[data-act="sheet-close"]');
 
+  // Audit : pivot jamais au-delà de l'or disponible (Ionic Spazz, 4-2, plateau faible, 0 or)
+  await setGame({ compId: "ionic-spazz", stage: "4-2", state: "lose", gold: 0, tool: "roll" });
+  await tap('[data-act="ptool"][data-v="pivot"]');
+  fs = await firstScreen();
+  check(/Stabilise ce round/.test(fs.act) && /il manque \d+ or/.test(fs.body) && !(await evaluate("!!document.querySelector('[data-act=pplay]')")), "Contesté à 0 or : « Stabilise ce round », pivot pour plus tard avec l'or manquant, pas de « Jouer ce pivot »");
+  await shot("28-pivot-0or");
+
+  // Audit : objet en 2 touches depuis n'importe quel raccourci
+  await setGame({ compId: "ionic-spazz", stage: "3-2", state: "stable", tool: "roll" });
+  taps = 0; await tap('.cpad [data-act="pcraft"][data-v="Recurve Bow"]'); taps++; await tap('.cpad [data-act="pcraft"][data-v="Needlessly Large Rod"]'); taps++;
+  fs = await firstScreen();
+  check(/Guinsoo's Rageblade/.test(fs.act) && /Sur :/.test(fs.body) && taps === 2 && fs.scroll === 0 && fs.tools <= NAV_TOP, `Objet depuis « Je roll » : Arc + Baguette → Guinsoo en ${taps} touches, sans défilement`);
+
   // Placement rapide
   await tap('[data-act="sheet"][data-v="board"]');
   await tap('[data-act="pthreat"][data-v="dive"]');
@@ -440,7 +453,7 @@ try {
   await send("Page.navigate", { url: BASE + "#/comps" }); await sleep(1500);
   check(await evaluate("navigator.serviceWorker.controller !== null || navigator.serviceWorker.ready.then(() => true)"), "Service Worker actif");
   await sleep(2500);
-  const cached = await evaluate("caches.open('tqc-v7').then(c => c.keys()).then(k => k.length)");
+  const cached = await evaluate("caches.open('tqc-v8').then(c => c.keys()).then(k => k.length)");
   check(cached > 150, `Cache hors ligne rempli (${cached} fichiers)`);
   await send("Network.enable");
   await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });

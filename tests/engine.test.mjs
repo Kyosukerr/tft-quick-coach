@@ -347,8 +347,8 @@ t("Partie 5 : contesté avec objets saisis → pivot qui les utilise, coût mini
   assert.ok(r.best.transfers.every((t) => ["Infinity Edge", "Spear of Shojin"].includes(t.name)));
   assert.ok(typeof r.best.goldMin === "number" && r.best.goldMin <= 40);
   const poor = E.bestPivot("goth-baddie", { stage: "4-2", gold: 0 });
-  assert.ok(poor.best === null || poor.best.goldMin <= 10);
-  if (!poor.best) assert.ok(poor.intermediate && poor.stabilize);
+  assert.ok(poor.best === null || poor.best.goldMin === 0);
+  if (!poor.best) assert.ok(poor.stabilize);
 });
 t("Partie 6 : 3 augments dont un incertain → incertitude signalée, choix justifié", () => {
   const r = E.compareAugments(["Sword Overflow", "Light Up the Sky", "Commerce Core"], { compId: "draven-viego", stage: "3-2" });
@@ -364,6 +364,20 @@ t("Placement : déplacements sur le plateau, au plus 2, cases valides", () => {
     assert.ok(r.moves.length >= 1 && r.moves.length <= 2 && r.note);
     for (const m of r.moves) assert.ok(m.to[0] >= 0 && m.to[0] < 4 && m.to[1] >= 0 && m.to[1] < 7 && m.why);
   }
+});
+
+t("Contesté : jamais de pivot au-delà de l'or disponible (Ionic Spazz, 4-2, plateau faible, 0 or)", () => {
+  const input = { compId: "ionic-spazz", stage: "4-2", state: "lose", gold: 0 };
+  const r = E.bestPivot("ionic-spazz", input);
+  assert.equal(r.best, null, `pivot proposé : ${r.best?.comp.id} à ${r.best?.goldMin} or`);
+  assert.ok(r.later && r.later.missing > 0 && r.later.pivot.goldMin === r.later.missing);
+  assert.ok(r.stabilize);
+  for (const g of [0, 5, 10, 20, 40]) for (const from of db.comps) {
+    const b = E.bestPivot(from.id, { stage: "4-2", gold: g });
+    if (b.best) assert.ok(b.best.goldMin <= g, `${from.id} → ${b.best.comp.id} : ${b.best.goldMin} or > ${g}`);
+  }
+  const unknown = E.bestPivot("ionic-spazz", { stage: "4-2" });
+  assert.ok(unknown.best && unknown.condition, "or inconnu : pivot donné sous condition");
 });
 
 console.log(`\n${n} tests OK`);

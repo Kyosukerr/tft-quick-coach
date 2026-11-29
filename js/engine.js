@@ -786,17 +786,22 @@ export function createEngine(db) {
     const avail = availability(input);
     const g = input.gold;
     const s = input.stage ? stageNum(input.stage) : null;
-    const feasible = (p) => {
+    // Faisable hors budget : déblocages clés disponibles, pas de reroll tardif sans ses unités
+    const reachable = (p) => {
       const lockedKey = roles(p.comp).filter((r) => (r.role === "carry" || r.role === "tank") && !avail(r.u));
       if (lockedKey.length) return false;
-      if (g != null && p.goldMin > g + 10) return false;
       if (s != null && s >= 4.5 && p.comp.style.startsWith("reroll") && !p.kept.some((id) => coreUnits(p.comp).includes(id))) return false;
       return true;
     };
-    const best = list.find(feasible) || null;
+    // Budget : le coût minimal ne doit jamais dépasser l'or disponible quand il est connu
+    const affordable = (p) => g == null || p.goldMin <= g;
+    const best = list.find((p) => reachable(p) && affordable(p)) || null;
+    const laterP = best ? null : list.find((p) => reachable(p) && !affordable(p)) || null;
+    const later = laterP ? { pivot: laterP, missing: laterP.goldMin - g } : null;
     const intermediate = best ? null : [...list].sort((a, b) => b.kept.length - a.kept.length)[0] || null;
     const stabilize = best ? null : rollLevel({ ...input, style: comp(fromId).style, compId: fromId });
-    return { best, intermediate, stabilize, others: list.filter((p) => p !== best && feasible(p)).slice(0, 2) };
+    const condition = best && g == null ? `Or non saisi : ce pivot demande environ ${best.goldMin} or d'unités.` : null;
+    return { best, later, intermediate, stabilize, condition, others: list.filter((p) => p !== best && reachable(p) && affordable(p)).slice(0, 2) };
   }
 
   // Placement rapide : règles générales, pas des données du Set 19.

@@ -1,5 +1,17 @@
 # Passation — TFT Quick Coach
 
+## État de reprise — 29/11/2026 (nuit), Claude Code (Opus 5.5) : retest du mode « En partie »
+
+- **P0 (audit)** : avec Ionic Spazz, 4-2, plateau faible et 0 or, « Contesté » proposait un pivot à 10 or (`bestPivot` tolérait or + 10).
+  - Désormais le coût minimal ne dépasse jamais l'or connu : sinon `best = null` et `later = { pivot, missing }`. L'écran affiche « Stabilise ce round », la décision faisable, puis « Pour plus tard : X · il manque N or » avec « Voir » seulement (pas de « Jouer ce pivot »).
+  - Or inconnu : pivot donné avec `condition`.
+- **P1** : bande permanente des 8 composants au-dessus des raccourcis (`partCpad`). Toucher un composant depuis n'importe quel raccourci ouvre « Faire un objet » avec ce composant : la recette s'obtient en 2 touches depuis l'écran Partie. Le résultat n'a plus sa propre grille. Espacements resserrés, carte de résultat à 292 px : tout tient au-dessus de la barre (raccourcis à 764 px, barre à 778 px).
+- **Tests** :
+  - `npm test` 45/45 (nouveau : 0 or → aucun pivot, invariant budget sur toutes les compos et 5 niveaux d'or, or inconnu → condition).
+  - `tests/ui_smoke.mjs` 86/86 (nouveaux : « Stabilise ce round » sans bouton Jouer, et Arc + Baguette depuis « Je roll » en 2 touches sans défilement).
+- Service Worker `tqc-v8`.
+
+
 ## État de reprise — 29/11/2026 (tard), Claude Code (Opus 5.5) : mode « En partie » (P0 + P1 du brief d'optimisation)
 
 - **Nouvel écran par défaut `#/play`** (`js/play.js`, onglet « Partie » ; le Coach reste accessible via « Coach complet »).
