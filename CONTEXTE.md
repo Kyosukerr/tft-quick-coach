@@ -1,5 +1,15 @@
 # Passation — TFT Quick Coach
 
+## État de reprise — 01/12/2026, Claude Code (Opus 5.5) : conseils de la vidéo Un33D
+
+- **Source** : vidéo Un33D « 10 compos pour bien démarrer le Set 19 » (30/11, fin du PBE, basée sur TFT Academy), analysée depuis les sous-titres automatiques (noms déformés, corrigés à la main).
+- **`comps.json`** : conseils ajoutés à `tips` / `avoid` de 9 compos (kda-reroll, hyperpop-reroll, draven-viego, malzahar-prodigy, ionic-spazz, beach-rock, jhin-flex, backstage-access, goth-baddie).
+  - Backstage Access : `carry` = Aurora, `carry2` = Mel (Blue Buff, Archangel's : objets repris de R&B Arcanist, non précisés par la vidéo). Locke reste sur le plateau sans objets. Placement : Locke A3/A5, Alistar A2/A6.
+  - `flex` : Vayne (Draven Viego), Ahri (Malzahar Prodigy).
+- **Données** : `dataVersion` 19.1-pbe-2026-12-01, source et historique dans `meta.json`, manifeste régénéré. `npm test` 51/51 ; `tests/ui_smoke.mjs` non relancé.
+- **À revoir au live du 2/12** : Locke faible (risque de patch), Thresh (risque de nerf), déblocage de Twitch (9 traits au niveau 9, absent des données).
+
+
 ## État de reprise — 29/11/2026 (nuit, suite 2), Claude Code (Opus 5.5) : catalogue complet des augments
 
 - **Ticket** : impossible de trouver « Dig on This » pour choisir une compo d'après le premier augment. Cause : `augments.json` ne contenait que les 63 augments cités par les guides.

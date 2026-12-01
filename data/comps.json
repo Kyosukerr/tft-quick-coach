@@ -10,7 +10,7 @@
   "board": ["jax", "bard", "galio", "leona", "nunu-and-willump", "vi", "dr-mundo", "zeri", "smeech"],
   "early": [], "flex": [],
   "augments": ["Carve a Path", "Luxury Subscription", "Birthday Reunion", "Birthday Present", "Late Game Specialist", "Late Game Scaling", "Duo Queue", "Level Up!"],
-  "tips": {"s2": "Ouverture solide, garde tes PV : la compo se joue au niveau 9.", "s3": "Leona ou Galio 2★ tiennent devant en attendant Dr. Mundo 2★ avec ses objets de PV.", "s4": "Vise le niveau 9 vers 5-1/5-2 avec 70 or ou plus. Cherche 8 traits actifs pour débloquer Smeech."},
+  "tips": {"s2": "Ouverture solide, garde tes PV : la compo se joue au niveau 9.", "s3": "Leona ou Galio 2★ tiennent devant en attendant Dr. Mundo 2★ avec ses objets de PV (Leona tient mieux tant que Mundo n'a pas accumulé de PV). Nunu 2★ passe avant Shyvana 2★, mais pas Nunu 1★.", "s4": "Vise le niveau 9 vers 5-1/5-2 avec 70 or ou plus. Cherche 8 traits actifs pour débloquer Smeech."},
   "avoid": ["PV bas au stage 4 : un fast 9 demande d'être stable.", "Pas d'objets AD/vitesse d'attaque pour Zeri."]
  },
  {
@@ -23,7 +23,7 @@
   "early": [], "flex": [],
   "emblems": ["Classical"],
   "augments": ["Swordsmith", "Sword Overflow", "Epic Rolldown", "Deadlier Blades", "Focused Fire"],
-  "tips": {"s2": "Objets AD sur un porteur temporaire (Lucian, Katarina).", "s3": "Garde Classical actif pour avancer vers Thresh.", "s4": "Niveau 8 en 4-1/4-2 une fois Thresh débloqué, puis 9 pour Smeech ou des 5-coûts. 6 Classical seulement avec un emblème."},
+  "tips": {"s2": "Objets AD sur un porteur temporaire (Lucian, Katarina). Renata Glasc tôt débloque Thresh le plus vite (son poison captive tout le plateau).", "s3": "Garde Classical actif pour avancer vers Thresh. Sans objets AD pour Jhin, Yuumi remplace Lucian et les objets AP vont sur Vladimir, Mel et Yuumi.", "s4": "Niveau 8 en 4-1/4-2 une fois Thresh débloqué, puis 9 pour Smeech ou des 5-coûts. 6 Classical seulement avec un emblème."},
   "avoid": ["Thresh pas débloqué au stage 4 (il faut 275 s de captivation)."]
  },
  {
@@ -37,7 +37,7 @@
   "early": [], "flex": ["alistar", "thresh", "vi"],
   "emblems": ["Jazz"],
   "augments": ["Cluttered Mind", "Patient Study", "All That Shimmers", "Duo Queue", "Buried Treasures III", "Small Grab Bag", "Epic Rolldown", "Commerce Core"],
-  "tips": {"s2": "Objets AD/AS sur Lucian ou Yunara pour Jinx, AP sur Annie pour Yuumi/Mel.", "s3": "Jinx se débloque avec 3 objets sur une unité Ionic Spark ou Hitmaker (niveau 7).", "s4": "Niveau 8 : Jinx 2★ et Shyvana 2★, puis 9 pour Smeech. L'emblème Jazz est fort mais pas obligatoire."},
+  "tips": {"s2": "Objets AD/AS sur Lucian ou Yunara pour Jinx, AP sur Annie pour Yuumi/Mel.", "s3": "Jinx se débloque avec 3 objets sur une unité Ionic Spark ou Hitmaker (niveau 7).", "s4": "Niveau 8 : Jinx 2★ et Shyvana 2★, puis 9 pour Smeech. L'emblème Jazz est fort mais pas obligatoire. Au 9, Rell 2★ passe avant Smeech si le front ne tient pas.", "pos": "Guinsoo obligatoire sur Jinx. Objets AP seulement : équipe Yuumi et Mel, Jinx reste pour ses traits. Compo de rattrapage après un mauvais début."},
   "avoid": ["Pas de porteur Ionic Spark/Hitmaker pour remplir la quête de Jinx."]
  },
  {
@@ -56,8 +56,8 @@
  {
   "id": "backstage-access", "name": "Backstage Access", "subtitle": "Locke Aurora Pyke", "tier": "S", "style": "fast8", "diff": "moyen",
   "tags": ["AP"],
-  "carry": {"u": "locke", "items": ["Jeweled Gauntlet", "Hand of Justice", "Edge of Night"]},
-  "carry2": {"u": "aurora", "items": ["Morellonomicon", "Spear of Shojin", "Void Staff"], "alt": ["Manazane"]},
+  "carry": {"u": "aurora", "items": ["Morellonomicon", "Spear of Shojin", "Void Staff"], "alt": ["Manazane"]},
+  "carry2": {"u": "mel", "items": ["Blue Buff", "Archangel's Staff"]},
   "tank": {"u": "alistar", "items": ["Protector's Vow", "Protector's Vow", "Spirit Visage"]},
   "holders": [{"u": "pyke", "items": ["Edge of Night"]}],
   "board": ["bard", "galio", "swain", "mel", "alistar", "aurora", "locke", "pyke"],
@@ -67,8 +67,8 @@
   "itemPrio": ["Jeweled Gauntlet", "Spear of Shojin", "Protector's Vow", "Void Staff"],
   "augments": ["Promised Protection", "Cybernetic Uplink", "Glass Cannon II", "Buried Treasures III", "Commerce Core", "Wand Overflow", "Pandora's Items II+"],
   "augPrio": "Objets > Éco > Combat",
-  "tips": {"s2": "Pose les objets AP tôt et enchaîne les victoires ; n'importe quelle ouverture améliorée.", "s3": "Économise pour débloquer Pyke (finir un combat avec 85 or). Alistar se débloque en PvE (Cotte de mailles sur un mage).", "s4": "Pyke débloqué avant de rouler au 8. Stable avec tank 2★ + Locke 2★ + Aurora 2★, puis 9 pour les 5-coûts.", "pos": "Locke saute sur le carry ennemi en haut à gauche : à placer en conséquence (miroir à droite)."},
-  "avoid": ["Pas d'objets AP (Gauntlet, Shojin).", "Impossible d'économiser jusqu'à 85 or pour Pyke."]
+  "tips": {"s2": "Pose les objets AP tôt et enchaîne les victoires ; n'importe quelle ouverture améliorée.", "s3": "Économise pour débloquer Pyke (finir un combat avec 85 or). Alistar se débloque en PvE (Cotte de mailles sur un mage).", "s4": "Pyke débloqué avant de rouler au 8. Stable avec Alistar 2★ + Aurora 2★ + Mel 2★, puis 9 pour les 5-coûts. Locke est faible pour l'instant : objets sur Aurora et Mel d'abord, Pyke ensuite (faible en 1★).", "pos": "Locke en A3 ou A5 (il saute dans le coin adverse), Alistar en A2 ou A6 (il étourdit le coin). Repositionne selon l'adversaire et attention aux corps-à-corps qui te contournent."},
+  "avoid": ["Pas d'objets AP (Gauntlet, Shojin).", "Impossible d'économiser jusqu'à 85 or pour Pyke.", "Unités contestées : tu roules en 4-2/4-3, après les autres."]
  },
  {
   "id": "foxtrot-ahri", "name": "Foxtrot Ahri", "subtitle": "Choreographer Jazz Ahri", "tier": "A", "style": "fast8", "diff": "facile",
@@ -94,12 +94,12 @@
   "tank": {"u": "braum", "items": ["Gargoyle Stoneplate", "Crownguard", "Warmog's Armor"], "star3": true},
   "board": ["gnar", "kaisa", "braum", "draven", "viego", "yone", "yorick", "twisted-fate"],
   "early": [{"u": "gnar"}, {"u": "taric"}, {"u": "olaf", "items": ["Gargoyle Stoneplate"]}, {"u": "viego", "items": ["Infinity Edge", "Blue Buff"]}],
-  "flex": ["garen"],
+  "flex": ["garen", "vayne"],
   "itemPrio": ["Gargoyle Stoneplate", "Infinity Edge", "Last Whisper", "Tear of the Goddess"],
   "augments": ["Swordsmith", "Sword Overflow", "Legion of Threes", "All That Shimmers", "Solo Leveling", "Small Grab Bag", "Cybernetic Implants"],
   "augPrio": "Objets > Éco > Combat",
-  "tips": {"s2": "Ouverture Viego qui gagne ; la compo veut des B.F. Swords (augments et carrousels).", "s3": "Équipe d'abord un carry + le tank.", "s4": "Viego 2★, Draven 2★ et tank 2★ en 4-1, puis économise et roule lentement pour les 3★. Ensuite, monte pour 4 Trickshot et Choreographer.", "pos": "Illbeats : répartis les décibels entre AD et PV (rendements décroissants). Twisted Fate apporte l'anti-soin."},
-  "avoid": ["Un autre joueur collectionne Draven ou Viego.", "Pas de B.F. Sword."]
+  "tips": {"s2": "Ouverture Viego qui gagne ; la compo veut des B.F. Swords (augments et carrousels).", "s3": "Équipe d'abord un carry + le tank.", "s4": "Viego 2★, Draven 2★ et tank 2★ en 4-1, puis économise et roule lentement pour les 3★ ; tente aussi Amumu 3★. Le tank 3-coûts doit passer 3★ : prends celui qui vient (Braum, K'Sante…), quitte à perdre un trait. Ensuite, monte pour 4 Trickshot (3 Trickshot apporte peu) et Choreographer.", "pos": "Illbeats : répartis les décibels entre AD et PV (rendements décroissants). Twisted Fate apporte l'anti-soin : pas besoin d'autre objet d'hémorragie. Vayne peut remplacer Kai'Sa ; trop d'objets de vitesse d'attaque vont sur Kai'Sa/Vayne ou TF."},
+  "avoid": ["Un autre joueur collectionne Draven ou Viego.", "Pas de B.F. Sword.", "Aucun tank 3-coûts ne passe 3★."]
  },
  {
   "id": "hyperpop-reroll", "name": "Hyperpop Reroll", "subtitle": "Ziggs Kobuko 3★", "tier": "A", "style": "reroll1", "diff": "facile",
@@ -114,7 +114,7 @@
   "itemPrio": ["Gargoyle Stoneplate", "Guinsoo's Rageblade", "Needlessly Large Rod", "Sparring Gloves"],
   "augments": ["Prismatic Ticket", "Staffsmith", "Solo Plate", "Early Learnings", "NO SCOUT NO PIVOT"],
   "augPrio": "Éco > Objets > Combat",
-  "tips": {"s2": "Actualise 4 fois avant le carrousel pour débloquer Seraphine. Hyperpop au maximum, objets sur Ziggs et Kobuko.", "s3": "Niveau 5, roule lentement au-dessus de 50 or pour Ziggs, Kobuko, Seraphine, Lulu.", "s4": "Termine le 4e 3★, puis monte pour le front et Choreographer/Arcanist. Teemo 2★ complète le plateau. En fin de partie, utilitaires sur Teemo et AP pur sur Seraphine."},
+  "tips": {"s2": "Actualise 4 fois avant le carrousel pour débloquer Seraphine (mieux avec des actualisations gratuites). Hyperpop au maximum, objets sur Ziggs et Kobuko. Sans Ziggs 2★ en 2-1/2-2, joue autre chose ; Hyperpop sert aussi d'ouverture pour enchaîner les victoires avant une autre compo.", "s3": "Niveau 5, roule lentement au-dessus de 50 or pour Ziggs, Kobuko, Seraphine, Lulu.", "s4": "Termine le 4e 3★, puis monte pour le front et Choreographer/Arcanist. Teemo (900 de hype : 3★ et kills) complète le plateau. En fin de partie, utilitaires sur Teemo et AP pur sur Seraphine."},
   "avoid": ["Un autre joueur roule pour Ziggs ou Kobuko.", "Pas de Gargoyle/Guinsoo et PV déjà bas."]
  },
  {
@@ -131,7 +131,7 @@
   "itemPrio": ["Spear of Shojin", "Jeweled Gauntlet", "Gargoyle Stoneplate", "Tear of the Goddess"],
   "augments": ["Deadlier Caps", "Prismatic Ticket", "Pandora's Bench", "Staffsmith", "NO SCOUT NO PIVOT"],
   "augPrio": "Objets > Éco > Combat",
-  "tips": {"s2": "Actualise 4 fois avant le carrousel pour Seraphine ; objets sur Neeko et Lillia ; pas d'or dans l'XP.", "s3": "Niveau 5, roule lentement au-dessus de 50 or. Après les 3★ 1-coût, niveau 6 pour les 2-coûts.", "s4": "Termine le 4e 3★, puis vise 15 étoiles K/DA + front. Akali 2★ équipée complète le plateau."},
+  "tips": {"s2": "Actualise 4 fois avant le carrousel pour Seraphine ; objets sur Neeko et Lillia ; pas d'or dans l'XP. Neeko doit tuer tôt pour accumuler de l'AP.", "s3": "Niveau 5, roule lentement au-dessus de 50 or. Après les 3★ 1-coût, niveau 6 pour les 2-coûts.", "s4": "Termine le 4e 3★, puis vise 15 étoiles K/DA + front. Akali 2★ équipée complète le plateau. Au-delà de 15 étoiles, remplace une unité K/DA par Dr. Mundo ou Ahri."},
   "avoid": ["Neeko contestée."]
  },
  {
@@ -174,13 +174,13 @@
   "board": ["neeko", "lux", "braum", "malzahar", "alune", "ekko", "amumu", "dr-mundo"],
   "star3": ["ekko"],
   "early": [{"u": "kennen"}, {"u": "neeko"}, {"u": "lillia", "items": ["Gargoyle Stoneplate"]}, {"u": "malzahar", "items": ["Rabadon's Deathcap", "Jeweled Gauntlet"]}],
-  "flex": ["dr-mundo", "baron-nashor"],
+  "flex": ["dr-mundo", "baron-nashor", "ahri"],
   "emblems": ["Prodigy"],
   "itemPrio": ["Gargoyle Stoneplate", "Rabadon's Deathcap", "Jeweled Gauntlet", "Needlessly Large Rod"],
   "augments": ["Staffsmith", "Cooking Pot", "Deadlier Caps", "Wand Overflow", "Solo Plate", "Heroic Grab Bag++"],
   "augPrio": "Éco > Objets > Combat",
-  "tips": {"s2": "Ouverture Malzahar ; la compo veut des Needlessly Large Rods.", "s3": "Termine les objets de Malzahar. Très riche : niveau 7 en 3-5.", "s4": "Malzahar 2★ et un tank 2★ en 4-1, puis roule lentement pour les 3★ ; ensuite Managers ou Baron (achète les 5 instruments).", "pos": "Malzahar applique déjà la réduction de RM : Void Staff et Ionic Spark sont secondaires. Ekko 3★ peut tanker si Amumu est contesté."},
-  "avoid": ["Malzahar contesté."]
+  "tips": {"s2": "Ouverture Malzahar ; la compo veut des Needlessly Large Rods.", "s3": "Termine les objets de Malzahar. Très riche : niveau 7 en 3-5.", "s4": "Malzahar 2★ et un tank 2★ en 4-1, puis roule lentement pour les 3★ ; ensuite Managers (Ahri 2★ + Dr. Mundo) ou Baron (achète les 5 instruments). Sans Malzahar 3★, monte au 9 pour Baron. Amumu 2★ tient longtemps ; si Amumu ne passe pas 3★, 4 Juggernaut avec Zac.", "pos": "Malzahar applique déjà la réduction de RM : pas de Void Staff ni d'Ionic Spark. Pas d'objets de mana sur lui (Prodigy en donne) : dégâts purs et hémorragie. Ekko 3★ peut tanker si Amumu est contesté."},
+  "avoid": ["Malzahar contesté.", "Malzahar pas 3★ et pas de niveau 9 possible."]
  },
  {
   "id": "beach-rock", "name": "Beach Beats", "subtitle": "Beach Pop Graves Taliyah", "tier": "A", "style": "fast8", "diff": "moyen",
@@ -197,7 +197,7 @@
   "itemPrio": ["Spear of Shojin", "Jeweled Gauntlet", "Gargoyle Stoneplate", "Giant's Belt"],
   "augments": ["Epic Rolldown", "Bodyguard Training", "Staffsmith", "Duo Queue", "Gilded Steel", "Baron's Lair"],
   "augPrio": "Éco > Objets > Combat",
-  "tips": {"s2": "Ouverture Beach Pop : AP sur Zoe, tank sur Taric, AD restant sur une unité flexible.", "s3": "En avance : niveau 7 tôt pour débloquer Zac. Une 5-coût tôt peut servir à débloquer Taliyah (en PvE).", "s4": "Niveau 8 : 7 Beach Pop et Yuumi ; améliore les porteurs 4-coûts avant le 9.", "pos": "Varus + Swain remplacent Yuumi + Illaoi si tu manques d'or."},
+  "tips": {"s2": "Ouverture Beach Pop : AP sur Zoe, tank sur Taric, AD restant sur une unité flexible.", "s3": "En avance : niveau 7 tôt pour débloquer Zac (garde sur le banc des Beach Pop et Juggernaut différents). Pour Pyke, finis un combat avec 85 or : retarde le niveau 7 si besoin. Une 5-coût tôt peut servir à débloquer Taliyah (en PvE).", "s4": "Niveau 8 : 7 Beach Pop et Yuumi ; améliore les porteurs 4-coûts avant le 9. Au 9, un 2e Graves peut prendre les objets de Pyke.", "pos": "Varus + Swain remplacent Yuumi + Illaoi si tu manques d'or. Graves veut survie et dégâts (Bloodthirster, Sterak's) : tout en dégâts, il meurt. Zac face aux dégâts adverses."},
   "avoid": ["Pas de 5-coût pour la quête de Taliyah."]
  },
  {

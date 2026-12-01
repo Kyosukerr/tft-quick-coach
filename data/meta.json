@@ -2,7 +2,7 @@
  "set": "Set 19 — Prismatic Tour",
  "dataStatus": "PBE",
  "patch": "PBE 19.1 (build 19.1.0.6018196 du 23/11/2026) — lancement officiel prévu le 2/12/2026",
- "updated": "2026-11-29",
+ "updated": "2026-12-01",
  "version": 2,
  "notes": [
   "Données PBE : coûts, paliers et quêtes de déblocage peuvent changer au patch 19.1 du 2 décembre.",
@@ -44,18 +44,28 @@
    "date": "2026-11-29"
   },
   {
+   "name": "Un33D — 10 compos pour bien démarrer le Set 19 (vidéo, fin du PBE)",
+   "url": "https://www.youtube.com/watch?v=y70HJeoRAYE",
+   "date": "2026-11-30"
+  },
+  {
    "name": "CommunityDragon — objets, augments, icônes",
    "url": "https://raw.communitydragon.org/latest/cdragon/tft/en_us.json",
    "date": "2026-11-25"
   }
  ],
- "dataVersion": "19.1-pbe-2026-11-23",
+ "dataVersion": "19.1-pbe-2026-12-01",
  "lockedCount": {
   "official": 32,
   "contested": 4,
   "note": "Riot (17/11) annonce 32 champions à débloquer ; Nasus, Renata Glasc, Galio et Syndra sont listés à débloquer par tft.ninja (PBE 23/11) seulement."
  },
  "history": [
+  {
+   "dataVersion": "19.1-pbe-2026-12-01",
+   "date": "2026-12-01",
+   "changes": "Conseils de la vidéo Un33D (30/11) dans 9 compos. Backstage Access : Aurora porteuse principale et Mel 2e porteuse (Locke jugé faible). Draven Viego : Vayne en variante. Malzahar Prodigy : Ahri en variante (Manager)."
+  },
   {
    "dataVersion": "19.1-pbe-2026-11-23",
    "date": "2026-11-29",
