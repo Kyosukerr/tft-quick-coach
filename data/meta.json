@@ -39,9 +39,9 @@
    "date": "2026-11-23"
   },
   {
-   "name": "TFTAcademy — compos Set 19 (PBE)",
+   "name": "TFTAcademy — compos Set 19 (rangs du 2/12, plateaux du PBE du 29/11)",
    "url": "https://tftacademy.com/tierlist/comps/set19",
-   "date": "2026-11-29"
+   "date": "2026-12-02"
   },
   {
    "name": "Un33D — 10 compos pour bien démarrer le Set 19 (vidéo, fin du PBE)",
@@ -59,13 +59,18 @@
    "date": "2026-11-25"
   }
  ],
- "dataVersion": "19.1-2026-12-02",
+ "dataVersion": "19.1-2026-12-02b",
  "lockedCount": {
   "official": 32,
   "contested": 4,
   "note": "Riot (17/11) annonce 32 champions à débloquer ; Nasus, Renata Glasc, Galio et Syndra sont listés à débloquer par tft.ninja (PBE 23/11) seulement."
  },
  "history": [
+  {
+   "dataVersion": "19.1-2026-12-02b",
+   "date": "2026-12-02",
+   "changes": "Rangs repris du classement TFT Academy du 2/12 (page encore libellée Patch 18.7). Montent : Foxtrot Ahri (S), PentaKayle (A). Descendent : Jhin Flex, Ionic Spazz, Vlad Romance (A) ; Backstage Access, Draven Viego, Sad Sax, Slayer Viego, Malzahar Prodigy (B) ; Samira Qiyana (C). Absentes du classement, mises en C : AP Juggs, R&B Arcanist, K/DA Kai'Sa. Nouvelles compos non ajoutées."
+  },
   {
    "dataVersion": "19.1-2026-12-02",
    "date": "2026-12-02",
@@ -85,6 +90,6 @@
  "launchCheck": {
   "status": "partielle (notes Riot du 19.1 contrôlées le 2/12)",
   "when": "après le patch 19.1 du 2/12/2026",
-  "what": "Notes Riot : rien à changer sur les unités, traits et déblocages. Reste : vérifier ces valeurs dans le client live et reprendre le classement des compos quand TFTAcademy passe en live ; ensuite passer dataStatus à live."
+  "what": "Notes Riot : rien à changer sur les unités, traits et déblocages. Rangs repris le 2/12. Reste : vérifier ces valeurs dans le client live, ajouter les nouvelles compos (AD Juggs, Renata Guards, Lucian/Ezreal, Heartsteel, Firestarter) quand la page affiche 19.1 ; ensuite passer dataStatus à live."
  }
 }

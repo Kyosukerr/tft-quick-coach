@@ -1,5 +1,5 @@
 {
- "source": {"site": "TFTAcademy (onglet Set 19, PBE)", "url": "https://tftacademy.com/tierlist/comps/set19", "checked": "2026-11-29"},
+ "source": {"site": "TFTAcademy (onglet Set 19, PBE)", "url": "https://tftacademy.com/tierlist/comps/set19", "checked": "2026-12-02", "note": "Rangs repris du classement du 2/12 (page encore libellée Patch 18.7) ; plateaux et objets du PBE du 29/11."},
  "comps": [
  {
   "id": "goth-baddie", "name": "Goth Baddie", "subtitle": "EDM Zeri Vi Jazz", "tier": "S", "style": "fast9", "diff": "difficile",
@@ -14,7 +14,7 @@
   "avoid": ["PV bas au stage 4 : un fast 9 demande d'être stable.", "Pas d'objets AD/vitesse d'attaque pour Zeri."]
  },
  {
-  "id": "jhin-flex", "name": "Jhin Flex", "subtitle": "Classical Jazz Jhin", "tier": "S", "style": "fast8", "diff": "moyen",
+  "id": "jhin-flex", "name": "Jhin Flex", "subtitle": "Classical Jazz Jhin", "tier": "A", "style": "fast8", "diff": "moyen",
   "tags": ["AD"],
   "carry": {"u": "jhin", "items": ["Deathblade", "Infinity Edge", "Last Whisper"], "alt": ["Gold Collector", "Fishbones", "Emblème Hitmaker"]},
   "tank": {"u": "thresh", "items": ["Spirit Visage", "Crownguard", "Gargoyle Stoneplate"]},
@@ -27,7 +27,7 @@
   "avoid": ["Thresh pas débloqué au stage 4 (il faut 275 s de captivation)."]
  },
  {
-  "id": "ionic-spazz", "name": "Ionic Spazz", "subtitle": "Jazz Jinx Yuumi Mel", "tier": "S", "style": "fast8", "diff": "moyen",
+  "id": "ionic-spazz", "name": "Ionic Spazz", "subtitle": "Jazz Jinx Yuumi Mel", "tier": "A", "style": "fast8", "diff": "moyen",
   "tags": ["AS", "AD", "AP", "MIX"],
   "carry": {"u": "jinx", "items": ["Last Whisper", "Infinity Edge", "Guinsoo's Rageblade"]},
   "carry2": {"u": "yuumi", "items": ["Blue Buff", "Jeweled Gauntlet", "Striker's Flail"]},
@@ -41,7 +41,7 @@
   "avoid": ["Pas de porteur Ionic Spark/Hitmaker pour remplir la quête de Jinx."]
  },
  {
-  "id": "vlad-romance", "name": "Vlad Romance", "subtitle": "Vladimir Zeri Fast 9", "tier": "S", "style": "fast9", "diff": "difficile",
+  "id": "vlad-romance", "name": "Vlad Romance", "subtitle": "Vladimir Zeri Fast 9", "tier": "A", "style": "fast9", "diff": "difficile",
   "tags": ["AS", "AD", "AP", "MIX"],
   "carry": {"u": "zeri", "items": ["Spear of Shojin", "Infinity Edge", "Last Whisper"]},
   "carry2": {"u": "vladimir", "items": ["Blue Buff", "Morellonomicon", "Jeweled Gauntlet"]},
@@ -54,7 +54,7 @@
   "avoid": ["PV bas au stage 4.", "Deux joueurs sur Zeri."]
  },
  {
-  "id": "backstage-access", "name": "Backstage Access", "subtitle": "Locke Aurora Pyke", "tier": "S", "style": "fast8", "diff": "moyen",
+  "id": "backstage-access", "name": "Backstage Access", "subtitle": "Locke Aurora Pyke", "tier": "B", "style": "fast8", "diff": "moyen",
   "tags": ["AP"],
   "carry": {"u": "aurora", "items": ["Morellonomicon", "Spear of Shojin", "Void Staff"], "alt": ["Manazane"]},
   "carry2": {"u": "mel", "items": ["Blue Buff", "Archangel's Staff"]},
@@ -71,7 +71,7 @@
   "avoid": ["Pas d'objets AP (Gauntlet, Shojin).", "Impossible d'économiser jusqu'à 85 or pour Pyke.", "Unités contestées : tu roules en 4-2/4-3, après les autres."]
  },
  {
-  "id": "foxtrot-ahri", "name": "Foxtrot Ahri", "subtitle": "Choreographer Jazz Ahri", "tier": "A", "style": "fast8", "diff": "facile",
+  "id": "foxtrot-ahri", "name": "Foxtrot Ahri", "subtitle": "Choreographer Jazz Ahri", "tier": "S", "style": "fast8", "diff": "facile",
   "tags": ["AP"],
   "carry": {"u": "ahri", "items": ["Spear of Shojin", "Rabadon's Deathcap", "Jeweled Gauntlet"]},
   "carry2": {"u": "mel", "items": ["Void Staff", "Morellonomicon", "Spear of Shojin"]},
@@ -87,7 +87,7 @@
   "avoid": ["Plusieurs joueurs sur Ahri ou Mel."]
  },
  {
-  "id": "draven-viego", "name": "Draven Viego", "subtitle": "Trickshot Draven Viego reroll", "tier": "A", "style": "reroll3", "diff": "moyen",
+  "id": "draven-viego", "name": "Draven Viego", "subtitle": "Trickshot Draven Viego reroll", "tier": "B", "style": "reroll3", "diff": "moyen",
   "tags": ["AD", "BRUISER"],
   "carry": {"u": "draven", "items": ["Blue Buff", "Last Whisper", "Infinity Edge"], "star3": true},
   "carry2": {"u": "viego", "items": ["Infinity Edge", "Sterak's Gage", "Edge of Night"], "star3": true},
@@ -135,7 +135,7 @@
   "avoid": ["Neeko contestée."]
  },
  {
-  "id": "sad-sax", "name": "Sad Sax", "subtitle": "Bard Amumu reroll", "tier": "A", "style": "reroll3", "diff": "facile",
+  "id": "sad-sax", "name": "Sad Sax", "subtitle": "Bard Amumu reroll", "tier": "B", "style": "reroll3", "diff": "facile",
   "tags": ["AP", "AS"],
   "carry": {"u": "bard", "items": ["Jeweled Gauntlet", "Striker's Flail", "Nashor's Tooth"], "star3": true},
   "tank": {"u": "amumu", "items": ["Gargoyle Stoneplate", "Crownguard", "Spirit Visage"], "star3": true},
@@ -150,7 +150,7 @@
   "avoid": ["Bard contesté."]
  },
  {
-  "id": "slayer-viego", "name": "Slayer Viego", "subtitle": "Viego Briar reroll", "tier": "A", "style": "reroll3", "diff": "moyen",
+  "id": "slayer-viego", "name": "Slayer Viego", "subtitle": "Viego Briar reroll", "tier": "B", "style": "reroll3", "diff": "moyen",
   "tags": ["AD", "BRUISER"],
   "carry": {"u": "viego", "items": ["Edge of Night", "Infinity Edge", "Hand of Justice"], "star3": true, "alt": ["Fishbones", "Gold Collector", "Dawncore"]},
   "carry2": {"u": "briar", "items": ["Sterak's Gage", "Bloodthirster", "Titan's Resolve"], "star3": true},
@@ -166,7 +166,7 @@
   "avoid": ["Viego contesté (aussi pris par Draven Viego)."]
  },
  {
-  "id": "malzahar-prodigy", "name": "Malzahar Prodigy", "subtitle": "Malzahar reroll", "tier": "A", "style": "reroll3", "diff": "moyen",
+  "id": "malzahar-prodigy", "name": "Malzahar Prodigy", "subtitle": "Malzahar reroll", "tier": "B", "style": "reroll3", "diff": "moyen",
   "tags": ["AP"],
   "carry": {"u": "malzahar", "items": ["Rabadon's Deathcap", "Jeweled Gauntlet", "Striker's Flail"], "star3": true, "alt": ["Eternal Pact"]},
   "tank": {"u": "amumu", "items": ["Gargoyle Stoneplate", "Spirit Visage", "Warmog's Armor"], "star3": true},
@@ -201,7 +201,7 @@
   "avoid": ["Pas de 5-coût pour la quête de Taliyah."]
  },
  {
-  "id": "pentakayle", "name": "PentaKayle", "subtitle": "Pentakill Kayle Mordekaiser", "tier": "B", "style": "fast8", "diff": "facile",
+  "id": "pentakayle", "name": "PentaKayle", "subtitle": "Pentakill Kayle Mordekaiser", "tier": "A", "style": "fast8", "diff": "facile",
   "tags": ["AS", "AP", "MIX"],
   "carry": {"u": "kayle", "items": ["Guinsoo's Rageblade", "Jeweled Gauntlet", "Void Staff"]},
   "carry2": {"u": "mordekaiser", "items": ["Edge of Night", "Guinsoo's Rageblade", "Bloodthirster"]},
@@ -253,7 +253,7 @@
   "avoid": ["Gwen pas débloquée (250 applaudissements des fans)."]
  },
  {
-  "id": "ap-juggs-yuumi", "name": "AP Juggs", "subtitle": "Juggernaut Yuumi Zac", "tier": "B", "style": "fast8", "diff": "moyen",
+  "id": "ap-juggs-yuumi", "name": "AP Juggs", "subtitle": "Juggernaut Yuumi Zac", "tier": "C", "style": "fast8", "diff": "moyen",
   "tags": ["AP", "BRUISER"],
   "carry": {"u": "yuumi", "items": ["Blue Buff", "Archangel's Staff", "Void Staff"]},
   "carry2": {"u": "taliyah", "items": ["Spear of Shojin", "Jeweled Gauntlet", "Striker's Flail"]},
@@ -266,7 +266,7 @@
   "augments": ["Boxing Lessons", "Gilded Steel", "Bodyguard Training", "Seraphim's Staff", "Staffsmith", "Ascension", "Hold the Line", "Cybernetic Uplink"],
   "augPrio": "Éco > Objets > Combat",
   "tips": {"s2": "Ouverture AP autour des Juggernauts et de Beach Pop.", "s3": "En avance : niveau 7 tôt pour Zac. Une 5-coût tôt peut débloquer Taliyah (en PvE).", "s4": "Roule pour 6 Juggernaut + Yuumi, puis 9 quand les porteurs sont améliorés. AD restant sur Vi.", "pos": "Le carry AP est flexible tant que le front Juggernaut est amélioré (Mel + Vlad ou TF + Vayne marchent aussi)."},
-  "avoid": []
+  "avoid": ["Absente du classement TFT Academy du 2/12 : à jouer seulement si tout y mène."]
  },
  {
   "id": "gu-feng", "name": "Gu Feng", "subtitle": "Xayah Wukong Lee Sin Janna", "tier": "B", "style": "fast9", "diff": "difficile",
@@ -285,7 +285,7 @@
   "avoid": ["Pas de Xayah avant le carrousel du stage 3.", "Série de défaites."]
  },
  {
-  "id": "rnb-arcanist", "name": "R&B Arcanist", "subtitle": "Mel Rell Vladimir", "tier": "B", "style": "fast8", "diff": "moyen",
+  "id": "rnb-arcanist", "name": "R&B Arcanist", "subtitle": "Mel Rell Vladimir", "tier": "C", "style": "fast8", "diff": "moyen",
   "tags": ["AP"],
   "carry": {"u": "mel", "items": ["Blue Buff", "Void Staff", "Archangel's Staff"]},
   "carry2": {"u": "vladimir", "items": ["Morellonomicon", "Adaptive Helm"]},
@@ -297,10 +297,10 @@
   "augments": ["Flowing Tears", "Staffsmith", "Duo Queue", "Seraphim's Staff", "Wand Overflow", "Hold the Line", "Cybernetic Uplink"],
   "augPrio": "Éco > Objets > Combat",
   "tips": {"s2": "Ouverture AP améliorée ; Zoe porte les objets de Mel. À part Blue Buff, ne force pas les objets idéaux.", "s3": "Économie et objets de Mel et du tank.", "s4": "Mel 2★ et front amélioré, puis 9 pour les 5-coûts.", "pos": "Le cœur, c'est Mel + Rell + Vladimir ; le reste est flexible (Managers, Frontman, Classical, Sona au 10)."},
-  "avoid": []
+  "avoid": ["Absente du classement TFT Academy du 2/12 : à jouer seulement si tout y mène."]
  },
  {
-  "id": "samira-qiyana", "name": "Samira Qiyana", "subtitle": "True Damage reroll", "tier": "B", "style": "reroll2", "diff": "moyen",
+  "id": "samira-qiyana", "name": "Samira Qiyana", "subtitle": "True Damage reroll", "tier": "C", "style": "reroll2", "diff": "moyen",
   "tags": ["AD", "BRUISER"],
   "carry": {"u": "qiyana", "items": ["Hand of Justice", "Edge of Night", "Hand of Justice"], "star3": true},
   "carry2": {"u": "samira", "items": ["Deathblade", "Infinity Edge", "Last Whisper"], "star3": true},
@@ -315,7 +315,7 @@
   "avoid": ["Qiyana ou Samira contestées."]
  },
  {
-  "id": "kda-kaisa", "name": "K/DA Kai'Sa", "subtitle": "Kai'Sa Evelynn reroll", "tier": "B", "style": "reroll3", "diff": "facile",
+  "id": "kda-kaisa", "name": "K/DA Kai'Sa", "subtitle": "Kai'Sa Evelynn reroll", "tier": "C", "style": "reroll3", "diff": "facile",
   "tags": ["AD", "AS"],
   "carry": {"u": "kaisa", "items": ["Guinsoo's Rageblade", "Deathblade", "Infinity Edge"], "star3": true, "alt": ["Gambler's Blade"]},
   "carry2": {"u": "evelynn", "items": ["Hand of Justice", "Jeweled Gauntlet", "Ionic Spark"], "star3": true},
@@ -328,7 +328,7 @@
   "augments": ["Speedy Double Kill", "Buried Treasures III", "Wand Overflow", "Solo Leveling", "Backup Bows", "All That Shimmers"],
   "augPrio": "Objets > Éco > Combat",
   "tips": {"s2": "Evelynn se débloque dès le stage 1 (3 unités K/DA ou Renegade).", "s3": "Tank : Gragas ou Ekko, celui qui monte 2★ en premier ; prends un augment d'objets.", "s4": "Kai'Sa 2★, Evelynn 2★, tank 2★ en 4-1, puis roule lentement pour les 3★, ensuite 15 K/DA + Akali."},
-  "avoid": ["Peu d'objets et économie faible : la compo en demande beaucoup."]
+  "avoid": ["Absente du classement TFT Academy du 2/12 : à jouer seulement si tout y mène.", "Peu d'objets et économie faible : la compo en demande beaucoup."]
  }
  ]
 }

@@ -1,5 +1,13 @@
 # Passation — TFT Quick Coach
 
+## État de reprise — 02/12/2026 (suite), Claude Code (Opus 5.5) : rangs du classement TFT Academy du 2/12
+
+- **Source** : https://tftacademy.com/tierlist/comps/set19, mise à jour le 2/12 mais encore libellée « Patch 18.7 » (le 19.1 n'est pas confirmé). Le classement ne montre que des icônes ; 4 fiches lues (Foxtrot Ahri, Goth Baddie, Beach Beats identiques à nos données ; AD Juggs (Vayne) nouvelle).
+- **`comps.json`** : seul `tier` change. S : Goth Baddie, Foxtrot Ahri. A : Jhin Flex, Ionic Spazz, Vlad Romance (variante « Goth Vladdies »), Hyperpop, K/DA, Beach Beats, PentaKayle. B : Backstage Access, Draven Viego, Sad Sax, Slayer Viego, Malzahar, Rock Idol (variante d'AD Juggs), Ionic Spark, Gu Feng (groupe augments héros). C : Samira Qiyana, et AP Juggs, R&B Arcanist, K/DA Kai'Sa (absentes du classement, note dans `avoid`).
+- **Pas fait** : nouvelles compos (A : AD Juggs (Vayne) ; B : renata-guards, lucian-ez, heartsteel, firestarter ; C et augments héros). Ionic Spark a Gwen pour icône alors que notre porteuse est Jinx : à vérifier.
+- `dataVersion` 19.1-2026-12-02b, `dataStatus` toujours « PBE ». `npm test` 51/51.
+
+
 ## État de reprise — 02/12/2026, Claude Code (Opus 5.5) : contrôle avec les notes du patch 19.1
 
 - **Notes Riot 19.1** (1/12, lancement du Set 19) : aucun changement de champion, de trait ni de condition de déblocage. Seulement objets, augments et systèmes (XP 7→8 : 56 → 60, carrousels, rencontres).
