@@ -1,11 +1,11 @@
 {
- "dataVersion": "19.1-2026-12-02b",
+ "dataVersion": "19.1-2026-12-02c",
  "files": {
-  "meta": "9b88c3b5c1b1ec62db2c2d7516b363bb2a766588380c0f8a80043b9296d9a4fa",
+  "meta": "b0399dfd691bafff1ae9748d8bfda0bf7cb1cb214583bdc05c15502213743047",
   "champions": "6269670457c86b7fffb5cb0d5ff564acb2696bb6c4d52fe39706bcaba2e5c5c8",
   "traits": "1956ed52570300aaa43c7daaaae52bd7d930289f3bedfefec3480a77e3788081",
   "items": "422f0d765d3b8a367bbb7d44a7ade5b45e0a2bcf03489ff2716c6c7b037b2928",
-  "augments": "9b40ff53bca208214f99728756434888338a361aa33b2d96a7f588a83d91ee6d",
+  "augments": "7fb4dca43db932f229ac185ad3b196fe6a7267ef15821e3b0c2950b0a2375dd1",
   "comps": "fb7dfc6d956abce6f3fd2ed2dde09c589f59b8c8afe47d1f3120f18001731132"
  }
 }

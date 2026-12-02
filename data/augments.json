@@ -339,6 +339,29 @@
   ]
  },
  {
+  "id": "armed-and-generous",
+  "name": "Armed and Generous",
+  "desc": "Gain a Hextech Gunblade. Your Gunblades' ally heal is now granted to a second target at 75% effectiveness.",
+  "icon": "assets/augments/armed-and-generous.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu",
+  "tier": "gold",
+  "tierFr": "or",
+  "rounds": [
+   "2-1",
+   "3-2",
+   "4-2"
+  ],
+  "cats": [],
+  "champions": [],
+  "pbe": "Gain a Hextech Gunblade. Your Gunblades' ally heal is now granted to a second target at 75% effectiveness."
+ },
+ {
   "id": "armor-stand",
   "name": "Armor Stand",
   "desc": "Gain a Training Dummy with a Thief's Gloves. It always rolls Tank items.",
@@ -829,6 +852,70 @@
   ]
  },
  {
+  "id": "beltsmith",
+  "name": "Beltsmith",
+  "desc": "Gain 1 random completed item that builds from Giant's Belt.",
+  "icon": "assets/augments/beltsmith.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu",
+  "tier": "silver",
+  "tierFr": "argent",
+  "rounds": [
+   "4-2"
+  ],
+  "cats": [],
+  "champions": [],
+  "pbe": "Gain 1 random completed item that builds from Giant's Belt."
+ },
+ {
+  "id": "beltsmith-ii",
+  "name": "Beltsmith II",
+  "desc": "Gain 1 random completed item that builds from Giant's Belt now and another in 1 round.",
+  "icon": "assets/augments/beltsmith-ii.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu",
+  "tier": "gold",
+  "tierFr": "or",
+  "rounds": [
+   "4-2"
+  ],
+  "cats": [],
+  "champions": [],
+  "pbe": "Gain 1 random completed item that builds from Giant's Belt now and another in 1 round."
+ },
+ {
+  "id": "big-grab-bag",
+  "name": "Big Grab Bag",
+  "desc": "Gain 3 random components, 2 gold, and 1 Reforger.",
+  "icon": "assets/augments/big-grab-bag.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu",
+  "tier": "gold",
+  "tierFr": "or",
+  "rounds": [
+   "3-2",
+   "4-2"
+  ],
+  "cats": [],
+  "champions": [],
+  "pbe": "Gain 3 random components, 2 gold, and 1 Reforger."
+ },
+ {
   "id": "big-solo",
   "name": "Big Solo",
   "desc": "Your Heartsteel Biases gain 150% more of all active Heartsteel bonuses. Gain a Sett, a Kayn, and an Ezreal.",
@@ -1149,6 +1236,27 @@
    "or",
    "économie"
   ]
+ },
+ {
+  "id": "booster-box",
+  "name": "Booster Box",
+  "desc": "Now and at the start of the next 2 stages, gain a pack of champions. (At least one holographic guaranteed!)",
+  "icon": "assets/augments/booster-box.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu",
+  "tier": "prismatic",
+  "tierFr": "prismatique",
+  "rounds": [
+   "2-1"
+  ],
+  "cats": [],
+  "champions": [],
+  "pbe": "Now and at the start of the next 2 stages, gain a pack of champions. (At least one holographic guaranteed!)"
  },
  {
   "id": "booster-pack",
@@ -2081,6 +2189,69 @@
    "combat",
    "stats"
   ]
+ },
+ {
+  "id": "cheat-code",
+  "name": "Cheat Code",
+  "desc": "Now and at the start of each stage, get a new cheat code. The first time you perform that exact sequence of actions, gain a reward.",
+  "icon": "assets/augments/cheat-code.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu",
+  "tier": "silver",
+  "tierFr": "argent",
+  "rounds": [
+   "2-1"
+  ],
+  "cats": [],
+  "champions": [],
+  "pbe": "Now and at the start of each stage, get a new cheat code. The first time you perform that exact sequence of actions, gain a reward."
+ },
+ {
+  "id": "cheat-code-ii",
+  "name": "Cheat Code II",
+  "desc": "Now and at the start of each stage, get a new cheat code. The first time you perform that exact sequence of actions, gain a reward.",
+  "icon": "assets/augments/cheat-code-ii.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu",
+  "tier": "gold",
+  "tierFr": "or",
+  "rounds": [
+   "2-1"
+  ],
+  "cats": [],
+  "champions": [],
+  "pbe": "Now and at the start of each stage, get a new cheat code. The first time you perform that exact sequence of actions, gain a reward."
+ },
+ {
+  "id": "cheat-code-iii",
+  "name": "Cheat Code III",
+  "desc": "Now and at the start of each stage, get a new cheat code. The first time you perform that exact sequence of actions, gain a reward.",
+  "icon": "assets/augments/cheat-code-iii.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu",
+  "tier": "prismatic",
+  "tierFr": "prismatique",
+  "rounds": [
+   "2-1"
+  ],
+  "cats": [],
+  "champions": [],
+  "pbe": "Now and at the start of each stage, get a new cheat code. The first time you perform that exact sequence of actions, gain a reward."
  },
  {
   "id": "choreographer-circlet",
@@ -3759,6 +3930,25 @@
   ]
  },
  {
+  "id": "family-heirlooms",
+  "name": "Family Heirlooms",
+  "desc": "The first time you trade a completed item, each item upgrades to Radiant.",
+  "icon": "assets/augments/family-heirlooms.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu",
+  "tier": "prismatic",
+  "tierFr": "prismatique",
+  "rounds": [],
+  "cats": [],
+  "champions": [],
+  "pbe": "The first time you trade a completed item, each item upgrades to Radiant."
+ },
+ {
   "id": "feeling-lucky",
   "name": "Feeling Lucky",
   "desc": "Gain 12 gold, then flip a coin. If heads, gain 4 more gold.",
@@ -4306,6 +4496,32 @@
   ]
  },
  {
+  "id": "gain-28-gold",
+  "name": "Gain 28 Gold",
+  "desc": "Gain 28 gold.",
+  "icon": "assets/augments/gain-28-gold.png",
+  "kind": "combat",
+  "gains": [
+   {
+    "type": "or",
+    "value": "28"
+   }
+  ],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu",
+  "tier": "gold",
+  "tierFr": "or",
+  "rounds": [
+   "4-2"
+  ],
+  "cats": [],
+  "champions": [],
+  "pbe": "Gain 28 gold."
+ },
+ {
   "id": "gathering-storm",
   "name": "Gathering Storm",
   "desc": "Your Pentakill champions gain 8 Health permanently every time the Pentakill trait executes an enemy. Gain an Olaf, a Gnar, and a Karthus.",
@@ -4842,7 +5058,7 @@
    "GrantsItems"
   ],
   "champions": [],
-  "pbe": "Gain a random emblem. Now and at the start of each stage, gain a 1-star champion of that trait with a cost equal to the Stage (max 5) and 3 gold.",
+  "pbe": null,
   "fr": "Typologie",
   "terms": [
    "composant",
@@ -6405,6 +6621,48 @@
   ]
  },
  {
+  "id": "knowledge-download",
+  "name": "Knowledge Download",
+  "desc": "Gain 20 XP.",
+  "icon": "assets/augments/knowledge-download.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu",
+  "tier": "silver",
+  "tierFr": "argent",
+  "rounds": [
+   "4-2"
+  ],
+  "cats": [],
+  "champions": [],
+  "pbe": "Gain 20 XP."
+ },
+ {
+  "id": "knowledge-download-ii",
+  "name": "Knowledge Download II",
+  "desc": "Gain 30 XP.",
+  "icon": "assets/augments/knowledge-download-ii.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu",
+  "tier": "gold",
+  "tierFr": "or",
+  "rounds": [
+   "4-2"
+  ],
+  "cats": [],
+  "champions": [],
+  "pbe": "Gain 30 XP."
+ },
+ {
   "id": "late-game-scaling",
   "name": "Late Game Scaling",
   "desc": "Gain 2 XP at the start of player combat rounds. Your 5-cost champions gain 12% Health and 12%",
@@ -7002,7 +7260,7 @@
   "champions": [
    "leona"
   ],
-  "pbe": "Gain a Manager Emblem and a Leona. When champions gain bonuses from Manager there is a 40% chance to gain 1 gold. After collecting 35 gold from the Manager trait, gain a Dr. Mundo and a Warmog's Armor.",
+  "pbe": "Gain a Manager Emblem and a Leona. When champions gain bonuses from Manager there is a 50% chance to gain 1 gold. After collecting 35 gold from the Manager trait, gain a Dr. Mundo and a Warmog's Armor.",
   "terms": [
    "champion",
    "emblem",
@@ -7051,7 +7309,7 @@
   "champions": [
    "leona"
   ],
-  "pbe": "Gain a Manager Emblem and a Leona. When champions gain bonuses from Manager there is a 40% chance to gain 1 gold. After collecting 20 gold from the Manager trait, gain a Dr. Mundo and a Warmog's Armor.",
+  "pbe": "Gain a Manager Emblem and a Leona. When champions gain bonuses from Manager there is a 50% chance to gain 1 gold. After collecting 25 gold from the Manager trait, gain a Dr. Mundo and a Warmog's Armor.",
   "terms": [
    "champion",
    "emblem",
@@ -7657,6 +7915,27 @@
   ]
  },
  {
+  "id": "pandora-s-items-ii",
+  "name": "Pandora's Items II",
+  "desc": "Round start: items on your bench are randomized. Gain 2 random components and 1 gold.",
+  "icon": "assets/augments/pandora-s-items-ii.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu",
+  "tier": "gold",
+  "tierFr": "or",
+  "rounds": [
+   "2-1"
+  ],
+  "cats": [],
+  "champions": [],
+  "pbe": "Round start: items on your bench are randomized. Gain 2 random components and 1 gold."
+ },
+ {
   "id": "pandora-s-items-ii-plus",
   "name": "Pandora's Items II+",
   "desc": "Round start: items on your bench are randomized. Gain random components and gold.",
@@ -7695,6 +7974,27 @@
   ],
   "champions": [],
   "pbe": "Round start: items on your bench are randomized. Gain 2 random components and 4 gold."
+ },
+ {
+  "id": "pandora-s-items-ii-plus-plus",
+  "name": "Pandora's Items II++",
+  "desc": "Round start: items on your bench are randomized. Gain 2 random components and 7 gold.",
+  "icon": "assets/augments/pandora-s-items-ii-plus-plus.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu",
+  "tier": "gold",
+  "tierFr": "or",
+  "rounds": [
+   "4-2"
+  ],
+  "cats": [],
+  "champions": [],
+  "pbe": "Round start: items on your bench are randomized. Gain 2 random components and 7 gold."
  },
  {
   "id": "pandora-s-items-iii",
@@ -7752,6 +8052,28 @@
    "combat",
    "stats"
   ]
+ },
+ {
+  "id": "partners-united-iii",
+  "name": "Partners United III",
+  "desc": "Your team gains 2.5 Armor and Magic Resist for each non-unique trait you and your partner have active (counting duplicates).",
+  "icon": "assets/augments/partners-united-iii.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu",
+  "tier": "prismatic",
+  "tierFr": "prismatique",
+  "rounds": [
+   "4-2",
+   "3-2"
+  ],
+  "cats": [],
+  "champions": [],
+  "pbe": "Your team gains 2.5 Armor and Magic Resist for each non-unique trait you and your partner have active (counting duplicates)."
  },
  {
   "id": "patience-is-a-virtue",
@@ -7936,6 +8258,29 @@
    "pentakill",
    "trait"
   ]
+ },
+ {
+  "id": "pentakill-prismatic-tour-plus",
+  "name": "Pentakill Prismatic Tour+",
+  "desc": "Gain the Pentakill Prismatic Quest, 3 Pentakill champions, 2 components, and 10 gold. With 7 Pentakill active, have the Lightbringer get kills and reach level 10!",
+  "icon": "assets/augments/pentakill-prismatic-tour-plus.png",
+  "kind": "trait",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": "Lié au trait Pentakill.",
+  "confidence": "texte du jeu",
+  "tier": "prismatic",
+  "tierFr": "prismatique",
+  "rounds": [
+   "4-2",
+   "3-2"
+  ],
+  "cats": [],
+  "trait": "Pentakill",
+  "champions": [],
+  "pbe": "Gain the Pentakill Prismatic Quest, 3 Pentakill champions, 2 components, and 10 gold. With 7 Pentakill active, have the Lightbringer get kills and reach level 10!"
  },
  {
   "id": "pilfer",
@@ -10123,6 +10468,27 @@
   ]
  },
  {
+  "id": "star-of-the-show",
+  "name": "Star of the Show",
+  "desc": "Gain a 2-star 1-cost non-Tank champion and an Emblem for one of their traits. On Stage 3-1, gain 6 more copies of that champion.",
+  "icon": "assets/augments/star-of-the-show.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu",
+  "tier": "prismatic",
+  "tierFr": "prismatique",
+  "rounds": [
+   "2-1"
+  ],
+  "cats": [],
+  "champions": [],
+  "pbe": "Gain a 2-star 1-cost non-Tank champion and an Emblem for one of their traits. On Stage 3-1, gain 6 more copies of that champion."
+ },
+ {
   "id": "star-power",
   "name": "Star Power",
   "desc": "When you 2-star a K/DA champion, gain a free K/DA champion. Gain a Lillia and a Neeko.",
@@ -10215,6 +10581,72 @@
    "combat",
    "stats"
   ]
+ },
+ {
+  "id": "strange-duet",
+  "name": "Strange Duet",
+  "desc": "Allies that start combat isolated in pairs gain 3% Durability and 5% Damage Amp.",
+  "icon": "assets/augments/strange-duet.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu",
+  "tier": "silver",
+  "tierFr": "argent",
+  "rounds": [
+   "3-2",
+   "4-2"
+  ],
+  "cats": [],
+  "champions": [],
+  "pbe": "Allies that start combat isolated in pairs gain 3% Durability and 5% Damage Amp."
+ },
+ {
+  "id": "strange-duet-ii",
+  "name": "Strange Duet II",
+  "desc": "Allies that start combat isolated in pairs gain 5% Durability and 8% Damage Amp.",
+  "icon": "assets/augments/strange-duet-ii.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu",
+  "tier": "gold",
+  "tierFr": "or",
+  "rounds": [
+   "3-2",
+   "4-2"
+  ],
+  "cats": [],
+  "champions": [],
+  "pbe": "Allies that start combat isolated in pairs gain 5% Durability and 8% Damage Amp."
+ },
+ {
+  "id": "strange-duet-iii",
+  "name": "Strange Duet III",
+  "desc": "Allies that start combat isolated in pairs gain 8% Durability and 14% Damage Amp.",
+  "icon": "assets/augments/strange-duet-iii.png",
+  "kind": "combat",
+  "gains": [],
+  "components": [],
+  "items": [],
+  "transforms": null,
+  "conditions": null,
+  "confidence": "texte du jeu",
+  "tier": "prismatic",
+  "tierFr": "prismatique",
+  "rounds": [
+   "3-2",
+   "4-2"
+  ],
+  "cats": [],
+  "champions": [],
+  "pbe": "Allies that start combat isolated in pairs gain 8% Durability and 14% Damage Amp."
  },
  {
   "id": "submit-to-the-pit",

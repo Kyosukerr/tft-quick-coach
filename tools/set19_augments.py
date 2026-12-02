@@ -11,7 +11,7 @@ ils reçoivent en plus rang, rounds, trait ou héros. Les autres reçoivent un p
     python3 tools/set19_augments.py            # utilise le cache local
     python3 tools/set19_augments.py --refresh  # retélécharge les deux pages
 """
-import html, json, pathlib, re, sys, urllib.request
+import html, json, pathlib, re, subprocess, sys, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = ROOT / "tools/.cache"
@@ -82,7 +82,13 @@ def kind_of(cats, trait, hero):
 def main():
     refresh = "--refresh" in sys.argv
     cards = tftraits_cards(page("tftraits", refresh))
-    blitz = blitz_augments(page("blitz", refresh))
+    blitz_html = page("blitz", refresh)
+    blitz = blitz_augments(blitz_html)
+    # Rang réel : texture de fond de l'icône sur la page Blitz (argent, or, prismatique)
+    # (ombre de l'icône : #477DCB argent, #A18E21 or ; texture « prismatic » pour prismatique)
+    SHADOW = {"477DCB": "silver", "A18E21": "gold"}
+    tier_of = {k: SHADOW[c] for c, k in re.findall(r"drop-shadow\(0 0 [\d.]+px #([0-9A-F]{6})\).{0,600}?augments/set19/(DA_[A-Za-z0-9_]+)\.webp", blitz_html, re.S) if c in SHADOW}
+    tier_of.update({k: "prismatic" for k in re.findall(r'texture/prismatic\.webp".{0,400}?augments/set19/(DA_[A-Za-z0-9_]+)\.webp', blitz_html, re.S)})
     champs = json.loads((ROOT / "data/champions.json").read_text())
     traits = json.loads((ROOT / "data/traits.json").read_text())
     by_icon = {k.lower(): v for k, v in blitz.items()}
@@ -150,6 +156,40 @@ def main():
         if not desc: a["note"] = "Effet non trouvé dans les sources du Set 19."
         augs.append(a)
         known[card["name"].lower()] = a
+        added += 1
+    # Augments que Blitz connaît mais absents de la liste tftraits (ex. Cheat Code, Bulk Shipping)
+    ROUNDS = {"Early": ["2-1"], "Mid": ["3-2"], "Late": ["4-2"]}
+    for key, src in blitz.items():
+        name = src.get("name") or ""
+        if not name or re.search(r"DA_18_|18_|Set18", key) or name.lower() in known:
+            continue
+        if "Augment.Mode.ExcludeStandard" in src.get("tags", []):  # Double Up seulement
+            continue
+        tier = tier_of.get(src.get("icon") or key)
+        rounds = [r for t in src.get("tags", []) for v, r in ROUNDS.items() if t == f"Augment.RoundVariant.{v}" for r in r]
+        desc = clean(src.get("description"))
+        trait = next((t for t in trait_names if re.search(rf"\b{re.escape(t)}s?\b", desc)), None) if src.get("trait") else None
+        hero = None
+        m = re.match(r"DA_([A-Za-z]+)19_HeroAugment", key)
+        if m: hero = next((cid for n, cid in champ_names if n.replace(" ", "").lower() == m[1].lower()), None)
+        dest = ROOT / f"assets/augments/{slug(name)}.png"
+        if not dest.exists():
+            try:  # icône WebP de Blitz convertie en PNG (sips, macOS)
+                req = urllib.request.Request(f"https://blitz-cdn.blitz.gg/blitz/tft/augments/set19/{src.get('icon') or key}.webp", headers={"User-Agent": "Mozilla/5.0 (tft-quick-coach)"})
+                tmp = dest.with_suffix(".webp")
+                tmp.write_bytes(urllib.request.urlopen(req, timeout=60).read())
+                subprocess.run(["sips", "-s", "format", "png", str(tmp), "--out", str(dest)], check=True, capture_output=True)
+                tmp.unlink()
+            except Exception as e:
+                print("  icône indisponible", name, e)
+                dest.with_suffix(".webp").unlink(missing_ok=True)
+        gold = re.search(r"Gain (\d+) gold", desc, re.I)
+        a = {"id": slug(name), "name": name, "desc": desc or None, "icon": f"assets/augments/{dest.name}" if dest.exists() else None,
+             "kind": kind_of([], trait, hero), "gains": [{"type": "or", "value": gold[1]}] if gold else [], "components": [], "items": [], "transforms": None,
+             "conditions": f"Lié au trait {trait}." if trait else None, "confidence": "texte du jeu" if desc else "inconnu",
+             "tier": tier, "tierFr": TIER_FR.get(tier), "rounds": rounds, "cats": [], "trait": trait, "hero": hero, "champions": [], "pbe": desc or None}
+        augs.append(a)
+        known[name.lower()] = a
         added += 1
     for a in augs:
         for k in [k for k, v in a.items() if v is None and k in ("set19", "note", "trait", "hero")]:

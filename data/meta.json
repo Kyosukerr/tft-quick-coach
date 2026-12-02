@@ -59,13 +59,18 @@
    "date": "2026-11-25"
   }
  ],
- "dataVersion": "19.1-2026-12-02b",
+ "dataVersion": "19.1-2026-12-02c",
  "lockedCount": {
   "official": 32,
   "contested": 4,
   "note": "Riot (17/11) annonce 32 champions à débloquer ; Nasus, Renata Glasc, Galio et Syndra sont listés à débloquer par tft.ninja (PBE 23/11) seulement."
  },
  "history": [
+  {
+   "dataVersion": "19.1-2026-12-02c",
+   "date": "2026-12-02",
+   "changes": "20 augments du Set 19 ajoutés depuis Blitz (absents de la liste tftraits) : Cheat Code I à III, Strange Duet I à III, Knowledge Download, Beltsmith, Booster Box, Star of the Show, etc. Augments réservés au Double Up exclus. Textes Blitz du 2/12. 373 augments."
+  },
   {
    "dataVersion": "19.1-2026-12-02b",
    "date": "2026-12-02",
