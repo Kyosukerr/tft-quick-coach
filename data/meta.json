@@ -2,7 +2,7 @@
  "set": "Set 19 — Prismatic Tour",
  "dataStatus": "PBE",
  "patch": "PBE 19.1 (build 19.1.0.6018196 du 23/11/2026) — lancement officiel prévu le 2/12/2026",
- "updated": "2026-12-01",
+ "updated": "2026-12-02",
  "version": 2,
  "notes": [
   "Données PBE : coûts, paliers et quêtes de déblocage peuvent changer au patch 19.1 du 2 décembre.",
@@ -49,18 +49,28 @@
    "date": "2026-11-30"
   },
   {
+   "name": "Riot — notes du patch 19.1 (lancement du Set 19)",
+   "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/",
+   "date": "2026-12-01"
+  },
+  {
    "name": "CommunityDragon — objets, augments, icônes",
    "url": "https://raw.communitydragon.org/latest/cdragon/tft/en_us.json",
    "date": "2026-11-25"
   }
  ],
- "dataVersion": "19.1-pbe-2026-12-01",
+ "dataVersion": "19.1-2026-12-02",
  "lockedCount": {
   "official": 32,
   "contested": 4,
   "note": "Riot (17/11) annonce 32 champions à débloquer ; Nasus, Renata Glasc, Galio et Syndra sont listés à débloquer par tft.ninja (PBE 23/11) seulement."
  },
  "history": [
+  {
+   "dataVersion": "19.1-2026-12-02",
+   "date": "2026-12-02",
+   "changes": "Contrôle avec les notes Riot du 19.1 : aucun changement de champion, de trait ni de déblocage ; augments déjà à jour. Textes de 6 objets mis à jour (Bloodthirster, Blue Buff, Crownguard, Deathblade, Rabadon's Deathcap, Titan's Resolve)."
+  },
   {
    "dataVersion": "19.1-pbe-2026-12-01",
    "date": "2026-12-01",
@@ -73,8 +83,8 @@
   }
  ],
  "launchCheck": {
-  "status": "à faire",
+  "status": "partielle (notes Riot du 19.1 contrôlées le 2/12)",
   "when": "après le patch 19.1 du 2/12/2026",
-  "what": "Comparer coûts, traits, paliers et déblocages avec le client live et les notes de patch Riot ; passer dataStatus à live."
+  "what": "Notes Riot : rien à changer sur les unités, traits et déblocages. Reste : vérifier ces valeurs dans le client live et reprendre le classement des compos quand TFTAcademy passe en live ; ensuite passer dataStatus à live."
  }
 }

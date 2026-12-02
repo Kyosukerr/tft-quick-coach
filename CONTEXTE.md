@@ -1,5 +1,13 @@
 # Passation — TFT Quick Coach
 
+## État de reprise — 02/12/2026, Claude Code (Opus 5.5) : contrôle avec les notes du patch 19.1
+
+- **Notes Riot 19.1** (1/12, lancement du Set 19) : aucun changement de champion, de trait ni de condition de déblocage. Seulement objets, augments et systèmes (XP 7→8 : 56 → 60, carrousels, rencontres).
+- **Augments** : `augments.json` avait déjà les valeurs finales (Advanced Loan 24, Bonus Gifts 35 %, etc.).
+- **Objets** : 6 descriptions mises à jour (`ITEM_DESC_19_1` dans `tools/build_assets.py`, appliqué aussi à `items.json` sans reconstruction).
+- **Données** : `dataVersion` 19.1-2026-12-02 ; `dataStatus` reste « PBE » (classement des compos encore issu du PBE) ; `launchCheck` partielle. `npm test` 51/51.
+
+
 ## État de reprise — 01/12/2026, Claude Code (Opus 5.5) : conseils de la vidéo Un33D
 
 - **Source** : vidéo Un33D « 10 compos pour bien démarrer le Set 19 » (30/11, fin du PBE, basée sur TFT Academy), analysée depuis les sous-titres automatiques (noms déformés, corrigés à la main).

@@ -164,7 +164,7 @@
    "AD",
    "TANK"
   ],
-  "desc": "Once per combat at 40% Health, gain a 25% max Health Shield that lasts up to 5 seconds."
+  "desc": "Once per combat at low Health, gain a 25% max Health Shield that lasts up to 5 seconds. Gain 15% Omnivamp."
  },
  {
   "id": "blue-buff",
@@ -180,7 +180,7 @@
    "AP",
    "MANA"
   ],
-  "desc": "Gain 10% additional Attack Damage and Ability Power from all sources."
+  "desc": "Combat start: gain 10 Mana. Increased Mana regeneration."
  },
  {
   "id": "bramble-vest",
@@ -211,7 +211,7 @@
    "AP",
    "TANK"
   ],
-  "desc": "Combat Start: Gain a 25% max Health Shield for 8 seconds. When the Shield expires, gain 25% Ability Power."
+  "desc": "Combat Start: Gain a 25% max Health Shield for 8 seconds. Gain 20% increased healing and shielding from all sources."
  },
  {
   "id": "dawncore",
@@ -236,7 +236,7 @@
   "tags": [
    "AD"
   ],
-  "desc": "Perfect peace and calm for the holder - and all who face it. ?"
+  "desc": "Gain an additional 15% Attack Damage from all sources."
  },
  {
   "id": "dragon-s-claw",
@@ -611,7 +611,7 @@
   "tags": [
    "AP"
   ],
-  "desc": "This humble hat can help you make, or unmake, the world itself. ?"
+  "desc": "Gain an additional 15% Ability Power from all sources."
  },
  {
   "id": "red-buff",
@@ -796,7 +796,7 @@
    "AS",
    "TANK"
   ],
-  "desc": "Gain 2% Attack Damage and 2% Ability Power when attacking or taking damage, stacking up to 25 times. At full stacks, gain 10% Damage Amp and gain immunity to crowd control."
+  "desc": "Gain 2% Attack Damage and 2% Ability Power when attacking or taking damage, stacking up to 25 times. At full stacks, gain 15% bonus Health and immunity to crowd control."
  },
  {
   "id": "void-staff",

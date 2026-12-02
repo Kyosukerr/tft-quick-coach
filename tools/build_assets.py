@@ -42,6 +42,15 @@ ITEM_TAGS = {
     "Chain Vest": ["TANK"], "Negatron Cloak": ["TANK"], "Giant's Belt": ["TANK"], "Sparring Gloves": ["AD", "CRIT"],
 }
 ITEM_ALIAS = {"Hand of Justice": "Hand Of Justice"}  # orthographe CommunityDragon
+# Effets modifiés par le patch 19.1 (notes Riot du 1/12/2026), pas encore dans CommunityDragon
+ITEM_DESC_19_1 = {
+    "Bloodthirster": "Once per combat at low Health, gain a 25% max Health Shield that lasts up to 5 seconds. Gain 15% Omnivamp.",
+    "Blue Buff": "Combat start: gain 10 Mana. Increased Mana regeneration.",
+    "Crownguard": "Combat Start: Gain a 25% max Health Shield for 8 seconds. Gain 20% increased healing and shielding from all sources.",
+    "Deathblade": "Gain an additional 15% Attack Damage from all sources.",
+    "Rabadon's Deathcap": "Gain an additional 15% Ability Power from all sources.",
+    "Titan's Resolve": "Gain 2% Attack Damage and 2% Ability Power when attacking or taking damage, stacking up to 25 times. At full stacks, gain 15% bonus Health and immunity to crowd control.",
+}
 AUG_ALIAS = {"Hold the Line": "Hold the Line", "Cybernetic Uplink": "Cybernetic Uplink", "Glass Cannon II": "Glass Cannon II",
              "Money Hungry": "Money Hungry"}
 # Augments propres au Set 19, absents de CommunityDragon
@@ -176,7 +185,7 @@ def main():
         ok = fetch_icon(tex_png(it["icon"]), dest)
         out.append({"id": slug(name), "name": name, "fr": COMPONENT_FR.get(name), "kind": kind, "recipe": recipe,
                     "icon": f"assets/items/{slug(name)}.png" if ok else None, "tags": tags,
-                    "desc": clean_desc(it.get("desc"), it.get("effects") or {})[:260]})
+                    "desc": ITEM_DESC_19_1.get(name) or clean_desc(it.get("desc"), it.get("effects") or {})[:260]})
     order = {n: i for i, n in enumerate(COMPONENTS)}
     out.sort(key=lambda x: (x["kind"] != "component", order.get(x["name"], 99), x["name"]))
     (ROOT / "data/items.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
