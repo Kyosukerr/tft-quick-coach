@@ -263,7 +263,7 @@ export function makePlay(ctx) {
     const adv = threat ? E().placementAdvice(c, b.units, threat) : null;
     const moved = adv ? adv.moves.map((m) => m.unit) : [];
     return `<h3>Plateau · ${esc(c.name)} · niv. ${Math.max(lvl, 4)}</h3>
-      ${U().board(c, b.units, { temp: b.temp, highlight: moved, override: adv ? Object.fromEntries(adv.moves.map((m) => [m.unit, m.to])) : null, swaps: adv ? Object.fromEntries(adv.moves.filter((m) => m.swap).map((m) => [m.swap, m.from])) : null })}
+      ${U().board(c, b.units, { level: Math.max(lvl, 4), stars: Object.fromEntries(g.champs.map((x) => [x.id, x.stars])), temp: b.temp, highlight: moved, override: adv ? Object.fromEntries(adv.moves.map((m) => [m.unit, m.to])) : null, swaps: adv ? Object.fromEntries(adv.moves.filter((m) => m.swap).map((m) => [m.swap, m.from])) : null })}
       <div class="chips">${Object.entries(E().THREATS).map(([k, l]) => `<button class="chip sm ${threat === k ? "on" : ""}" data-act="pthreat" data-v="${k}">${esc(l)}</button>`).join("")}</div>
       ${adv ? `<div class="card" style="margin-top:8px">${adv.moves.map((m, i) => `<div class="pline"><b>${i + 1}. ${esc(E().unit(m.unit).name)}</b> → rangée ${m.to[0] + 1}, case ${m.to[1] + 1}${m.swap ? ` (échange avec ${esc(E().unit(m.swap).name)})` : ""}. <span class="dim">${esc(m.why)}</span></div>`).join("")}<div class="note">${esc(adv.note)}</div></div>` : `<p class="note">Choisis une menace pour voir quoi déplacer. Placement de base calculé par l'appli.</p>`}
       <button class="link-btn" data-act="go" data-v="#/comp/${c.id}">Fiche complète de ${esc(c.name)}</button>`;

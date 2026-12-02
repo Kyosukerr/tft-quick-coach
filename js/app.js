@@ -303,7 +303,7 @@ function viewComp(id) {
 
   <div class="section-title">Plateau</div>
   <div class="lvl-tabs">${levels.map(([k, l]) => `<button class="${k === key ? "on" : ""}" data-act="clvl" data-id="${c.id}" data-v="${k}">${l}</button>`).join("")}</div>
-  <div class="card"><div class="row" style="justify-content:flex-end;gap:6px;margin-bottom:4px">${key === "early" || (typeof key === "number" && key >= c.board.length) ? `<span class="badge good">Plateau : guide</span>` : `<span class="badge warn">Plateau : calculé</span>`}<span class="badge">Placement : calculé</span></div>${U.board(c, b.units, { temp: b.temp })}
+  <div class="card"><div class="row" style="justify-content:flex-end;gap:6px;margin-bottom:4px">${key === "early" || (typeof key === "number" && key >= c.board.length) ? `<span class="badge good">Plateau : guide</span>` : `<span class="badge warn">Plateau : calculé</span>`}<span class="badge">Placement : calculé</span></div>${U.board(c, b.units, { temp: b.temp, level: key === "early" ? 4 : typeof key === "number" ? key : null })}
     <div class="spacer"></div>${U.traitsHtml(traits)}
     ${b.temp.length ? `<div class="note">Translucides : unités de transition (à remplacer).</div>` : ""}
     ${b.quest ? `<div class="note" style="color:var(--text)">${b.quest.ok ? `${b.quest.traits}/${b.quest.need} traits non uniques sans Smeech${b.quest.added[0] ? ` grâce à <b>${esc(E.unit(b.quest.added[0]).name)}</b>, à remplacer par Smeech une fois débloqué` : ""}. Calcul de l'appli, unités 2★.` : "Itinéraire à construire : joue la variante sans Smeech."}</div>` : ""}
