@@ -440,9 +440,22 @@ t("Guide : chaque stage donne une action d'or/niveau et des achats, sans saisie"
   }
   const first = E.guide({ stage: "2-1" });
   assert.deepEqual(first.ask, ["augment", "components"], "2-1 : composants et augment seulement");
-  assert.ok(first.actions[0].kind === "comp" && first.actions[0].comps.length === 2, "2-1 : deux directions");
-  assert.equal(E.guide({ stage: "3-5" }).actions[0].kind, "choose", "3-5 : choisir une compo");
+  assert.ok(first.actions[0].kind === "comp" && first.actions[0].comps.length === 3, "2-1 : trois directions ouvertes");
+  assert.equal(E.guide({ stage: "3-5" }).actions[0].kind, "comp", "3-5 : encore ouvert");
+  assert.equal(E.guide({ stage: "4-1" }).actions[0].kind, "choose", "4-1 : choisir une compo");
   assert.ok(!E.guide({ stage: "4-1", compId: "kda-kaisa" }).actions.some((a) => a.kind === "choose"), "compo choisie : plus de choix");
+});
+t("Guide : boutique sans saisie, unités communes devant, coût du niveau", () => {
+  for (const stage of STAGES) {
+    const gd = E.guide({ stage });
+    assert.ok(gd.shop.length >= 4, `${stage} : unités à prendre`);
+    const max = { 3: 3, 4: 3, 5: 4, 6: 4, 7: 5 }[gd.level] ?? 7;
+    assert.ok(gd.shop.every((e) => e.cost <= max), `${stage} : coût ≤ ${max}`);
+    for (let i = 1; i < gd.shop.length; i++) assert.ok(gd.shop[i - 1].comps.length >= gd.shop[i].comps.length, `${stage} : communes d'abord`);
+  }
+  const one = E.guide({ stage: "4-2", compId: "kda-reroll" });
+  assert.ok(one.shop.every((e) => e.comps.length === 1 && e.comps[0] === "kda-reroll"), "compo choisie : ses unités seulement");
+  assert.ok(one.shop.some((e) => e.target === 3), "reroll : cibles 3★");
 });
 t("Guide : recette des composants saisis, porteur ou profil", () => {
   const gd = E.guide({ stage: "3-5", compId: "foxtrot-ahri", components: ["Tear of the Goddess", "Chain Vest"] });

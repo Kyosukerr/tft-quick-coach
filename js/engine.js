@@ -934,7 +934,7 @@ export function createEngine(db) {
     const idx = STAGES.indexOf(stage);
     const ranked = scoreComps(input);
     const chosen = input.compId ? comp(input.compId) : null;
-    const options = ranked.filter((r) => r.playable).slice(0, 2).map((r) => r.comp);
+    const options = ranked.filter((r) => r.playable).slice(0, 3).map((r) => r.comp);
     const c = chosen || options[0] || ranked[0].comp;
     const avail = availability(input);
     const lvl = input.level ?? defaultLevel(s, c.style);
@@ -946,9 +946,9 @@ export function createEngine(db) {
     if (s < 4.1) ask.push("components");
 
     const actions = [];
-    // 1. La compo : deux directions au début, une seule à partir de 3-5
+    // 1. La compo : plusieurs directions ouvertes jusqu'au 4-1, puis une seule
     if (!chosen) {
-      if (s < 3.5) actions.push({ kind: "comp", text: options.length > 1 ? `Va vers ${options[0].name} ou ${options[1].name}` : `Va vers ${c.name}`, comps: options.length ? options.map((o) => o.id) : [c.id] });
+      if (s < 4.1) actions.push({ kind: "comp", text: "Reste ouvert : prends ce qui sert à ces compos", comps: options.length ? options.map((o) => o.id) : [c.id] });
       else actions.push({ kind: "choose", text: `Choisis ta compo maintenant : ${c.name}`, comps: options.length ? options.map((o) => o.id) : [c.id] });
     }
     // 2. Niveau et or
@@ -987,7 +987,33 @@ export function createEngine(db) {
     if (s >= 2.5 && s < 4.1 && input.state) {
       actions.push({ kind: "streak", text: input.state === "win" ? "Tu gagnes : renforce ton plateau pour garder la série" : input.state === "lose" ? "Tu perds : garde ton or (intérêts), roule seulement si tes PV sont bas" : "Plateau stable : économise" });
     }
-    return { stage, prev: STAGES[idx - 1] || null, next: STAGES[idx + 1] || null, comp: c, chosen: !!chosen, options, ask, actions, decision: d, level: lvl };
+    return { stage, prev: STAGES[idx - 1] || null, next: STAGES[idx + 1] || null, comp: c, chosen: !!chosen, options, ask, actions, decision: d, level: lvl,
+      shop: shopList(chosen ? [c] : options.length ? options : [c], lvl, avail, rolling) };
+  }
+
+  // Boutique : unités à prendre si elles apparaissent, sans rien saisir. Compos ouvertes réunies ;
+  // une unité utile à plusieurs compos passe devant. Coût limité à ce que le niveau suivant propose.
+  function shopList(list, lvl, avail, rolling) {
+    const maxCost = MAX_COST[Math.min(lvl + 1, 10)] ?? 7;
+    const out = new Map();
+    for (const c of list) {
+      const key = new Map(roles(c).filter((r) => r.role !== "holder").map((r) => [r.u, r.role]));
+      const reroll = c.style.startsWith("reroll");
+      const ids = [...(reroll ? c.board.filter((id) => isStar3(c, id)) : []), ...coreUnits(c), ...boardAtLevel(c, Math.min(lvl + 2, 9), avail).units, ...earlyBoard(c)];
+      for (const id of new Set(ids)) {
+        const u = unit(id);
+        if (!u || !avail(id) || u.cost > maxCost) continue;
+        const e = out.get(id) || { id, cost: u.cost, comps: [], role: null, target: 1 };
+        e.comps.push(c.id);
+        if (key.has(id) && !e.role) e.role = key.get(id);
+        const pair = u.cost <= 3 || (u.cost === 4 && lvl >= 8);
+        const t = reroll && isStar3(c, id) ? 3 : pair && (key.has(id) || rolling) ? 2 : 1;
+        e.target = Math.max(e.target, t);
+        out.set(id, e);
+      }
+    }
+    const PRIO = { carry: 0, tank: 1, carry2: 2 };
+    return [...out.values()].sort((a, b) => b.comps.length - a.comps.length || (PRIO[a.role] ?? 3) - (PRIO[b.role] ?? 3) || a.cost - b.cost).slice(0, 12);
   }
 
   // Contesté : à quelle compo passer et comment, étape par étape. Rien au-delà de l'or connu.

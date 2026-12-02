@@ -1,5 +1,12 @@
 # Passation — TFT Quick Coach
 
+## État de reprise — 03/12/2026, Claude Code (Opus 5.5) : Guide sans saisie
+
+- **Retour de Jérémy** : les unités recommandées étaient dures à trouver, le guide forçait une compo et demandait trop de saisie. Jérémy se fiait au plateau final.
+- **Moteur** : `guide()` garde 3 compos ouvertes jusqu'au 4-1 (`choose` à partir du 4-1). Nouveau champ `shop` (`shopList`) : unités des compos ouvertes, filtrées par le coût du niveau suivant. Les unités communes passent en premier, puis carry et tank. Cibles ★★/★★★.
+- **Écran** (`js/guide.js`), dans l'ordre : compos ouvertes (une touche = je joue), « En boutique, prends si tu vois » (par coût, ⇄ = plusieurs compos), Or et objets, plateau du niveau actuel, puis « Affiner (facultatif) » repliable (composants, augment, PV, résultat). Plus de cases à cocher ni de boutons « fait ». Service Worker `tqc-v12`.
+- **Tests** : `npm test` 56/56. Captures statiques 390 px vérifiées. Pas de test dans un navigateur réel.
+
 ## État de reprise — 02/12/2026 (soir), Claude Code (Opus 5.5) : écran Guide et portraits du Set 19
 
 - **Retour utilisateur** : l'écran Partie (4 outils) ne guide pas, trop de saisie, conseils vagues, aucune aide quand on est contesté ; portraits pas ceux du Set 19.
