@@ -2,9 +2,9 @@
 // - Coquille (HTML/CSS/JS) et icônes : cache d'abord.
 // - Données (data/*.json) : réseau d'abord, cache en secours → une mise à jour des JSON
 //   est visible sans reconstruire l'appli ; hors ligne, la dernière version reste disponible.
-const VERSION = "tqc-v9";
+const VERSION = "tqc-v10";
 const SHELL = [
-  "./", "index.html", "css/app.css", "js/app.js", "js/engine.js", "js/ui.js", "js/store.js", "js/play.js",
+  "./", "index.html", "css/app.css", "js/app.js", "js/engine.js", "js/ui.js", "js/store.js", "js/play.js", "js/guide.js",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
 ];
 const DATA = ["data/manifest.json", "data/meta.json", "data/champions.json", "data/traits.json", "data/items.json", "data/augments.json", "data/comps.json"];

@@ -910,7 +910,114 @@ export function createEngine(db) {
     return { threat, label: THREATS[threat], moves: result, positions: pos, note: "Règle générale de placement, pas une donnée vérifiée du Set 19." };
   }
 
+  // =====================================================================================
+  // Guide : une étape par stage, 2 à 5 actions concrètes, sans rien demander d'autre que
+  // le résultat du round, les PV, les composants et les augments.
+  // =====================================================================================
+  const AUG_STAGES = ["2-1", "3-2", "4-2"];
+  function ecoAction(d, lvl) {
+    const k = d.keep;
+    const text = {
+      "LEVEL UP": `Monte niveau ${Math.min(lvl + 1, 10)}${k ? `, garde ${k} or` : ""}`,
+      "PUSH LEVEL 9": "Monte niveau 9",
+      "SAVE GOLD": k ? `N'actualise pas : garde ${k} or ou plus` : "N'actualise pas ce round",
+      ROLL: k ? `Actualise jusqu'à ${k} or` : "Actualise tout ton or pour stabiliser",
+      "SLOW ROLL": `Actualise seulement l'or au-dessus de ${k ?? 50}`,
+      STABILISE: `Actualise un peu pour stabiliser, garde ${k ?? 30} or`,
+    }[d.action] || d.action;
+    return { kind: "eco", action: d.action, text, why: d.why[0] || "" };
+  }
+
+  function guide(input = {}) {
+    const stage = input.stage || "2-1";
+    const s = stageNum(stage);
+    const idx = STAGES.indexOf(stage);
+    const ranked = scoreComps(input);
+    const chosen = input.compId ? comp(input.compId) : null;
+    const options = ranked.filter((r) => r.playable).slice(0, 2).map((r) => r.comp);
+    const c = chosen || options[0] || ranked[0].comp;
+    const avail = availability(input);
+    const lvl = input.level ?? defaultLevel(s, c.style);
+    const comps = input.components || [];
+
+    const ask = [];
+    if (s >= 2.5) ask.push("result", "hp");
+    if (AUG_STAGES.includes(stage)) ask.push("augment");
+    if (s < 4.1) ask.push("components");
+
+    const actions = [];
+    // 1. La compo : deux directions au début, une seule à partir de 3-5
+    if (!chosen) {
+      if (s < 3.5) actions.push({ kind: "comp", text: options.length > 1 ? `Va vers ${options[0].name} ou ${options[1].name}` : `Va vers ${c.name}`, comps: options.length ? options.map((o) => o.id) : [c.id] });
+      else actions.push({ kind: "choose", text: `Choisis ta compo maintenant : ${c.name}`, comps: options.length ? options.map((o) => o.id) : [c.id] });
+    }
+    // 2. Niveau et or
+    const d = rollLevel({ ...input, stage, style: c.style, compId: c.id, level: lvl });
+    actions.push(ecoAction(d, lvl));
+    // 3. Achats : ouverture avant le stage 4 (unités à 3★ d'abord en reroll), cibles de roll ensuite
+    const rolling = ["ROLL", "SLOW ROLL", "STABILISE"].includes(d.action) || s >= 4.1;
+    if (rolling) {
+      const r = rollPlan({ ...input, stage, compId: c.id, level: lvl });
+      if (r.targets.length) actions.push({ kind: "buy", text: "Achète en priorité", targets: r.targets, stop: r.stop.board });
+    } else {
+      const owned = starsMap(input);
+      const pool = c.style.startsWith("reroll") ? c.board.filter((id) => isStar3(c, id)) : [];
+      const ids = [...new Set([...pool, ...earlyBoard(c), ...boardAtLevel(c, Math.max(lvl + 1, 4), avail).units])]
+        .filter((id) => avail(id) && unit(id).cost <= (MAX_COST[lvl + 1] ?? 7) && (owned.get(id) || 0) < 2).slice(0, 4);
+      if (ids.length) actions.push({ kind: "buy", text: pool.length ? "Garde toutes les copies de" : "Achète et garde les paires de", targets: ids.map((id) => ({ id, have: owned.get(id) || 0, target: isStar3(c, id) ? 3 : 2, kind: owned.has(id) ? "upgrade" : "first" })) });
+    }
+    // 4. Objets : la prochaine recette utile avec les composants saisis
+    const craft = craftPlan(c, comps, input.items || [], avail).plan.find((p) => p.from === "craft");
+    if (craft) actions.push({ kind: "craft", text: `Fabrique ${craft.name}`, item: craft.name, recipe: craft.recipe, on: craft.on, for: craft.for });
+    else if (comps.length >= 2) {
+      // Pas d'objet idéal : le conseil « maintenant ou attendre » sur la première recette possible
+      let best = null;
+      for (let i = 0; i < comps.length && !best; i++) for (let j = i + 1; j < comps.length && !best; j++) {
+        const a = craftAdvice(comps[i], comps[j], { ...input, stage, compId: c.id });
+        if (a) best = a;
+      }
+      if (best && best.verdict === "maintenant") actions.push({ kind: "craft", text: `Fabrique ${best.item.name}`, item: best.item.name, recipe: best.recipe, on: best.holderNow, for: best.transfer ? best.finalHolder : null, why: best.reason, profile: best.profile });
+      else actions.push({ kind: "craft", text: "Garde tes composants pour l'instant", item: null, why: best?.reason || "" });
+    }
+    // 5. Déblocage à préparer bientôt : niveau atteint ou presque ; sans niveau, seulement avant le stage 4
+    const soon = (u) => (u.unlock.level ? u.unlock.level <= lvl + 2 : s < 4.1);
+    const lock = [...new Set([...coreUnits(c), ...c.board])].find((id) => !avail(id) && unit(id).unlock && soon(unit(id)));
+    if (lock) actions.push({ kind: "unlock", text: `Prépare le déblocage de ${unit(lock).name}`, unit: lock, cond: unit(lock).unlock.cond, tip: unit(lock).unlock.tip || null });
+    // 6. Série : quoi faire du résultat du round avant le stage 4
+    if (s >= 2.5 && s < 4.1 && input.state) {
+      actions.push({ kind: "streak", text: input.state === "win" ? "Tu gagnes : renforce ton plateau pour garder la série" : input.state === "lose" ? "Tu perds : garde ton or (intérêts), roule seulement si tes PV sont bas" : "Plateau stable : économise" });
+    }
+    return { stage, prev: STAGES[idx - 1] || null, next: STAGES[idx + 1] || null, comp: c, chosen: !!chosen, options, ask, actions, decision: d, level: lvl };
+  }
+
+  // Contesté : à quelle compo passer et comment, étape par étape. Rien au-delà de l'or connu.
+  function swapPlan(fromId, input = {}) {
+    const from = comp(fromId);
+    const inp = { ...input, contested: [...new Set([...(input.contested || []), fromId])] };
+    const r = bestPivot(fromId, inp);
+    const s = input.stage ? stageNum(input.stage) : 3.2;
+    const rule = `Change si un autre joueur a déjà ${unit(from.carry.u).name} en 2★ ou plusieurs copies. S'il ne prend qu'une unité secondaire, garde ta compo et remplace seulement cette unité.`;
+    if (!r.best) {
+      return { from, to: null, rule, stay: { decision: r.stabilize, later: r.later, intermediate: r.intermediate?.comp || null },
+        tips: ["Ne roule plus pour les 3★ des unités contestées : vise des 2★.", "Joue les unités que l'autre joueur ne prend pas pour tenir le round."] };
+    }
+    const p = r.best;
+    const PRIO = { carry: 0, tank: 1, carry2: 2, holder: 3 };
+    const rank = (id) => { const ro = roles(p.comp).find((x) => x.u === id); return ro ? PRIO[ro.role] : p.comp.board.includes(id) ? 4 : 5; };
+    const buy = [...p.toBuy].sort((a, b) => rank(a) - rank(b) || unit(b).cost - unit(a).cost);
+    // Carry et tank trop chers pour le niveau actuel : à acheter en montant
+    const later = roles(p.comp).filter((r) => r.role !== "holder" && !p.toBuy.includes(r.u) && !p.kept.includes(r.u)).map((r) => r.u);
+    const items = p.transfers.map((t) => ({ name: t.name, to: t.to, kind: t.kind }));
+    const when = s < 4.1
+      ? "Change en douceur : achète les nouvelles unités dans tes boutiques et garde ton plateau tant qu'il gagne. Bascule au 4-1."
+      : "Change ce round : achète ces unités en roulant (la première d'abord), puis vends les anciennes.";
+    return { from, to: p.comp, rule, when, keep: p.kept, sell: p.replaced, buy: buy.slice(0, 4), later, items, cost: p.goldMin, difficulty: p.difficulty,
+      unlocks: p.unlocksLeft.filter((id) => !p.kept.includes(id)), estimated: p.estimated, condition: r.condition, others: r.others.map((o) => o.comp),
+      itemsHow: "Vendre une unité renvoie ses objets sur ton banc : donne-les ensuite au nouveau porteur. Pour garder l'unité, utilise un retireur d'objets." };
+  }
+
   return {
+    guide, swapPlan,
     unit, item, comp, roles, coreUnits, isStar3, activeTraits, nonUniqueActive, boardAtLevel, earlyBoard, positions,
     scoreComps, itemFit, craftPlan, augmentProfile, augmentInfo, rollLevel, transition, pivots, componentDemand, wantedItems,
     COMPONENTS, availability, smeechRoute, holderFor, itemBreakdown, compareAugments, searchAugments, augmentPlan, augNames,

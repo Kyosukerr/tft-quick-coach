@@ -430,4 +430,44 @@ t("Contesté : jamais de pivot au-delà de l'or disponible (Ionic Spazz, 4-2, pl
   assert.ok(unknown.best && unknown.condition, "or inconnu : pivot donné sous condition");
 });
 
+t("Guide : chaque stage donne une action d'or/niveau et des achats, sans saisie", () => {
+  for (const stage of STAGES) {
+    const gd = E.guide({ stage });
+    assert.ok(gd.actions.some((a) => a.kind === "eco"), `${stage} : action or/niveau`);
+    assert.ok(gd.actions.some((a) => a.kind === "buy"), `${stage} : achats`);
+    assert.ok(gd.actions.length <= 6, `${stage} : au plus 6 actions`);
+    assert.equal(gd.next, STAGES[STAGES.indexOf(stage) + 1] || null);
+  }
+  const first = E.guide({ stage: "2-1" });
+  assert.deepEqual(first.ask, ["augment", "components"], "2-1 : composants et augment seulement");
+  assert.ok(first.actions[0].kind === "comp" && first.actions[0].comps.length === 2, "2-1 : deux directions");
+  assert.equal(E.guide({ stage: "3-5" }).actions[0].kind, "choose", "3-5 : choisir une compo");
+  assert.ok(!E.guide({ stage: "4-1", compId: "kda-kaisa" }).actions.some((a) => a.kind === "choose"), "compo choisie : plus de choix");
+});
+t("Guide : recette des composants saisis, porteur ou profil", () => {
+  const gd = E.guide({ stage: "3-5", compId: "foxtrot-ahri", components: ["Tear of the Goddess", "Chain Vest"] });
+  const craft = gd.actions.find((a) => a.kind === "craft");
+  assert.equal(craft.item, "Protector's Vow");
+  assert.equal(craft.on, "leona");
+  const ap = E.guide({ stage: "2-5", state: "lose", hp: 30, components: ["Needlessly Large Rod", "Tear of the Goddess"] }).actions.find((a) => a.kind === "craft");
+  assert.ok(ap.item && (ap.on || ap.profile), "sans objet idéal : recette et porteur ou profil");
+});
+t("Guide : pas de déblocage déjà manqué (Seraphine après le stage 2)", () => {
+  assert.ok(!E.guide({ stage: "4-1", compId: "kda-reroll" }).actions.some((a) => a.kind === "unlock" && a.unit === "seraphine"));
+  assert.ok(E.guide({ stage: "2-1", compId: "kda-reroll" }).actions.some((a) => a.kind === "unlock" && a.unit === "seraphine"));
+});
+t("Contesté : plan de changement complet et dans l'or connu", () => {
+  const p = E.swapPlan("jhin-flex", { stage: "4-1", gold: 30 });
+  assert.ok(p.to && p.to.id !== "jhin-flex");
+  assert.ok(p.keep.length && p.sell.length && p.buy.length, "garder, vendre, acheter");
+  assert.ok(p.cost <= 30, "coût dans l'or");
+  assert.ok(p.items.some((i) => i.to), "au moins un objet redonné");
+  assert.match(p.itemsHow, /banc/);
+  assert.match(p.when, /ce round/);
+  const early = E.swapPlan("jhin-flex", { stage: "3-2" });
+  assert.match(early.when, /douceur/);
+  const broke = E.swapPlan("foxtrot-ahri", { stage: "4-2", gold: 5 });
+  assert.ok(!broke.to && broke.stay.decision && broke.tips.length, "sans or : rester et stabiliser");
+});
+
 console.log(`\n${n} tests OK`);

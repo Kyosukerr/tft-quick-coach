@@ -320,5 +320,5 @@ export function makePlay(ctx) {
     return true;
   }
 
-  return { viewPlay, handle };
+  return { viewPlay, handle, partSheet };
 }

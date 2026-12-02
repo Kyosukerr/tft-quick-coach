@@ -2,12 +2,13 @@ import { createEngine, DIRECTIONS, STAGES, STYLES } from "./engine.js";
 import { makeUi, esc, starsTxt } from "./ui.js";
 import { store, newGame } from "./store.js";
 import { makePlay } from "./play.js";
+import { makeGuide } from "./guide.js";
 
 const $app = document.getElementById("app");
 const DATA_FILES = ["meta", "champions", "traits", "items", "augments", "comps"];
 let db, E, U;
 const view = { compLevel: {}, augQuery: "", pivotFrom: null, returnTo: {}, scroll: {}, restore: false };
-const PARENT = { comp: "#/comps", aug: "#/plus", pivot: "#/coach", coach: "#/play" };
+const PARENT = { comp: "#/comps", aug: "#/plus", pivot: "#/coach", coach: "#/play", outils: "#/play" };
 const dataState = { source: "network", offlineReady: false, error: null };
 const SNAPSHOT_KEY = "tqc:data-snapshot";
 
@@ -684,6 +685,11 @@ const play = makePlay({
   // Statut des données sur l'écran En partie (seulement s'il n'est pas « à jour »)
   offlineBadge: () => (dataState.source === "network" && navigator.onLine ? "" : `${dataBadge()} `),
 });
+// Écran Partie par défaut : le guide étape par étape ; l'ancien écran reste dans « Outils »
+const guide = makeGuide({
+  E: () => E, U: () => U, db: () => db, G, store, view, save, play,
+  inputFromGame, toast: (m) => toast(m), rerender: () => rerender(),
+});
 
 // Mesure du temps de conseil (Plus › Données › Mesure) : ouverture → conseil, et toucher → conseil
 const MEASURE_KEY = "tqc:measures";
@@ -732,7 +738,8 @@ function render({ keepScroll = false } = {}) {
   else if (name === "unlocks") html = viewUnlocks();
   else if (name === "plus") html = viewPlus();
   else if (name === "flex") html = viewFlex();
-  else html = play.viewPlay();
+  else if (name === "outils") html = play.viewPlay();
+  else html = guide.viewGuide();
   // Garder le focus clavier sur le même bouton après une mise à jour
   const f = document.activeElement;
   const focusKey = !fresh && f && $app.contains(f) && f.dataset ? ["act", "v", "f", "i", "input"].map((k) => f.dataset[k] != null ? `[data-${k}="${CSS.escape(f.dataset[k])}"]` : "").join("") : "";
@@ -747,7 +754,7 @@ function render({ keepScroll = false } = {}) {
     } else $app.innerHTML = `<div class="view">${html}</div>`;
   } else $app.innerHTML = `<div class="view${fresh ? " fade" : ""}">${html}</div>`;
   if (focusKey && !$app.contains(document.activeElement)) $app.querySelector(focusKey)?.focus({ preventScroll: true });
-  const tab = { comp: "comps", aug: "plus", pivot: "play", coach: "play" }[name] || name;
+  const tab = { comp: "comps", aug: "plus", pivot: "play", coach: "play", outils: "play" }[name] || name;
   document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("on", a.dataset.tab === tab));
   if (keepScroll) window.scrollTo(0, y);
   else if (view.restore) { window.scrollTo(0, view.scroll[location.hash || "#/play"] || 0); view.restore = false; }
@@ -771,7 +778,7 @@ $app.addEventListener("click", async (ev) => {
   if (!el) return;
   const { act, v, f } = el.dataset;
   const t0 = performance.now();
-  if (play.handle(act, el)) { if (act === "ptool" || act === "pcraft" || act === "pstage") measureAfterPaint(act, t0); return; }
+  if (guide.handle(act, el)) { if (act === "ptool" || act === "pcraft" || act === "pstage") measureAfterPaint(act, t0); return; }
   if (["dir", "comp+", "comp-", "item", "set", "champ", "contest", "pick", "unlock", "reset-flex"].includes(act)) store.pushUndo();
   const g = G();
   switch (act) {

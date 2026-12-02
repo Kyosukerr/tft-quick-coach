@@ -13,7 +13,7 @@ function write(k, v) {
 export const newGame = () => ({
   dirs: [], components: [], items: [], champs: [], augments: [], contested: [],
   stage: null, level: null, hp: null, gold: null, state: null, style: null, compId: null, unlocked: [],
-  tool: "roll", done: [], stale: false,
+  tool: "roll", done: [], stale: false, gdone: [],
 });
 
 // Ancienne partie : un seul augment (« augment ») → liste « augments »

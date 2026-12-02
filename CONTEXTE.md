@@ -1,5 +1,14 @@
 # Passation — TFT Quick Coach
 
+## État de reprise — 02/12/2026 (soir), Claude Code (Opus 5.5) : écran Guide et portraits du Set 19
+
+- **Retour utilisateur** : l'écran Partie (4 outils) ne guide pas, trop de saisie, conseils vagues, aucune aide quand on est contesté ; portraits pas ceux du Set 19.
+- **Portraits** : `tools/set19_portraits.py` remplace les 94 `assets/champions/*.png` par les images du Set 19 de tft.ninja (WebP converti en PNG avec `sips`). CommunityDragon n'a toujours pas le Set 19 (latest et PBE au Set 18).
+- **Moteur** : `guide(input)` (par stage : questions `ask`, 2 à 6 actions : compo, or/niveau, achats, recette, déblocage proche, série) et `swapPlan(fromId, input)` (garder, vendre, acheter dans l'ordre, carry/tank à prendre en montant, objets à redonner, quand, déblocages ; sinon rester et stabiliser). 4 nouveaux tests : `npm test` 55/55.
+- **Écran** : `js/guide.js` est le nouvel écran `#/play` (stage ◂ ▸, Gagné/Perdu, PV, composants, augment, liste « À faire maintenant » cochable, bouton « On me prend mes unités », Suivant). L'ancien écran est sur `#/outils`. Fenêtres compo, augments et plateau réutilisées depuis `play.js` (`partSheet` exporté). Champ `gdone` ajouté à la partie. Service Worker `tqc-v10` (+ `js/guide.js`).
+- **Non vérifié dans le navigateur** : le serveur local a été refusé par le mode auto. Rendu vérifié dans Node (5 situations, aucune valeur manquante) et captures statiques à 390 px. Clics, fenêtres, navigation `#/outils` et `tests/ui_smoke.mjs` restent à tester.
+
+
 ## État de reprise — 02/12/2026 (suite), Claude Code (Opus 5.5) : rangs du classement TFT Academy du 2/12
 
 - **Source** : https://tftacademy.com/tierlist/comps/set19, mise à jour le 2/12 mais encore libellée « Patch 18.7 » (le 19.1 n'est pas confirmé). Le classement ne montre que des icônes ; 4 fiches lues (Foxtrot Ahri, Goth Baddie, Beach Beats identiques à nos données ; AD Juggs (Vayne) nouvelle).
