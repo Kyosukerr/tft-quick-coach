@@ -63,6 +63,7 @@
   "board": ["bard", "galio", "swain", "mel", "alistar", "aurora", "locke", "pyke", "rell"],
   "summons": ["Idole infernale (Rock)"],
   "early": [{"u": "gnar"}, {"u": "olaf"}, {"u": "annie"}, {"u": "karthus"}],
+  "levels": {"4": ["gnar", "olaf", "annie", "karthus"], "5": ["gnar", "olaf", "annie", "karthus", "bard"], "6": ["gnar", "olaf", "karthus", "bard", "galio", "swain"], "7": ["jax", "amumu", "bard", "galio", "ksante", "swain", "mel"]},
   "flex": ["jax", "ksante", "amumu"],
   "itemPrio": ["Jeweled Gauntlet", "Spear of Shojin", "Protector's Vow", "Void Staff"],
   "augments": ["Promised Protection", "Cybernetic Uplink", "Glass Cannon II", "Buried Treasures III", "Commerce Core", "Wand Overflow", "Pandora's Items II+"],

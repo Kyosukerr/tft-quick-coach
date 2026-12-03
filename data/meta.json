@@ -59,13 +59,18 @@
    "date": "2026-11-25"
   }
  ],
- "dataVersion": "19.1-2026-12-03",
+ "dataVersion": "19.1-2026-12-03b",
  "lockedCount": {
   "official": 32,
   "contested": 4,
   "note": "Riot (17/11) annonce 32 champions à débloquer ; Nasus, Renata Glasc, Galio et Syndra sont listés à débloquer par tft.ninja (PBE 23/11) seulement."
  },
  "history": [
+  {
+   "dataVersion": "19.1-2026-12-03b",
+   "date": "2026-12-03",
+   "changes": "Swiftstriker Mel : plateaux des niveaux 4 à 7 repris de TFT Academy (champ levels)."
+  },
   {
    "dataVersion": "19.1-2026-12-03",
    "date": "2026-12-03",

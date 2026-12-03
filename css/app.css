@@ -409,3 +409,16 @@ select, input[type=number] { background: var(--card2); color: var(--text); borde
 .g-sh { position: absolute; top: -6px; right: -4px; font-size: 10px; font-weight: 800; padding: 1px 4px; border-radius: 99px; background: var(--gold); color: #1a1406; }
 .g-more { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 40px; background: none; border: 0; color: var(--text); font-size: 14px; text-align: left; padding: 0; }
 .g-card .board { --hex: min(10.2vw, 58px); }
+.g-path { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; }
+.g-pst { position: relative; display: flex; flex-direction: column; align-items: center; padding: 4px 0 5px; border-radius: 9px; background: var(--card); border: 1px solid var(--line); color: var(--muted); font-size: 10.5px; line-height: 1.2; }
+.g-pst b { font-size: 16px; color: var(--text); }
+.g-pst i { font-style: normal; font-size: 9px; font-weight: 800; color: var(--bad); text-transform: uppercase; }
+.g-pst.roll { border-color: var(--bad); }
+.g-pst.on { background: var(--violet-bg); border: 1.5px solid var(--violet); color: var(--text); }
+.g-now { font-size: 10px; padding: 1px 6px; border-radius: 99px; background: var(--good); color: #062014; letter-spacing: .04em; vertical-align: 1px; }
+.guide .lvl-tabs { margin-bottom: 4px; }
+.g-role { display: flex; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); }
+.g-role:first-of-type { border-top: 0; }
+.g-its { display: flex; gap: 3px; }
+.g-tip { font-size: 14.5px; line-height: 1.4; }
+.g-opt .g-k { margin-top: 1px; }

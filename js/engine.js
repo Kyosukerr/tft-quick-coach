@@ -10,6 +10,17 @@ export const STYLES = {
   fast8: { label: "Fast 8", rollLevel: 8, rollFrom: 4.2 },
   fast9: { label: "Fast 9", rollLevel: 9, rollFrom: 5.1 },
 };
+// Parcours de niveaux habituel par style : niveau visé à chaque stage de STAGES (après l'achat d'XP).
+// Règle générale des guides (fast 8 : 6 en 3-2, 8 en 4-2), pas une donnée propre à chaque compo.
+export const LEVEL_PATH = {
+  reroll1: [3, 4, 5, 5, 6, 7, 7, 8, 8],
+  reroll2: [3, 4, 5, 6, 6, 7, 8, 8, 8],
+  reroll3: [4, 5, 6, 6, 7, 7, 8, 8, 9],
+  fast8: [4, 5, 6, 7, 7, 8, 8, 8, 9],
+  fast9: [4, 5, 6, 7, 7, 8, 8, 9, 9],
+};
+// Premier stage du parcours où la compo roule (niveau de roll atteint, stage de roll passé)
+export const rollStage = (style) => STAGES.find((st, i) => LEVEL_PATH[style][i] >= STYLES[style].rollLevel && stageNum(st) >= STYLES[style].rollFrom);
 export const DIRECTIONS = [
   { id: "AD", label: "AD" }, { id: "AP", label: "AP" }, { id: "AS", label: "Vitesse d'att." },
   { id: "BRUISER", label: "Bruiser" }, { id: "MIX", label: "Items mixtes" }, { id: "REROLL", label: "Reroll" },
@@ -111,6 +122,9 @@ export function createEngine(db) {
   // avail : fonction de disponibilité (par défaut : guide théorique, tout est disponible).
   function boardAtLevel(c, level, avail = ALL) {
     const final = c.board;
+    // Plateau donné par le guide pour ce niveau (champ « levels ») : prioritaire s'il est jouable
+    const given = c.levels?.[level];
+    if (given && given.every((id) => avail(id))) return { units: given, temp: given.filter((id) => !final.includes(id)), given: true };
     if (avail !== ALL && final.some((id) => !avail(id))) {
       // Smeech verrouillé : plateau de quête vérifié (8 traits non uniques) s'il existe
       if (level >= 9 && final.includes("smeech") && !avail("smeech")) {
@@ -937,7 +951,12 @@ export function createEngine(db) {
     const options = ranked.filter((r) => r.playable).slice(0, 3).map((r) => r.comp);
     const c = chosen || options[0] || ranked[0].comp;
     const avail = availability(input);
-    const lvl = input.level ?? defaultLevel(s, c.style);
+    // Niveau : saisi, sinon le parcours du style (niveau d'arrivée = celui visé au stage précédent)
+    const path = LEVEL_PATH[c.style];
+    const onPath = input.level == null && idx >= 0;
+    const target = onPath ? path[idx] : null;
+    const arrive = onPath ? (idx ? path[idx - 1] : 3) : null;
+    const lvl = input.level ?? target ?? defaultLevel(s, c.style);
     const comps = input.components || [];
 
     const ask = [];
@@ -953,9 +972,15 @@ export function createEngine(db) {
     }
     // 2. Niveau et or
     const d = rollLevel({ ...input, stage, style: c.style, compId: c.id, level: lvl });
-    actions.push(ecoAction(d, lvl));
+    const isRollStage = onPath && stage === rollStage(c.style);
+    if (onPath && (target > arrive || isRollStage)) {
+      const up = target > arrive ? `Monte niveau ${target}` : "";
+      const roll = isRollStage ? (c.style.startsWith("reroll") ? "actualise pour tes 3★" : "actualise jusqu'à tes 2★") : "";
+      actions.push({ kind: "eco", action: isRollStage ? "ROLL" : "LEVEL UP", text: [up, roll].filter(Boolean).join(" et ").replace(/^a/, (m) => (up ? m : "A")),
+        why: isRollStage ? `C'est le moment de rouler pour ${c.name} : niveau ${STYLES[c.style].rollLevel}, puis économise de nouveau.` : `Rythme ${STYLES[c.style].label} : niveau ${target} en ${stage}.` });
+    } else actions.push(ecoAction(d, lvl));
     // 3. Achats : ouverture avant le stage 4 (unités à 3★ d'abord en reroll), cibles de roll ensuite
-    const rolling = ["ROLL", "SLOW ROLL", "STABILISE"].includes(d.action) || s >= 4.1;
+    const rolling = isRollStage || ["ROLL", "SLOW ROLL", "STABILISE"].includes(d.action) || s >= 4.1;
     if (rolling) {
       const r = rollPlan({ ...input, stage, compId: c.id, level: lvl });
       if (r.targets.length) actions.push({ kind: "buy", text: "Achète en priorité", targets: r.targets, stop: r.stop.board });
@@ -980,7 +1005,9 @@ export function createEngine(db) {
       else actions.push({ kind: "craft", text: "Garde tes composants pour l'instant", item: null, why: best?.reason || "" });
     }
     // 5. Déblocage à préparer bientôt : niveau atteint ou presque ; sans niveau, seulement avant le stage 4
-    const soon = (u) => (u.unlock.level ? u.unlock.level <= lvl + 2 : s < 4.1);
+    // « avant le carrousel du stage N » : trop tard à partir du N-4
+    const late = (u) => { const m = /avant .*stage (\d)/.exec(u.unlock.cond); return m && s >= Number(m[1]) + 0.4; };
+    const soon = (u) => !late(u) && (u.unlock.level ? u.unlock.level <= lvl + 2 : s < 4.1);
     const lock = [...new Set([...coreUnits(c), ...c.board])].find((id) => !avail(id) && unit(id).unlock && soon(unit(id)));
     if (lock) actions.push({ kind: "unlock", text: `Prépare le déblocage de ${unit(lock).name}`, unit: lock, cond: unit(lock).unlock.cond, tip: unit(lock).unlock.tip || null });
     // 6. Série : quoi faire du résultat du round avant le stage 4
@@ -988,6 +1015,7 @@ export function createEngine(db) {
       actions.push({ kind: "streak", text: input.state === "win" ? "Tu gagnes : renforce ton plateau pour garder la série" : input.state === "lose" ? "Tu perds : garde ton or (intérêts), roule seulement si tes PV sont bas" : "Plateau stable : économise" });
     }
     return { stage, prev: STAGES[idx - 1] || null, next: STAGES[idx + 1] || null, comp: c, chosen: !!chosen, options, ask, actions, decision: d, level: lvl,
+      path: STAGES.map((st, i) => ({ stage: st, level: path[i], roll: st === rollStage(c.style) })),
       shop: shopList(chosen ? [c] : options.length ? options : [c], lvl, avail, rolling) };
   }
 

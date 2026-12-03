@@ -1,9 +1,10 @@
-// Écran « Guide » : la partie étape par étape, sans saisie obligatoire. À chaque stage : les compos
-// encore ouvertes, les unités à prendre en boutique (par coût), le plateau du niveau, l'or et les objets.
-// Composants, augments et PV sont facultatifs (« Affiner »). « On me prend mes unités » ouvre le plan
+// Écran « Guide » : la fiche de la compo choisie, qui avance avec la partie. Au début : choisir la
+// compo. Ensuite, à chaque stage : rythme de niveaux, quoi faire ce round, plateau du niveau actuel
+// (autres niveaux en un geste), objets et conseil du stage. Composants, augments et PV : facultatifs. « On me prend mes unités » ouvre le plan
 // de changement de compo (garder, vendre, acheter, objets, quand).
 // Les fenêtres compo, augments et plateau sont celles de l'écran Partie (play.js).
 import { esc, starsTxt } from "./ui.js";
+import { STYLES } from "./engine.js";
 
 const RESULTS = [["win", "Gagné"], ["lose", "Perdu"]];
 const HP = [["bas", 25], ["moyen", 50], ["haut", 80]];
@@ -59,34 +60,63 @@ export function makeGuide(ctx) {
     return parts.join(", ");
   }
 
-  // --- Compos encore ouvertes (une touche pour en choisir une) --------------------------
-  function partOpen(gd) {
-    if (gd.chosen) return `<div data-part="gopen"></div>`;
-    const a = gd.actions.find((x) => x.kind === "comp" || x.kind === "choose");
-    const ids = a ? a.comps : [gd.comp.id];
-    return `<div data-part="gopen" class="g-card"><div class="g-title">${a?.kind === "choose" ? "Choisis ta compo" : "Compos ouvertes"}</div>
-      <div class="g-why" style="margin:0 0 6px">${a?.kind === "choose" ? "Prends celle dont tu as le plus d'unités et d'objets." : "Pas besoin de choisir : prends les unités ci-dessous. Touche une compo quand tu es sûr (au plus tard 4-1)."}</div>
-      ${ids.map((id) => { const c = E().comp(id); return `<button class="g-opt" data-act="gplay" data-v="${id}">${U().portrait(c.carry.u, { size: "sm" })}<span class="grow"><b>${esc(c.name)}</b></span><span class="badge tier-${c.tier}">${c.tier}</span><span class="dim">Je joue ›</span></button>`; }).join("")}</div>`;
+  // --- Choix de la compo (début de partie) ----------------------------------------------
+  function partPick(gd) {
+    const ORDER = { S: 0, A: 1, B: 2, C: 3 };
+    const top = gd.options.map((c) => c.id);
+    const rest = [...db().comps].filter((c) => !top.includes(c.id)).sort((x, y) => ORDER[x.tier] - ORDER[y.tier]);
+    const row = (c) => `<button class="g-opt" data-act="gplay" data-v="${c.id}">${U().portrait(c.carry.u, { size: "sm" })}<span class="grow"><b>${esc(c.name)}</b><span class="g-k">${esc(STYLES[c.style].label)} · ${esc(c.diff)}</span></span><span class="badge tier-${c.tier}">${c.tier}</span></button>`;
+    return `<div data-part="gpick" class="g-card"><div class="g-title">Quelle compo tu joues ?</div>
+      <div class="g-why" style="margin:0 0 4px">Choisis-la au début de la partie. Tu pourras changer (bouton compo en haut ou « On me prend mes unités »).</div>
+      <div class="g-lab">Conseillées${G().components.length || G().augments.length ? " avec tes objets et augments" : " (rang TFT Academy et facilité du début)"}</div>
+      ${gd.options.map(row).join("")}
+      <div class="g-lab" style="margin-top:10px">Toutes les compos</div>
+      ${rest.map(row).join("")}</div>`;
   }
 
-  // --- Boutique : quoi prendre si ça apparaît -------------------------------------------
-  function partShop(gd) {
-    const multi = !gd.chosen && new Set(gd.shop.flatMap((e) => e.comps)).size > 1;
-    const owned = new Map(G().champs.map((c) => [c.id, c.stars]));
-    const costs = [...new Set(gd.shop.map((e) => e.cost))].sort((a, b) => a - b);
-    const cell = (e) => `<span class="g-s${multi && e.comps.length > 1 ? " shared" : ""}${e.role === "carry" || e.role === "tank" ? " key" : ""}">${U().portrait(e.id, { size: "sm", stars: owned.get(e.id) || 0 })}<span class="g-sn">${name(e.id)}</span>${e.target > 1 ? `<span class="g-st">${starsTxt(e.target)}</span>` : ""}${multi && e.comps.length > 1 ? `<span class="g-sh">⇄${e.comps.length}</span>` : ""}</span>`;
-    return `<div data-part="gshop" class="g-card"><div class="g-title">En boutique, prends si tu vois</div>
-      ${costs.map((k) => `<div class="g-cost"><span class="g-cl c${k}">${k}</span><div class="g-sl">${gd.shop.filter((e) => e.cost === k).map(cell).join("")}</div></div>`).join("")}
-      <div class="g-why">${multi ? "⇄ : sert à plusieurs compos, prends-la sans hésiter. " : ""}★★ / ★★★ : garde les copies pour l'améliorer. Rien de tout ça ? Garde les paires de n'importe quelle unité et n'actualise pas.</div></div>`;
+  // --- Rythme de niveaux : où tu en es, quand rouler ----------------------------------
+  function partPath(gd) {
+    return `<div data-part="gpath" class="g-path" role="list">${gd.path.map((p) => `<button role="listitem" class="g-pst${p.stage === gd.stage ? " on" : ""}${p.roll ? " roll" : ""}" data-act="gstage" data-v="${p.stage}"><span>${p.stage}</span><b>${p.level}</b>${p.roll ? "<i>roll</i>" : ""}</button>`).join("")}</div>`;
   }
 
-  // --- Plateau du niveau actuel ---------------------------------------------------------
+  // --- Plateau : niveau actuel par défaut, autres niveaux en un geste ----------------------
+  function boardKey(c, k) {
+    if (k === "early") return { units: E().earlyBoard(c), temp: E().earlyBoard(c).filter((id) => !c.board.includes(id)) };
+    return E().boardAtLevel(c, k, E().availability(input()));
+  }
   function partBoard(gd) {
-    const lvl = Math.max(gd.level, 4);
-    const b = E().boardAtLevel(gd.comp, lvl, E().availability(input()));
-    return `<div data-part="gboard" class="g-card"><div class="g-title">Plateau niv. ${lvl} · ${esc(gd.comp.name)}</div>
-      ${U().board(gd.comp, b.units, { level: lvl, temp: b.temp, stars: Object.fromEntries(G().champs.map((x) => [x.id, x.stars])) })}
-      ${b.temp.length ? `<div class="g-why">Unités en pointillé : provisoires, remplace-les dès que tu as mieux.</div>` : ""}</div>`;
+    const c = gd.comp;
+    const max = c.board.length >= 9 ? 9 : 8;
+    const keys = ["early", ...[4, 5, 6, 7, 8, 9].filter((k) => k <= max)];
+    const cur = Math.min(Math.max(gd.level, 4), max);
+    const key = view.glvl != null && keys.includes(view.glvl) ? view.glvl : cur;
+    const b = boardKey(c, key);
+    const i = keys.indexOf(key);
+    const prev = i > 0 ? boardKey(c, keys[i - 1]).units : [];
+    const added = key === "early" ? [] : b.units.filter((id) => !prev.includes(id));
+    const lvl = key === "early" ? 4 : key;
+    return `<div data-part="gboard" class="g-card"><div class="g-title">Plateau ${key === "early" ? "d'ouverture" : `niveau ${key}`}${key === cur ? ' <span class="g-now">maintenant</span>' : ""}</div>
+      <div class="lvl-tabs">${keys.map((k) => `<button class="${k === key ? "on" : ""}" data-act="glvl" data-v="${k}">${k === "early" ? "Early" : `Niv. ${k}`}</button>`).join("")}</div>
+      ${U().board(c, b.units, { level: lvl, temp: b.temp, stars: Object.fromEntries(G().champs.map((x) => [x.id, x.stars])) })}
+      ${added.length && prev.length ? `<div class="g-lab">Nouveau à ce niveau</div>${units(added)}` : ""}
+      ${b.temp.length ? `<div class="g-why">Unités transparentes : provisoires, remplace-les dès que tu as mieux.</div>` : ""}</div>`;
+  }
+
+  // --- Objets de la compo -------------------------------------------------------------
+  function partItems(gd) {
+    const c = gd.comp;
+    const rows = E().roles(c).filter((r) => r.items.length).map((r) => `<div class="g-role">${U().portrait(r.u, { size: "sm" })}<span class="grow"><span class="g-k">${esc(r.label)}</span><b>${name(r.u)}</b></span><span class="g-its">${r.items.map((n) => U().itemIco(n)).join("")}</span></div>`).join("");
+    return `<div data-part="gitems" class="g-card"><div class="g-title">Objets</div>${rows}
+      ${c.itemPrio?.length ? `<div class="g-why">À fabriquer d'abord : ${c.itemPrio.map((n) => esc(E().item(n)?.fr || n)).join(" › ")}</div>` : ""}</div>`;
+  }
+
+  // --- Conseil du guide pour ce stage -------------------------------------------------
+  function partTips(gd) {
+    const t = gd.comp.tips || {};
+    const s = Number(gd.stage[0]);
+    const tip = s <= 2 ? t.s2 : s === 3 ? t.s3 : t.s4;
+    if (!tip && !t.pos) return `<div data-part="gtips"></div>`;
+    return `<div data-part="gtips" class="g-card"><div class="g-title">Conseil du stage ${s}</div>${tip ? `<div class="g-tip">${esc(tip)}</div>` : ""}${t.pos && s >= 4 ? `<div class="g-why">Placement : ${esc(t.pos)}</div>` : ""}</div>`;
   }
 
   // --- Actions à faire maintenant ---------------------------------------------------------
@@ -99,7 +129,7 @@ export function makeGuide(ctx) {
         return a.why ? `<div class="g-why">${esc(a.why)}</div>` : "";
       case "buy": {
         const owned = new Map(g.champs.map((c) => [c.id, c.stars]));
-        return `<div class="g-buy">${a.targets.map((t) => { const have = owned.get(t.id) || 0; const ok = have >= t.target; return `<div class="g-tgt">${U().portrait(t.id, { size: "sm", stars: have })}<span class="grow"><b>${name(t.id)}</b> <span class="dim">${t.target > 1 ? `→ ${starsTxt(t.target)}` : "1re copie"}</span></span><button class="done-btn ${ok ? "on" : ""}" data-act="ghave" data-v="${t.id}" data-t="${t.target}">${ok ? "✓ fait" : "fait"}</button></div>`; }).join("")}</div>${a.stop ? `<div class="g-why">${esc(a.stop)}</div>` : ""}`;
+        return `<div class="g-sl" style="margin-top:6px">${a.targets.map((t) => `<span class="g-s${t.target > 1 ? " key" : ""}">${U().portrait(t.id, { size: "sm", stars: owned.get(t.id) || 0 })}<span class="g-sn">${name(t.id)}</span>${t.target > 1 ? `<span class="g-st">${starsTxt(t.target)}</span>` : ""}</span>`).join("")}</div>${a.stop ? `<div class="g-why">${esc(a.stop)}</div>` : ""}`;
       }
       case "craft":
         if (!a.item) return a.why ? `<div class="g-why">${esc(a.why)}</div>` : "";
@@ -110,11 +140,11 @@ export function makeGuide(ctx) {
     }
   }
   function partActions(gd) {
-    const list = gd.actions.filter((a) => !["comp", "choose", "buy"].includes(a.kind)).map((a) => {
+    const list = gd.actions.filter((a) => !["comp", "choose"].includes(a.kind)).map((a) => {
       const cls = a.kind === "eco" ? ` eco-${ECO_CLS[a.action] || "save"}` : "";
       return `<li class="g-act${cls}"><div class="grow"><div class="g-text">${esc(a.text)}</div>${actionBody(a)}</div></li>`;
     }).join("");
-    return `<div data-part="gact" class="g-card"><div class="g-title">Or et objets</div><ol class="g-list">${list}</ol></div>`;
+    return `<div data-part="gact" class="g-card"><div class="g-title">Ce round</div><ol class="g-list">${list}</ol></div>`;
   }
 
   function partBottom(gd) {
@@ -164,7 +194,8 @@ export function makeGuide(ctx) {
 
   function viewGuide() {
     const gd = E().guide(input());
-    return `<div class="play guide">${partTop(gd)}${partOpen(gd)}${partShop(gd)}${partActions(gd)}${partBoard(gd)}${partAsk(gd)}${partBottom(gd)}${partSheet()}</div>`;
+    if (!gd.chosen) return `<div class="play guide">${partPick(gd)}${partAsk(gd)}${partSheet()}</div>`;
+    return `<div class="play guide">${partTop(gd)}${partPath(gd)}${partActions(gd)}${partBoard(gd)}${partItems(gd)}${partTips(gd)}${partAsk(gd)}${partBottom(gd)}${partSheet()}</div>`;
   }
 
   // --- Actions ---------------------------------------------------------------------------
@@ -172,19 +203,13 @@ export function makeGuide(ctx) {
   function handle(act, el) {
     const v = el.dataset.v;
     switch (act) {
-      case "gstage": if (!v) return true; mutate((g) => { g.stage = v; g.state = null; g.level = null; g.done = []; g.stale = false; }); window.scrollTo(0, 0); break;
+      case "gstage": if (!v) return true; view.glvl = null; mutate((g) => { g.stage = v; g.state = null; g.level = null; g.done = []; g.stale = false; }); window.scrollTo(0, 0); break;
       case "gresult": mutate((g) => { g.state = g.state === v ? null : v; }); break;
       case "gcomp": mutate((g) => { g.components = [...g.components, v]; }); break;
       case "gmore": view.gmore = !view.gmore; break;
+      case "glvl": view.glvl = v === "early" ? "early" : Number(v); break;
       case "gcomp-clear": mutate((g) => { g.components = []; }); break;
-      case "gdone": mutate((g) => { const s = new Set(g.gdone || []); if (s.has(v)) s.delete(v); else s.add(v); g.gdone = [...s]; }); break;
-      case "ghave": mutate((g) => {
-        const target = Number(el.dataset.t) || 1;
-        const i = g.champs.findIndex((c) => c.id === v);
-        if (i < 0) g.champs.push({ id: v, stars: target });
-        else g.champs[i].stars = g.champs[i].stars >= target ? Math.max(1, target - 1) : target;
-      }); break;
-      case "gplay": mutate((g) => { g.compId = v; g.style = null; g.done = []; }); ctx.toast(`${E().comp(v).name} est ta compo · ↶ pour annuler`); break;
+      case "gplay": view.glvl = null; window.scrollTo(0, 0); mutate((g) => { g.compId = v; g.style = null; g.done = []; }); ctx.toast(`${E().comp(v).name} est ta compo · ↶ pour annuler`); break;
       case "gswap": mutate((g) => { g.contested = [...new Set([...(g.contested || []), el.dataset.from])]; g.compId = v; g.style = null; g.done = []; }); view.sheet = null; ctx.toast(`Tu joues ${E().comp(v).name} · ↶ pour annuler`); break;
       default: return play.handle(act, el);
     }

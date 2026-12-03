@@ -457,6 +457,15 @@ t("Guide : boutique sans saisie, unités communes devant, coût du niveau", () =
   assert.ok(one.shop.every((e) => e.comps.length === 1 && e.comps[0] === "kda-reroll"), "compo choisie : ses unités seulement");
   assert.ok(one.shop.some((e) => e.target === 3), "reroll : cibles 3★");
 });
+t("Guide : rythme de niveaux du style et plateaux donnés par le guide", () => {
+  const lv = STAGES.map((st) => E.guide({ stage: st, compId: "backstage-access" }).level);
+  assert.deepEqual(lv.slice(0, 6), [4, 5, 6, 7, 7, 8], "fast 8 : 6 en 3-2, 8 en 4-2");
+  const roll = E.guide({ stage: "4-2", compId: "backstage-access" });
+  assert.equal(roll.actions.find((a) => a.kind === "eco").action, "ROLL", "fast 8 : roule en 4-2");
+  assert.ok(roll.path.find((p) => p.stage === "4-2").roll);
+  const six = E.boardAtLevel(E.comp("backstage-access"), 6);
+  assert.ok(six.given && six.units.includes("gnar") && !six.units.includes("mel"), "niveau 6 : plateau du guide");
+});
 t("Guide : recette des composants saisis, porteur ou profil", () => {
   const gd = E.guide({ stage: "3-5", compId: "foxtrot-ahri", components: ["Tear of the Goddess", "Chain Vest"] });
   const craft = gd.actions.find((a) => a.kind === "craft");
@@ -467,6 +476,7 @@ t("Guide : recette des composants saisis, porteur ou profil", () => {
 });
 t("Guide : pas de déblocage déjà manqué (Seraphine après le stage 2)", () => {
   assert.ok(!E.guide({ stage: "4-1", compId: "kda-reroll" }).actions.some((a) => a.kind === "unlock" && a.unit === "seraphine"));
+  assert.ok(!E.guide({ stage: "3-2", compId: "kda-reroll" }).actions.some((a) => a.kind === "unlock" && a.unit === "seraphine"), "après le carrousel du stage 2");
   assert.ok(E.guide({ stage: "2-1", compId: "kda-reroll" }).actions.some((a) => a.kind === "unlock" && a.unit === "seraphine"));
 });
 t("Contesté : plan de changement complet et dans l'or connu", () => {

@@ -1,5 +1,15 @@
 # Passation — TFT Quick Coach
 
+## État de reprise — 03/12/2026 (suite), Claude Code (Opus 5.5) : Guide = fiche compo qui avance
+
+- **Retour de Jérémy** : en classé (Bronze I → Argent III), il n'a pas utilisé le guide. Il suit les fiches TFT Academy : plateaux par niveau, rythme de niveaux, objets. Il a choisi l'option « recentrer l'app sur la fiche compo ».
+- **Écran** (`js/guide.js`) :
+  - Sans compo : liste « Quelle compo tu joues ? » (3 conseillées, puis toutes par rang).
+  - Avec compo : rythme de niveaux (9 stages, ROLL marqué, touche = aller au stage), « Ce round » (niveau/or, achats, objet à fabriquer, déblocage), plateau du niveau actuel avec onglets Early/Niv. 4…9 et « Nouveau à ce niveau », objets par rôle, conseil du stage, Affiner (facultatif), contesté/Suivant.
+- **Moteur** : `LEVEL_PATH` et `rollStage` par style (fast 8 : 4/5/6/7/7/8/8/8/9). Le guide suit ce parcours quand le niveau n'est pas saisi. Le champ de données facultatif `levels` (niveau → plateau du guide) est prioritaire dans `boardAtLevel` (`given: true`) ; il est rempli pour Swiftstriker Mel (niveaux 4 à 7). Les déblocages « avant le carrousel du stage N » sont masqués à partir du N-4.
+- **Données** : 19.1-2026-12-03b. Service Worker `tqc-v14`. `npm test` 57/57.
+- **À faire** : remplir `levels` pour les autres compos à partir des fiches TFT Academy.
+
 ## État de reprise — 03/12/2026, Claude Code (Opus 5.5) : Guide sans saisie
 
 - **Retour de Jérémy** : les unités recommandées étaient dures à trouver, le guide forçait une compo et demandait trop de saisie. Jérémy se fiait au plateau final.
