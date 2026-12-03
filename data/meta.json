@@ -59,13 +59,18 @@
    "date": "2026-11-25"
   }
  ],
- "dataVersion": "19.1-2026-12-02c",
+ "dataVersion": "19.1-2026-12-03",
  "lockedCount": {
   "official": 32,
   "contested": 4,
   "note": "Riot (17/11) annonce 32 champions à débloquer ; Nasus, Renata Glasc, Galio et Syndra sont listés à débloquer par tft.ninja (PBE 23/11) seulement."
  },
  "history": [
+  {
+   "dataVersion": "19.1-2026-12-03",
+   "date": "2026-12-03",
+   "changes": "Backstage Access devient Swiftstriker Mel (rang S TFT Academy) : Mel carry, Rell au plateau final, ouverture Gnar/Olaf/Annie/Karthus, niveaux 6 en 3-2, 7 en 3-6, 8 en 4-2, 9 en 5-5."
+  },
   {
    "dataVersion": "19.1-2026-12-02c",
    "date": "2026-12-02",

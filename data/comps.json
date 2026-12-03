@@ -1,5 +1,5 @@
 {
- "source": {"site": "TFTAcademy (onglet Set 19, PBE)", "url": "https://tftacademy.com/tierlist/comps/set19", "checked": "2026-12-02", "note": "Rangs repris du classement du 2/12 (page encore libellée Patch 18.7) ; plateaux et objets du PBE du 29/11."},
+ "source": {"site": "TFTAcademy (onglet Set 19, PBE)", "url": "https://tftacademy.com/tierlist/comps/set19", "checked": "2026-12-02", "note": "Rangs repris du classement du 2/12 (page encore libellée Patch 18.7) ; plateaux et objets du PBE du 29/11. Swiftstriker Mel (ex-Backstage Access) : rang, plateau, ouverture et rythme repris de TFT Academy le 3/12."},
  "comps": [
  {
   "id": "goth-baddie", "name": "Goth Baddie", "subtitle": "EDM Zeri Vi Jazz", "tier": "S", "style": "fast9", "diff": "difficile",
@@ -54,20 +54,20 @@
   "avoid": ["PV bas au stage 4.", "Deux joueurs sur Zeri."]
  },
  {
-  "id": "backstage-access", "name": "Backstage Access", "subtitle": "Locke Aurora Pyke", "tier": "B", "style": "fast8", "diff": "moyen",
+  "id": "backstage-access", "name": "Swiftstriker Mel", "subtitle": "Mel Aurora Locke Bard", "tier": "S", "style": "fast8", "diff": "moyen",
   "tags": ["AP"],
-  "carry": {"u": "aurora", "items": ["Morellonomicon", "Spear of Shojin", "Void Staff"], "alt": ["Manazane"]},
-  "carry2": {"u": "mel", "items": ["Blue Buff", "Archangel's Staff"]},
+  "carry": {"u": "mel", "items": ["Blue Buff", "Archangel's Staff"]},
+  "carry2": {"u": "aurora", "items": ["Morellonomicon", "Spear of Shojin", "Void Staff"]},
   "tank": {"u": "alistar", "items": ["Protector's Vow", "Protector's Vow", "Spirit Visage"]},
   "holders": [{"u": "pyke", "items": ["Edge of Night"]}],
-  "board": ["bard", "galio", "swain", "mel", "alistar", "aurora", "locke", "pyke"],
+  "board": ["bard", "galio", "swain", "mel", "alistar", "aurora", "locke", "pyke", "rell"],
   "summons": ["Idole infernale (Rock)"],
-  "early": [{"u": "taric", "items": ["Protector's Vow"]}, {"u": "zoe", "items": ["Jeweled Gauntlet", "Spear of Shojin", "Void Staff"]}, {"u": "annie"}, {"u": "renekton"}],
-  "flex": ["alistar", "rell"],
+  "early": [{"u": "gnar"}, {"u": "olaf"}, {"u": "annie"}, {"u": "karthus"}],
+  "flex": ["jax", "ksante", "amumu"],
   "itemPrio": ["Jeweled Gauntlet", "Spear of Shojin", "Protector's Vow", "Void Staff"],
   "augments": ["Promised Protection", "Cybernetic Uplink", "Glass Cannon II", "Buried Treasures III", "Commerce Core", "Wand Overflow", "Pandora's Items II+"],
   "augPrio": "Objets > Éco > Combat",
-  "tips": {"s2": "Pose les objets AP tôt et enchaîne les victoires ; n'importe quelle ouverture améliorée.", "s3": "Économise pour débloquer Pyke (finir un combat avec 85 or). Alistar se débloque en PvE (Cotte de mailles sur un mage).", "s4": "Pyke débloqué avant de rouler au 8. Stable avec Alistar 2★ + Aurora 2★ + Mel 2★, puis 9 pour les 5-coûts. Locke est faible pour l'instant : objets sur Aurora et Mel d'abord, Pyke ensuite (faible en 1★).", "pos": "Locke en A3 ou A5 (il saute dans le coin adverse), Alistar en A2 ou A6 (il étourdit le coin). Repositionne selon l'adversaire et attention aux corps-à-corps qui te contournent."},
+  "tips": {"s2": "Ouverture Gnar, Olaf, Annie, Karthus ; ajoute Bard au niveau 5. Pose les objets AP tôt.", "s3": "Niveau 6 en 3-2 avec Galio et Swain, niveau 7 en 3-6. Économise pour débloquer Pyke (finir un combat avec 85 or). Alistar se débloque en PvE (Cotte de mailles sur un mage).", "s4": "Niveau 8 en 4-2 et roule pour Mel 2★, Aurora 2★, Alistar 2★. Niveau 9 vers 5-5 pour Rell et Pyke. Locke est faible pour l'instant : objets sur Aurora et Mel d'abord, Pyke ensuite (faible en 1★).", "pos": "Locke en A3 ou A5 (il saute dans le coin adverse), Alistar en A2 ou A6 (il étourdit le coin). Repositionne selon l'adversaire et attention aux corps-à-corps qui te contournent."},
   "avoid": ["Pas d'objets AP (Gauntlet, Shojin).", "Impossible d'économiser jusqu'à 85 or pour Pyke.", "Unités contestées : tu roules en 4-2/4-3, après les autres."]
  },
  {
