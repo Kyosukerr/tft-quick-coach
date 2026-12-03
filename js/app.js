@@ -909,7 +909,11 @@ window.addEventListener("hashchange", () => render());
   try { if (sessionStorage.getItem("tqc:updated")) { sessionStorage.removeItem("tqc:updated"); toast("Appli mise à jour"); } } catch { /* */ }
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     const hadController = !!navigator.serviceWorker.controller;
-    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => reg.update()).catch(() => {});
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => {
+      reg.update();
+      // Appli installée sur l'écran d'accueil : elle reprend sans recharger, donc on vérifie au retour
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
+    }).catch(() => {});
     // Nouvelle version de l'appli : recharger une fois pour ne pas rester sur l'ancienne interface
     let reloaded = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {

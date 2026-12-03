@@ -2,7 +2,7 @@
 // - Coquille (HTML/CSS/JS) et icônes : cache d'abord.
 // - Données (data/*.json) : réseau d'abord, cache en secours → une mise à jour des JSON
 //   est visible sans reconstruire l'appli ; hors ligne, la dernière version reste disponible.
-const VERSION = "tqc-v12";
+const VERSION = "tqc-v13";
 const SHELL = [
   "./", "index.html", "css/app.css", "js/app.js", "js/engine.js", "js/ui.js", "js/store.js", "js/play.js", "js/guide.js",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
@@ -12,7 +12,8 @@ const DATA = ["data/manifest.json", "data/meta.json", "data/champions.json", "da
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(VERSION);
-    await cache.addAll([...SHELL, ...DATA]);
+    // cache: "reload" : ne jamais reprendre une copie périmée du cache HTTP du navigateur
+    await cache.addAll([...SHELL, ...DATA].map((u) => new Request(u, { cache: "reload" })));
     // Toutes les icônes référencées par les données, pour le hors-ligne complet
     const icons = new Set();
     for (const f of DATA) {
