@@ -147,10 +147,34 @@ export function makeGuide(ctx) {
     return `<div data-part="gact" class="g-card"><div class="g-title">Ce round</div><ol class="g-list">${list}</ol></div>`;
   }
 
+  // --- Coup d'œil : l'essentiel du round, lisible en deux secondes ------------------------
+  const BIG = { "LEVEL UP": "up", "PUSH LEVEL 9": "up", ROLL: "roll", STABILISE: "roll", "SLOW ROLL": "slow", "SAVE GOLD": "save" };
+  function bigWord(a, gd) {
+    if (a.action === "ROLL") return /^Monte/.test(a.text) ? `NIVEAU ${gd.level} + ROLL` : "ROLL";
+    if (a.action === "LEVEL UP") return `NIVEAU ${(/niveau (\d+)/.exec(a.text) || [])[1] || gd.level + 1}`;
+    if (a.action === "PUSH LEVEL 9") return "NIVEAU 9";
+    if (a.action === "STABILISE") return "STABILISE";
+    if (a.action === "SLOW ROLL") return "ROLL LENT";
+    return "ÉCO";
+  }
+  function partNow(gd) {
+    const eco = gd.actions.find((a) => a.kind === "eco");
+    const buy = gd.actions.find((a) => a.kind === "buy");
+    const craft = gd.actions.find((a) => a.kind === "craft" && a.item);
+    const lock = gd.actions.find((a) => a.kind === "unlock");
+    const owned = new Map(G().champs.map((c) => [c.id, c.stars]));
+    return `<div data-part="gnow" class="g-now-card ${BIG[eco.action] || "save"}">
+      <div class="g-big">${esc(bigWord(eco, gd))}</div>
+      <div class="g-sub">${esc(eco.text)}</div>
+      ${buy ? `<div class="g-lab">${buy.text === "Achète en priorité" ? "Cherche" : "Prends si tu vois"}</div><div class="g-sl">${buy.targets.map((t) => `<span class="g-s big">${U().portrait(t.id, { stars: owned.get(t.id) || 0 })}<span class="g-sn">${name(t.id)}</span>${t.target > 1 ? `<span class="g-st">${starsTxt(t.target)}</span>` : ""}</span>`).join("")}</div>` : ""}
+      ${craft ? `<div class="g-craft">${U().itemIco(craft.item, "lg")}<span>Fabrique <b>${esc(E().item(craft.item)?.fr || craft.item)}</b>${craft.on ? ` → ${name(craft.on)}` : ""}</span></div>` : ""}
+      ${lock ? `<div class="g-craft">${U().portrait(lock.unit, { size: "sm", showLock: true })}<span>Débloque <b>${name(lock.unit)}</b> : <span class="dim">${esc(lock.cond)}</span></span></div>` : ""}
+    </div>`;
+  }
+
   function partBottom(gd) {
     return `<div data-part="gbot" class="g-bottom">
       <button class="btn danger full" data-act="sheet" data-v="swap">On me prend mes unités</button>
-      ${gd.next ? `<button class="btn full" data-act="gstage" data-v="${gd.next}">Suivant : ${esc(gd.next)} ▸</button>` : `<button class="btn ghost full" data-act="pnew">Nouvelle partie</button>`}
       <div class="g-links"><button class="link-btn" data-act="sheet" data-v="board">Placement</button> · <button class="link-btn" data-act="go" data-v="#/outils">Outils</button> · <button class="link-btn" data-act="pnew">Nouvelle partie</button></div>
     </div>`;
   }
@@ -195,7 +219,12 @@ export function makeGuide(ctx) {
   function viewGuide() {
     const gd = E().guide(input());
     if (!gd.chosen) return `<div class="play guide">${partPick(gd)}${partAsk(gd)}${partSheet()}</div>`;
-    return `<div class="play guide">${partTop(gd)}${partPath(gd)}${partActions(gd)}${partBoard(gd)}${partItems(gd)}${partTips(gd)}${partAsk(gd)}${partBottom(gd)}${partSheet()}</div>`;
+    const more = view.gdetails;
+    const next = gd.next ? `<button class="btn g-next" data-act="gstage" data-v="${gd.next}">Suivant : ${esc(gd.next)} ▸</button>` : `<button class="btn ghost g-next" data-act="pnew">Nouvelle partie</button>`;
+    return `<div class="play guide">${partTop(gd)}${partNow(gd)}
+      <button class="g-more g-card" data-act="gdetails" aria-expanded="${!!more}"><span>Détails : plateau, objets, rythme, conseil</span><span class="chev">${more ? "▾" : "›"}</span></button>
+      ${more ? `${partPath(gd)}${partBoard(gd)}${partItems(gd)}${partTips(gd)}${partActions(gd)}${partAsk(gd)}` : ""}
+      ${partBottom(gd)}${next}${partSheet()}</div>`;
   }
 
   // --- Actions ---------------------------------------------------------------------------
@@ -207,6 +236,7 @@ export function makeGuide(ctx) {
       case "gresult": mutate((g) => { g.state = g.state === v ? null : v; }); break;
       case "gcomp": mutate((g) => { g.components = [...g.components, v]; }); break;
       case "gmore": view.gmore = !view.gmore; break;
+      case "gdetails": view.gdetails = !view.gdetails; break;
       case "glvl": view.glvl = v === "early" ? "early" : Number(v); break;
       case "gcomp-clear": mutate((g) => { g.components = []; }); break;
       case "gplay": view.glvl = null; window.scrollTo(0, 0); mutate((g) => { g.compId = v; g.style = null; g.done = []; }); ctx.toast(`${E().comp(v).name} est ta compo · ↶ pour annuler`); break;

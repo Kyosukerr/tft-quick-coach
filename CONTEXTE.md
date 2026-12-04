@@ -1,5 +1,11 @@
 # Passation — TFT Quick Coach
 
+## État de reprise — 04/12/2026, Claude Code (Opus 5.5) : Guide « coup d'œil »
+
+- **Retour de Jérémy** (Gold IV, fait le yoyo) : il n'utilise pas l'app en partie, faute de temps pour la regarder.
+- **Écran** : une carte « Maintenant » (action en très gros : NIVEAU 6, NIVEAU 8 + ROLL, ÉCO…, 3-4 portraits à chercher, objet à fabriquer, déblocage). Tout le reste est replié dans « Détails » (rythme, plateau, objets, conseil, Ce round, Affiner). Bouton « Suivant » collant en bas. Service Worker `tqc-v15`.
+- **Moteur** : hors roll, les achats mettent en premier les unités nouvelles du plateau du niveau actuel.
+
 ## État de reprise — 03/12/2026 (suite), Claude Code (Opus 5.5) : Guide = fiche compo qui avance
 
 - **Retour de Jérémy** : en classé (Bronze I → Argent III), il n'a pas utilisé le guide. Il suit les fiches TFT Academy : plateaux par niveau, rythme de niveaux, objets. Il a choisi l'option « recentrer l'app sur la fiche compo ».

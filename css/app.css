@@ -422,3 +422,17 @@ select, input[type=number] { background: var(--card2); color: var(--text); borde
 .g-its { display: flex; gap: 3px; }
 .g-tip { font-size: 14.5px; line-height: 1.4; }
 .g-opt .g-k { margin-top: 1px; }
+.g-now-card { border-radius: var(--radius); padding: 12px 14px 14px; background: var(--card); border: 2px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.g-now-card.up { border-color: var(--good); }
+.g-now-card.roll { border-color: var(--bad); }
+.g-now-card.slow, .g-now-card.save { border-color: var(--gold); }
+.g-big { font-size: 34px; font-weight: 900; letter-spacing: .02em; line-height: 1.05; }
+.g-now-card.up .g-big { color: var(--good); }
+.g-now-card.roll .g-big { color: var(--bad); }
+.g-now-card.slow .g-big, .g-now-card.save .g-big { color: var(--gold); }
+.g-sub { font-size: 14px; color: var(--muted); }
+.g-s.big { width: 64px; }
+.g-s.big .g-sn { font-size: 12px; max-width: 64px; }
+.g-s.big .g-st { font-size: 12px; }
+.g-next { position: sticky; bottom: calc(var(--nav-h) + var(--safe-b) + 10px); z-index: 5; width: 100%; min-height: 56px; font-size: 18px; box-shadow: 0 6px 20px rgba(0, 0, 0, .5); }
+.g-more.g-card { padding: 4px 12px; }

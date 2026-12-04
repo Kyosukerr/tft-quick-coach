@@ -987,7 +987,10 @@ export function createEngine(db) {
     } else {
       const owned = starsMap(input);
       const pool = c.style.startsWith("reroll") ? c.board.filter((id) => isStar3(c, id)) : [];
-      const ids = [...new Set([...pool, ...earlyBoard(c), ...boardAtLevel(c, Math.max(lvl + 1, 4), avail).units])]
+      // Nouveautés du plateau de ce niveau d'abord, puis le reste du plateau, puis l'ouverture
+      const nowB = boardAtLevel(c, Math.max(lvl, 4), avail).units;
+      const before = lvl > 4 ? boardAtLevel(c, lvl - 1, avail).units : [];
+      const ids = [...new Set([...pool, ...nowB.filter((id) => !before.includes(id)), ...nowB, ...earlyBoard(c), ...boardAtLevel(c, Math.max(lvl + 1, 4), avail).units])]
         .filter((id) => avail(id) && unit(id).cost <= (MAX_COST[lvl + 1] ?? 7) && (owned.get(id) || 0) < 2).slice(0, 4);
       if (ids.length) actions.push({ kind: "buy", text: pool.length ? "Garde toutes les copies de" : "Achète et garde les paires de", targets: ids.map((id) => ({ id, have: owned.get(id) || 0, target: isStar3(c, id) ? 3 : 2, kind: owned.has(id) ? "upgrade" : "first" })) });
     }
