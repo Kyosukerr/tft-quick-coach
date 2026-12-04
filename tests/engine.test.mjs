@@ -466,6 +466,24 @@ t("Guide : rythme de niveaux du style et plateaux donnés par le guide", () => {
   const six = E.boardAtLevel(E.comp("backstage-access"), 6);
   assert.ok(six.given && six.units.includes("gnar") && !six.units.includes("mel"), "niveau 6 : plateau du guide");
 });
+t("Guide : PV saisis → stabiliser au lieu de suivre le parcours", () => {
+  const eco = (inp) => E.guide(inp).actions.find((a) => a.kind === "eco");
+  assert.equal(eco({ stage: "3-2", compId: "backstage-access", hp: 80 }).action, "LEVEL UP");
+  assert.ok(eco({ stage: "3-2", compId: "backstage-access", hp: 50 }).rescue, "3-2 sous 60 PV : roule");
+  assert.ok(!eco({ stage: "3-2", compId: "backstage-access", hp: 50, state: "win" }).rescue, "en série de victoires : pas de roll");
+  const low = E.guide({ stage: "4-1", compId: "backstage-access", hp: 25 });
+  assert.equal(low.level, 7); assert.equal(low.actions.find((a) => a.kind === "eco").big, "ROLL AU 7");
+  assert.equal(eco({ stage: "4-5", compId: "foxtrot-ahri", hp: 20 }).big, "ROLL TOUT");
+});
+t("Objets sans compo : tank = partout, dégâts = direction", () => {
+  const tank = E.slamPlan(["Chain Vest", "Giant's Belt"]);
+  assert.ok(tank.tank, "Cotte + Ceinture : objet de tank");
+  const ap = E.slamPlan(["Needlessly Large Rod", "Tear of the Goddess"]);
+  assert.ok(!ap.tank && /AP/.test(ap.why), "Baguette + Larme : oriente vers l'AP");
+  assert.equal(E.slamPlan(["B.F. Sword"]), null);
+  const open = E.guide({ stage: "2-1", components: ["Chain Vest", "Giant's Belt"] });
+  assert.ok(open.actions.some((a) => a.kind === "craft" && a.slam && a.item), "sans compo : conseil d'objet");
+});
 t("Guide : recette des composants saisis, porteur ou profil", () => {
   const gd = E.guide({ stage: "3-5", compId: "foxtrot-ahri", components: ["Tear of the Goddess", "Chain Vest"] });
   const craft = gd.actions.find((a) => a.kind === "craft");

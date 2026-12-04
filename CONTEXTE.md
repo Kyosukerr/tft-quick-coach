@@ -1,5 +1,18 @@
 # Passation — TFT Quick Coach
 
+## État de reprise — 04/12/2026 (suite), Claude Code (Opus 5.5) : PV en une touche, objets sans compo
+
+- **Retour de Jérémy** : ce qui le bloque, c'est l'avant-compo : quand monter, rouler ou économiser, peur de fabriquer ses objets, arrivée niveau 8 avec peu de PV.
+- **PV** (carte « Maintenant », à partir du 3-2 : < 35 / 35-65 / > 65) → `rescue` dans `guide()` :
+  - 3-2/3-5 sous 65 PV sans série de victoires : niveau + roll ;
+  - 4-1 sous 35 : ROLL AU 7 ;
+  - 4-2+ sous 35 : ROLL TOUT ;
+  - fast 9 sous 65 en 4-x : ROLL AU 8.
+  Compos fast seulement, sauf ROLL TOUT.
+- **Objets sans compo** : `slamPlan(components)`. Un objet de tank ou de porteur va partout ; un objet de dégâts donne la direction (AP/AD) et les compos. Sans composants saisis : règle générale + lien « Mes composants ».
+- **Mode « Je ne sais pas encore »** (`g.undecided`) : guide sans compo, unités utiles à plusieurs compos, choix proposé au 4-1.
+- Service Worker `tqc-v16`. `npm test` 59/59.
+
 ## État de reprise — 04/12/2026, Claude Code (Opus 5.5) : Guide « coup d'œil »
 
 - **Retour de Jérémy** (Gold IV, fait le yoyo) : il n'utilise pas l'app en partie, faute de temps pour la regarder.

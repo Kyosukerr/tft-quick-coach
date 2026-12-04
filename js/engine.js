@@ -956,7 +956,17 @@ export function createEngine(db) {
     const onPath = input.level == null && idx >= 0;
     const target = onPath ? path[idx] : null;
     const arrive = onPath ? (idx ? path[idx - 1] : 3) : null;
-    const lvl = input.level ?? target ?? defaultLevel(s, c.style);
+    // PV saisis : stabiliser au lieu de suivre le parcours (compos fast ; les reroll roulent déjà)
+    const hp = input.hp;
+    const fast = !c.style.startsWith("reroll");
+    let rescue = null;
+    if (onPath && hp != null) {
+      if (s >= 4.2 && hp <= 35) rescue = { big: "ROLL TOUT", text: "Roule tout ton or, sans monter de niveau", why: "PV bas : chaque défaite peut te sortir. Vise le Top 4, pas la 1re place.", level: arrive };
+      else if (fast && s >= 4.1 && s < 4.2 && hp <= 35) rescue = { big: "ROLL AU 7", text: "Roule au niveau 7 maintenant, pas de niveau 8", why: "Moins de 50 PV au 4-1 : stabilise d'abord, tu monteras au 8 plus tard.", level: Math.min(target, 7) };
+      else if (fast && s >= 3.2 && s < 4.1 && hp <= 65 && input.state !== "win") rescue = { big: `NIVEAU ${target} + ROLL`, text: `Monte niveau ${target} et roule jusqu'à un plateau qui tient, garde 20 or si possible`, why: "Moins de 60 PV au stage 3 : renforce ton plateau maintenant (paires → 2★), sinon tu arrives niveau 8 sans PV.", level: target };
+      else if (c.style === "fast9" && s >= 4.2 && s < 5.1 && hp <= 65) rescue = { big: "ROLL AU 8", text: "Reste niveau 8 et roule : pas de niveau 9", why: "PV moyens : le niveau 9 attendra, stabilise au 8.", level: 8 };
+    }
+    const lvl = input.level ?? rescue?.level ?? target ?? defaultLevel(s, c.style);
     const comps = input.components || [];
 
     const ask = [];
@@ -973,14 +983,15 @@ export function createEngine(db) {
     // 2. Niveau et or
     const d = rollLevel({ ...input, stage, style: c.style, compId: c.id, level: lvl });
     const isRollStage = onPath && stage === rollStage(c.style);
-    if (onPath && (target > arrive || isRollStage)) {
+    if (rescue) actions.push({ kind: "eco", action: "ROLL", big: rescue.big, text: rescue.text, why: rescue.why, rescue: true });
+    else if (onPath && (target > arrive || isRollStage)) {
       const up = target > arrive ? `Monte niveau ${target}` : "";
       const roll = isRollStage ? (c.style.startsWith("reroll") ? "actualise pour tes 3★" : "actualise jusqu'à tes 2★") : "";
       actions.push({ kind: "eco", action: isRollStage ? "ROLL" : "LEVEL UP", text: [up, roll].filter(Boolean).join(" et ").replace(/^a/, (m) => (up ? m : "A")),
         why: isRollStage ? `C'est le moment de rouler pour ${c.name} : niveau ${STYLES[c.style].rollLevel}, puis économise de nouveau.` : `Rythme ${STYLES[c.style].label} : niveau ${target} en ${stage}.` });
     } else actions.push(ecoAction(d, lvl));
     // 3. Achats : ouverture avant le stage 4 (unités à 3★ d'abord en reroll), cibles de roll ensuite
-    const rolling = isRollStage || ["ROLL", "SLOW ROLL", "STABILISE"].includes(d.action) || s >= 4.1;
+    const rolling = !!rescue || isRollStage || ["ROLL", "SLOW ROLL", "STABILISE"].includes(d.action) || s >= 4.1;
     if (rolling) {
       const r = rollPlan({ ...input, stage, compId: c.id, level: lvl });
       if (r.targets.length) actions.push({ kind: "buy", text: "Achète en priorité", targets: r.targets, stop: r.stop.board });
@@ -994,9 +1005,15 @@ export function createEngine(db) {
         .filter((id) => avail(id) && unit(id).cost <= (MAX_COST[lvl + 1] ?? 7) && (owned.get(id) || 0) < 2).slice(0, 4);
       if (ids.length) actions.push({ kind: "buy", text: pool.length ? "Garde toutes les copies de" : "Achète et garde les paires de", targets: ids.map((id) => ({ id, have: owned.get(id) || 0, target: isStar3(c, id) ? 3 : 2, kind: owned.has(id) ? "upgrade" : "first" })) });
     }
-    // 4. Objets : la prochaine recette utile avec les composants saisis
-    const craft = craftPlan(c, comps, input.items || [], avail).plan.find((p) => p.from === "craft");
-    if (craft) actions.push({ kind: "craft", text: `Fabrique ${craft.name}`, item: craft.name, recipe: craft.recipe, on: craft.on, for: craft.for });
+    // 4. Objets : sans compo avant le 4-1, l'objet le plus polyvalent ; sinon la recette de la compo
+    const slam = !chosen && s < 4.1 ? slamPlan(comps) : null;
+    if (!chosen && s < 4.1) {
+      if (slam) actions.push({ kind: "craft", slam: true, text: `Fabrique ${slam.item.name}`, item: slam.item.name, recipe: slam.recipe, on: null, profile: slam.tank ? "ton unité de devant la plus solide" : "ta meilleure unité", why: slam.why });
+      else if (s <= 3.2) actions.push({ kind: "craft", slam: true, text: "Fabrique un objet ce round", item: null, why: "Un objet de tank (Warmog, Gargouille, Vœu du protecteur, Gilet épineux, Griffe du dragon) va dans toutes les compos. Ajoute tes composants (Détails › Affiner) pour savoir lequel." });
+    }
+    const craft = chosen || s >= 4.1 ? craftPlan(c, comps, input.items || [], avail).plan.find((p) => p.from === "craft") : null;
+    if (slam || (!chosen && s < 4.1)) { /* conseil d'objet déjà donné */ }
+    else if (craft) actions.push({ kind: "craft", text: `Fabrique ${craft.name}`, item: craft.name, recipe: craft.recipe, on: craft.on, for: craft.for });
     else if (comps.length >= 2) {
       // Pas d'objet idéal : le conseil « maintenant ou attendre » sur la première recette possible
       let best = null;
@@ -1020,6 +1037,35 @@ export function createEngine(db) {
     return { stage, prev: STAGES[idx - 1] || null, next: STAGES[idx + 1] || null, comp: c, chosen: !!chosen, options, ask, actions, decision: d, level: lvl,
       path: STAGES.map((st, i) => ({ stage: st, level: path[i], roll: st === rollStage(c.style) })),
       shop: shopList(chosen ? [c] : options.length ? options : [c], lvl, avail, rolling) };
+  }
+
+  // Objet à fabriquer sans compo : le plus utilisé par les compos, les objets de tank d'abord
+  // (ils vont sur n'importe quelle unité de devant). Un objet de dégâts indique une direction.
+  function slamPlan(components = []) {
+    const DMG = { carry: 1, carry2: 1 };
+    let best = null;
+    for (let i = 0; i < components.length; i++) for (let j = i + 1; j < components.length; j++) {
+      const it = recipeOf(components[i], components[j]);
+      if (!it || it.recipe.some((r) => r === "Spatula" || r === "Frying Pan")) continue;
+      let tank = 0, dmg = 0;
+      const users = [];
+      for (const c of db.comps) for (const r of roles(c)) if (r.items.includes(it.name)) {
+        if (DMG[r.role]) { dmg++; users.push(c); } else tank++; // tank et porteurs : unités de devant
+      }
+      const isTank = (tank >= dmg && tank > 0) || it.tags.every((t) => t === "TANK");
+      const score = isTank ? 100 + tank : dmg;
+      if (!best || score > best.score) best = { item: it, recipe: [components[i], components[j]], tank: isTank, users, score };
+    }
+    if (!best || best.score === 0) return null;
+    const ORDER = { S: 0, A: 1, B: 2, C: 3 };
+    const users = [...new Set(best.users)].sort((a, b) => ORDER[a.tier] - ORDER[b.tier]);
+    const tags = users.flatMap((c) => c.tags || []).filter((t) => ["AP", "AD", "AS"].includes(t));
+    const dir = ["AP", "AD", "AS"].map((t) => [t, tags.filter((x) => x === t).length]).sort((a, b) => b[1] - a[1])[0];
+    const DIR = { AP: "l'AP", AD: "l'AD", AS: "la vitesse d'attaque" };
+    const why = best.tank
+      ? "Objet de tank : il va dans toutes les compos. Mets-le sur ton unité de devant la plus solide."
+      : `Il t'oriente vers ${DIR[dir?.[0]] || "les compos qui l'utilisent"} : ${users.slice(0, 3).map((c) => c.name).join(", ")}. Mets-le sur ta meilleure unité en attendant.`;
+    return { item: best.item, recipe: best.recipe, tank: best.tank, comps: users.slice(0, 3).map((c) => c.id), why };
   }
 
   // Boutique : unités à prendre si elles apparaissent, sans rien saisir. Compos ouvertes réunies ;
@@ -1074,7 +1120,7 @@ export function createEngine(db) {
   }
 
   return {
-    guide, swapPlan,
+    guide, swapPlan, slamPlan,
     unit, item, comp, roles, coreUnits, isStar3, activeTraits, nonUniqueActive, boardAtLevel, earlyBoard, positions,
     scoreComps, itemFit, craftPlan, augmentProfile, augmentInfo, rollLevel, transition, pivots, componentDemand, wantedItems,
     COMPONENTS, availability, smeechRoute, holderFor, itemBreakdown, compareAugments, searchAugments, augmentPlan, augNames,

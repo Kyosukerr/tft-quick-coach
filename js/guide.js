@@ -28,7 +28,7 @@ export function makeGuide(ctx) {
       <button class="g-nav" data-act="gstage" data-v="${gd.prev || ""}" ${gd.prev ? "" : "disabled"} aria-label="Stage précédent">◂</button>
       <div class="g-stage"><b>${esc(gd.stage)}</b><span>niv. ${gd.level}</span></div>
       <button class="g-nav" data-act="gstage" data-v="${gd.next || ""}" ${gd.next ? "" : "disabled"} aria-label="Stage suivant">▸</button>
-      <button class="g-comp" data-act="sheet" data-v="comp" aria-label="Changer de compo">${U().portrait(c.carry.u, { size: "sm" })}<span class="grow"><span class="g-k">${gd.chosen ? "Ma compo" : "Conseillée"}</span><b>${esc(c.name)}</b></span></button>
+      <button class="g-comp" data-act="sheet" data-v="comp" aria-label="Changer de compo">${U().portrait(c.carry.u, { size: "sm" })}<span class="grow"><span class="g-k">${gd.chosen ? "Ma compo" : "Pas encore choisie · piste"}</span><b>${esc(c.name)}</b></span></button>
       <button class="ps-icon" data-act="undo" aria-label="Annuler la dernière saisie" ${store.undoStack.length ? "" : "disabled"}>↶</button>
     </div>`;
   }
@@ -68,6 +68,7 @@ export function makeGuide(ctx) {
     const row = (c) => `<button class="g-opt" data-act="gplay" data-v="${c.id}">${U().portrait(c.carry.u, { size: "sm" })}<span class="grow"><b>${esc(c.name)}</b><span class="g-k">${esc(STYLES[c.style].label)} · ${esc(c.diff)}</span></span><span class="badge tier-${c.tier}">${c.tier}</span></button>`;
     return `<div data-part="gpick" class="g-card"><div class="g-title">Quelle compo tu joues ?</div>
       <div class="g-why" style="margin:0 0 4px">Choisis-la au début de la partie. Tu pourras changer (bouton compo en haut ou « On me prend mes unités »).</div>
+      <button class="btn ghost full" data-act="gundecided" style="margin:4px 0 8px">Je ne sais pas encore : je joue fort et je choisis au 4-1</button>
       <div class="g-lab">Conseillées${G().components.length || G().augments.length ? " avec tes objets et augments" : " (rang TFT Academy et facilité du début)"}</div>
       ${gd.options.map(row).join("")}
       <div class="g-lab" style="margin-top:10px">Toutes les compos</div>
@@ -150,6 +151,7 @@ export function makeGuide(ctx) {
   // --- Coup d'œil : l'essentiel du round, lisible en deux secondes ------------------------
   const BIG = { "LEVEL UP": "up", "PUSH LEVEL 9": "up", ROLL: "roll", STABILISE: "roll", "SLOW ROLL": "slow", "SAVE GOLD": "save" };
   function bigWord(a, gd) {
+    if (a.big) return a.big;
     if (a.action === "ROLL") return /^Monte/.test(a.text) ? `NIVEAU ${gd.level} + ROLL` : "ROLL";
     if (a.action === "LEVEL UP") return `NIVEAU ${(/niveau (\d+)/.exec(a.text) || [])[1] || gd.level + 1}`;
     if (a.action === "PUSH LEVEL 9") return "NIVEAU 9";
@@ -157,17 +159,31 @@ export function makeGuide(ctx) {
     if (a.action === "SLOW ROLL") return "ROLL LENT";
     return "ÉCO";
   }
+  const HPS = [[25, "< 35"], [50, "35-65"], [80, "> 65"]];
+  const hpB = (hp) => (hp == null ? null : hp <= 35 ? 25 : hp <= 65 ? 50 : 80);
   function partNow(gd) {
+    const g = G();
+    const s = Number(gd.stage[0]) + Number(gd.stage[2]) / 10;
     const eco = gd.actions.find((a) => a.kind === "eco");
     const buy = gd.actions.find((a) => a.kind === "buy");
-    const craft = gd.actions.find((a) => a.kind === "craft" && a.item);
+    const craft = gd.actions.find((a) => a.kind === "craft");
     const lock = gd.actions.find((a) => a.kind === "unlock");
-    const owned = new Map(G().champs.map((c) => [c.id, c.stars]));
+    const owned = new Map(g.champs.map((c) => [c.id, c.stars]));
+    const open = !gd.chosen && s < 4.1;
+    const cell = (id, target) => `<span class="g-s big">${U().portrait(id, { stars: owned.get(id) || 0 })}<span class="g-sn">${name(id)}</span>${target > 1 ? `<span class="g-st">${starsTxt(target)}</span>` : ""}</span>`;
+    const units = open
+      ? `<div class="g-lab">Prends si tu vois <span class="dim">(utile à plusieurs compos)</span> et garde les paires</div><div class="g-sl">${gd.shop.slice(0, 5).map((e) => cell(e.id, 1)).join("")}</div>`
+      : buy ? `<div class="g-lab">${buy.text === "Achète en priorité" ? "Cherche" : "Prends si tu vois"}</div><div class="g-sl">${buy.targets.map((t) => cell(t.id, t.target)).join("")}</div>` : "";
+    const item = craft ? (craft.item
+      ? `<div class="g-craft">${U().itemIco(craft.item, "lg")}<span class="grow">Fabrique <b>${esc(E().item(craft.item)?.fr || craft.item)}</b>${craft.on ? ` → ${name(craft.on)}` : ""}${craft.slam && craft.why ? `<br><span class="dim">${esc(craft.why)}</span>` : ""}</span></div>`
+      : craft.slam ? `<div class="g-craft"><span class="g-ico-ph">⚒</span><span class="grow"><b>${esc(craft.text)}</b><br><span class="dim">${esc(craft.why)}</span> <button class="link-btn" data-act="gcomps">Mes composants ›</button></span></div>` : "") : "";
+    const choose = !gd.chosen && s >= 4.1
+      ? `<div class="g-lab">Choisis ta compo maintenant <span class="dim">(selon tes objets et tes 2★)</span></div>${gd.options.map((c) => `<button class="g-opt" data-act="gplay" data-v="${c.id}">${U().portrait(c.carry.u, { size: "sm" })}<span class="grow"><b>${esc(c.name)}</b></span><span class="badge tier-${c.tier}">${c.tier}</span></button>`).join("")}` : "";
+    const hp = s >= 3.2 ? `<div class="g-hp"><span class="g-lab">Tes PV</span>${HPS.map(([v, l]) => `<button class="pseg ${hpB(g.hp) === v ? "on" : ""}" data-act="php" data-v="${v}">${l}</button>`).join("")}</div>` : "";
     return `<div data-part="gnow" class="g-now-card ${BIG[eco.action] || "save"}">
       <div class="g-big">${esc(bigWord(eco, gd))}</div>
-      <div class="g-sub">${esc(eco.text)}</div>
-      ${buy ? `<div class="g-lab">${buy.text === "Achète en priorité" ? "Cherche" : "Prends si tu vois"}</div><div class="g-sl">${buy.targets.map((t) => `<span class="g-s big">${U().portrait(t.id, { stars: owned.get(t.id) || 0 })}<span class="g-sn">${name(t.id)}</span>${t.target > 1 ? `<span class="g-st">${starsTxt(t.target)}</span>` : ""}</span>`).join("")}</div>` : ""}
-      ${craft ? `<div class="g-craft">${U().itemIco(craft.item, "lg")}<span>Fabrique <b>${esc(E().item(craft.item)?.fr || craft.item)}</b>${craft.on ? ` → ${name(craft.on)}` : ""}</span></div>` : ""}
+      <div class="g-sub">${esc(eco.text)}${eco.rescue && eco.why ? `<br>${esc(eco.why)}` : ""}</div>
+      ${hp}${choose}${choose ? "" : units}${item}
       ${lock ? `<div class="g-craft">${U().portrait(lock.unit, { size: "sm", showLock: true })}<span>Débloque <b>${name(lock.unit)}</b> : <span class="dim">${esc(lock.cond)}</span></span></div>` : ""}
     </div>`;
   }
@@ -218,7 +234,7 @@ export function makeGuide(ctx) {
 
   function viewGuide() {
     const gd = E().guide(input());
-    if (!gd.chosen) return `<div class="play guide">${partPick(gd)}${partAsk(gd)}${partSheet()}</div>`;
+    if (!gd.chosen && !G().undecided) return `<div class="play guide">${partPick(gd)}${partAsk(gd)}${partSheet()}</div>`;
     const more = view.gdetails;
     const next = gd.next ? `<button class="btn g-next" data-act="gstage" data-v="${gd.next}">Suivant : ${esc(gd.next)} ▸</button>` : `<button class="btn ghost g-next" data-act="pnew">Nouvelle partie</button>`;
     return `<div class="play guide">${partTop(gd)}${partNow(gd)}
@@ -237,6 +253,8 @@ export function makeGuide(ctx) {
       case "gcomp": mutate((g) => { g.components = [...g.components, v]; }); break;
       case "gmore": view.gmore = !view.gmore; break;
       case "gdetails": view.gdetails = !view.gdetails; break;
+      case "gcomps": view.gdetails = true; view.gmore = true; break;
+      case "gundecided": mutate((g) => { g.undecided = true; g.compId = null; }); window.scrollTo(0, 0); break;
       case "glvl": view.glvl = v === "early" ? "early" : Number(v); break;
       case "gcomp-clear": mutate((g) => { g.components = []; }); break;
       case "gplay": view.glvl = null; window.scrollTo(0, 0); mutate((g) => { g.compId = v; g.style = null; g.done = []; }); ctx.toast(`${E().comp(v).name} est ta compo · ↶ pour annuler`); break;
