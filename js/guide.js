@@ -173,18 +173,19 @@ export function makeGuide(ctx) {
     const cell = (id, target) => `<span class="g-s big">${U().portrait(id, { stars: owned.get(id) || 0 })}<span class="g-sn">${name(id)}</span>${target > 1 ? `<span class="g-st">${starsTxt(target)}</span>` : ""}</span>`;
     const units = open
       ? `<div class="g-lab">Prends si tu vois <span class="dim">(utile à plusieurs compos)</span> et garde les paires</div><div class="g-sl">${gd.shop.slice(0, 5).map((e) => cell(e.id, 1)).join("")}</div>`
-      : buy ? `<div class="g-lab">${buy.text === "Achète en priorité" ? "Cherche" : "Prends si tu vois"}</div><div class="g-sl">${buy.targets.map((t) => cell(t.id, t.target)).join("")}</div>` : "";
+      : buy ? `<div class="g-lab">${buy.text === "Achète en priorité" ? "Cherche" : "Prends si tu vois"} <span class="dim">(★ sous l'unité = objectif à atteindre)</span></div><div class="g-sl">${buy.targets.map((t) => cell(t.id, t.target)).join("")}</div>` : "";
+    const itemRow = (x, i) => `<div class="g-craft">${U().itemIco(x.item, "lg")}<span class="grow">Fabrique <b>${esc(E().item(x.item)?.fr || x.item)}</b>${x.on ? ` → ${name(x.on)}` : ""} <span class="dim">(${x.recipe.map((r) => esc(E().item(r)?.fr || r)).join(" + ")})</span>${x.extra ? `<br><span class="dim">${esc(x.extra)}</span>` : craft.slam && x.why && (i === 0 || !x.tank) ? `<br><span class="dim">${esc(x.why)}</span>` : craft.slam && x.tank ? `<br><span class="dim">Tank : va partout.</span>` : ""}</span></div>`;
     const item = craft ? (craft.item
-      ? `<div class="g-craft">${U().itemIco(craft.item, "lg")}<span class="grow">Fabrique <b>${esc(E().item(craft.item)?.fr || craft.item)}</b>${craft.on ? ` → ${name(craft.on)}` : ""}${craft.slam && craft.why ? `<br><span class="dim">${esc(craft.why)}</span>` : ""}</span></div>`
-      : craft.slam ? `<div class="g-craft"><span class="g-ico-ph">⚒</span><span class="grow"><b>${esc(craft.text)}</b><br><span class="dim">${esc(craft.why)}</span> <button class="link-btn" data-act="gcomps">Mes composants ›</button></span></div>` : "") : "";
-    const choose = !gd.chosen && s >= 4.1
+      ? (craft.list || [craft]).map(itemRow).join("")
+      : craft.slam || craft.text === "Garde ton composant" ? `<div class="g-craft"><span class="g-ico-ph">⚒</span><span class="grow"><b>${esc(craft.text)}</b><br><span class="dim">${esc(craft.why)}</span> <button class="link-btn" data-act="gcomps">Mes composants ›</button></span></div>` : "") : "";
+    const choose = !gd.chosen && s >= 4.1 && s < 4.5
       ? `<div class="g-lab">Choisis ta compo maintenant <span class="dim">(selon tes objets et tes 2★)</span></div>${gd.options.map((c) => `<button class="g-opt" data-act="gplay" data-v="${c.id}">${U().portrait(c.carry.u, { size: "sm" })}<span class="grow"><b>${esc(c.name)}</b></span><span class="badge tier-${c.tier}">${c.tier}</span></button>`).join("")}` : "";
     const hp = s >= 3.2 ? `<div class="g-hp"><span class="g-lab">Tes PV</span>${HPS.map(([v, l]) => `<button class="pseg ${hpB(g.hp) === v ? "on" : ""}" data-act="php" data-v="${v}">${l}</button>`).join("")}</div>` : "";
     return `<div data-part="gnow" class="g-now-card ${BIG[eco.action] || "save"}">
       <div class="g-big">${esc(bigWord(eco, gd))}</div>
       <div class="g-sub">${esc(eco.text)}${eco.rescue && eco.why ? `<br>${esc(eco.why)}` : ""}</div>
       ${hp}${choose}${choose ? "" : units}${item}
-      ${lock ? `<div class="g-craft">${U().portrait(lock.unit, { size: "sm", showLock: true })}<span>Débloque <b>${name(lock.unit)}</b> : <span class="dim">${esc(lock.cond)}</span></span></div>` : ""}
+      ${lock ? `<div class="g-craft">${U().portrait(lock.unit, { size: "sm", showLock: true })}<span>Débloque <b>${name(lock.unit)}</b> : <span class="dim">${esc(lock.cond)}</span>${lock.tip && /^Garde ta/.test(lock.tip) ? `<br><b>${esc(lock.tip)}</b>` : ""}</span></div>` : ""}
     </div>`;
   }
 

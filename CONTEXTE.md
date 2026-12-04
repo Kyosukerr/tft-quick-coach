@@ -1,5 +1,23 @@
 # Passation — TFT Quick Coach
 
+## État de reprise — 04/12/2026 (soir), Claude Code (Opus 5.5) : corrections après bêta-test
+
+- **Retour de Jérémy** (test sans partie) : un seul objet proposé avec 10 composants ; K/DA Kai'Sa (C) en tête au 4-1 avec un stock AD. Il demande que chaque mise à jour soit testée par des agents « bêta-testeurs joueurs TFT » avant le déploiement.
+- **Bêta-test** : un agent Bronze/Argent (clarté sur iPad) et un agent Platine/Diamant (justesse), 3 tours. Le harnais `render_guide.mjs` (scratchpad) accepte `CASES` et `OUT`. Chrome sans fenêtre rend en 500 px de large même avec `--window-size=390`.
+- **Moteur** :
+  - Classement : `TIER_SCORE` (S 4, A 2,5, B 1) et poids des composants réduit au-delà de 4 ; options proches de la meilleure, pas de rang C (sauf en tête) ; reroll infaisable dès `rollFrom + 0.4` sans ses unités.
+  - Compo non choisie : rythme fast 8 standard jusqu'au 4-1.
+  - Objets : `slamAll` (toutes les recettes du stock), `TANK_ITEMS` et `itemDir` (direction tirée des tags de l'objet, carries seulement) ; objets en plus filtrés selon la direction de la compo ; composant réservé quand un déblocage le demande (Cotte → Alistar) ; « Garde ton composant » avec un seul composant.
+  - Roll : `ROLL_CAP1` / `ROLL_CAP2` (coût max à chercher et à viser en 2★ selon le niveau) ; stabiliser au stage 3 = 2★ à 1-3 or ; cibles 3★ en tête pour les reroll.
+  - PV : ROLL TOUT sans jamais monter au 9 ; ROLL AU 8 quand le parcours veut le 9 avec PV ≤ 65 hors victoires ; reroll à PV bas (STABILISE avant son roll, ROLL TOUT après) ; série de défaites à PV hauts = ÉCO (sauf 3-2) ; règles aussi quand le niveau est saisi.
+  - Contesté : pas de pivot qui repose sur le carry pris (vendu, pas gardé), rang C en dernier recours.
+  - K/DA 2-1 : « ACTUALISE ×4 » pour Seraphine.
+- **Connu, non corrigé** :
+  - Avec un stock AD en 4-5 à PV bas, la seule option peut être Foxtrot Ahri (AP), car Jhin Flex est écarté (Thresh à débloquer).
+  - Les cibles 3★ de K/DA en rattrapage passent en 2★.
+  - Mel en 3-5 à PV moyens : « garde 20 or » face à l'économie de 85 or pour Pyke.
+- Service Worker `tqc-v18`. `npm test` 61/61.
+
 ## État de reprise — 04/12/2026 (suite), Claude Code (Opus 5.5) : PV en une touche, objets sans compo
 
 - **Retour de Jérémy** : ce qui le bloque, c'est l'avant-compo : quand monter, rouler ou économiser, peur de fabriquer ses objets, arrivée niveau 8 avec peu de PV.

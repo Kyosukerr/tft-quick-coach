@@ -484,6 +484,41 @@ t("Objets sans compo : tank = partout, dégâts = direction", () => {
   const open = E.guide({ stage: "2-1", components: ["Chain Vest", "Giant's Belt"] });
   assert.ok(open.actions.some((a) => a.kind === "craft" && a.slam && a.item), "sans compo : conseil d'objet");
 });
+t("Retours Jérémy 04/12 : 10 composants, compo non choisie au 4-1", () => {
+  const stock = ["B.F. Sword", "B.F. Sword", "B.F. Sword", "Recurve Bow", "Recurve Bow", "Needlessly Large Rod", "Chain Vest", "Negatron Cloak", "Giant's Belt", "Sparring Gloves"];
+  const early = E.guide({ stage: "3-2", components: stock }).actions.find((a) => a.kind === "craft");
+  assert.equal(early.list.length, 5, "10 composants → 5 objets proposés");
+  const g = E.guide({ stage: "4-1", hp: 50, components: stock });
+  assert.ok(!/3★/.test(g.actions.find((a) => a.kind === "eco").text), "compo non choisie : pas d'économie de reroll");
+  assert.notEqual(g.options[0].tier, "C", "pas une compo C en tête avec un stock AD");
+  assert.ok(g.actions.find((a) => a.kind === "craft").list.length >= 4, "objets de la compo + objets en plus");
+});
+t("Bêta-test 04/12 : conseils de niveau, roll, objets et contesté", () => {
+  const eco = (inp) => E.guide(inp).actions.find((a) => a.kind === "eco");
+  const buy = (inp) => E.guide(inp).actions.find((a) => a.kind === "buy")?.targets || [];
+  // Pas de 2★ de 5-coûts au niveau 8, pas de 4-coûts pour stabiliser au stage 3
+  assert.ok(buy({ stage: "4-2", compId: "goth-baddie", hp: 80 }).every((t) => E.unit(t.id).cost < 5 || t.target === 1));
+  assert.ok(buy({ stage: "3-5", compId: "backstage-access", hp: 50 }).every((t) => E.unit(t.id).cost <= 3));
+  // Niveau 9 interdit avec PV moyens en défaite
+  assert.equal(eco({ stage: "5-1", compId: "goth-baddie", hp: 50, state: "lose" }).big, "ROLL AU 8");
+  assert.equal(eco({ stage: "6-1", compId: "foxtrot-ahri", hp: 50, state: "lose" }).big, "ROLL AU 8");
+  // PV bas : jamais de niveau 9, un reroll roule à son niveau
+  for (const st of ["5-1", "6-1"]) assert.ok(!/NIVEAU 9/.test(eco({ stage: st, compId: "goth-baddie", hp: 25 }).big));
+  assert.equal(eco({ stage: "4-1", compId: "hyperpop-reroll", hp: 25, state: "lose" }).big, "ROLL TOUT");
+  // Reroll 3-coûts à PV bas avant son roll : stabiliser
+  assert.equal(eco({ stage: "3-5", compId: "draven-viego", hp: 25, state: "win" }).action, "STABILISE");
+  // Série de défaites volontaire à PV hauts : pas de niveau
+  assert.equal(eco({ stage: "2-5", compId: "foxtrot-ahri", hp: 80, state: "lose" }).action, "SAVE GOLD");
+  // Objets : Soif de sang n'est pas un objet de tank, Gants + Cotte est nommé
+  assert.equal(E.slamPlan(["B.F. Sword", "Negatron Cloak"]).tank, false);
+  assert.ok(E.slamPlan(["Sparring Gloves", "Chain Vest"])?.tank);
+  // Cotte réservée au déblocage d'Alistar
+  const mel = E.guide({ stage: "3-5", compId: "backstage-access", components: ["Chain Vest", "Negatron Cloak"] });
+  assert.ok(!mel.actions.some((a) => a.kind === "craft" && (a.list || []).some((x) => x.recipe.includes("Chain Vest"))));
+  // Contesté : le carry pris n'est ni gardé ni porteur de la nouvelle compo
+  const p = E.swapPlan("kda-reroll", { stage: "2-5" });
+  if (p.to) { assert.ok(!p.keep.includes("neeko")); assert.ok(!E.coreUnits(p.to).slice(0, 3).includes("neeko")); }
+});
 t("Guide : recette des composants saisis, porteur ou profil", () => {
   const gd = E.guide({ stage: "3-5", compId: "foxtrot-ahri", components: ["Tear of the Goddess", "Chain Vest"] });
   const craft = gd.actions.find((a) => a.kind === "craft");
