@@ -4,7 +4,7 @@
 // de changement de compo (garder, vendre, acheter, objets, quand).
 // Les fenêtres compo, augments et plateau sont celles de l'écran Partie (play.js).
 import { esc, starsTxt } from "./ui.js";
-import { STYLES } from "./engine.js";
+import { STYLES, PLAN_CHECKS, planVerdict } from "./engine.js";
 
 const RESULTS = [["win", "Gagné"], ["lose", "Perdu"]];
 const HP = [["bas", 25], ["moyen", 50], ["haut", 80]];
@@ -17,7 +17,7 @@ export function makeGuide(ctx) {
   const U = () => ctx.U();
   const db = () => ctx.db();
 
-  const input = () => { const g = G(); return { ...ctx.inputFromGame(), stage: g.stage || "2-1", compId: g.compId }; };
+  const input = () => { const g = G(); return { ...ctx.inputFromGame(), stage: g.stage || "2-1", compId: g.compId, plan: g.plan }; };
   const name = (id) => esc(E().unit(id)?.name || id);
   const units = (ids, opts = {}) => `<span class="g-units">${ids.map((id) => `<span class="g-u">${U().portrait(id, { size: "sm", ...opts })}<span>${name(id)}</span></span>`).join("")}</span>`;
 
@@ -26,11 +26,38 @@ export function makeGuide(ctx) {
     const c = gd.comp;
     return `<div data-part="gtop" class="g-top">
       <button class="g-nav" data-act="gstage" data-v="${gd.prev || ""}" ${gd.prev ? "" : "disabled"} aria-label="Stage précédent">◂</button>
-      <div class="g-stage"><b>${esc(gd.stage)}</b><span>niv. ${gd.level}</span></div>
+      <div class="g-stage"><b>${esc(gd.stage)}</b><span>niv. ${gd.askPlan ? "3-4" : gd.level}</span></div>
       <button class="g-nav" data-act="gstage" data-v="${gd.next || ""}" ${gd.next ? "" : "disabled"} aria-label="Stage suivant">▸</button>
-      <button class="g-comp" data-act="sheet" data-v="comp" aria-label="Changer de compo">${U().portrait(c.carry.u, { size: "sm" })}<span class="grow"><span class="g-k">${gd.chosen ? "Ma compo" : "Pas encore choisie · piste"}</span><b>${esc(c.name)}</b></span></button>
+      <button class="g-comp" data-act="sheet" data-v="comp" aria-label="Changer de compo">${U().portrait(c.carry.u, { size: "sm" })}<span class="grow"><span class="g-k">${gd.chosen ? "Ma compo" : "Piste"}</span><b>${esc(c.name)}</b></span></button>
+      <button class="ps-icon g-fiche" data-act="go" data-v="#/fiche" aria-label="Antisèche">📋</button>
       <button class="ps-icon" data-act="undo" aria-label="Annuler la dernière saisie" ${store.undoStack.length ? "" : "disabled"}>↶</button>
     </div>`;
+  }
+
+  // --- Plan du 2-1 : 3 questions, une touche chacune, puis valider ----------------------------
+  const VERDICT = {
+    A: ["good", "PLAN A", "Monte niveau 4, slamme sur ton 2★ et joue pour gagner. Augment objet ou combat."],
+    wait: ["warn", "ATTENDS UN ROUND", "Reste niveau 3 ce round et cherche l'amélioration. Au prochain round : tu as eu ton 2★ ou ton objet → Plan A, sinon → Plan B."],
+    B: ["bad", "PLAN B", "Pas d'XP, augment économie, perds par peu sans vendre tes paires. Tu te stabilises au 3-2."],
+  };
+  function partPlan() {
+    const checks = G().planChecks || [];
+    const v = planVerdict(checks);
+    const [cls, big, sub] = VERDICT[v];
+    const btns = v === "wait"
+      ? `<div class="f-btns"><button class="btn" data-act="gplanset" data-v="A">J'ai touché : Plan A</button><button class="btn ghost" data-act="gplanset" data-v="B">Rien : Plan B</button></div>`
+      : `<button class="btn full" data-act="gplanset" data-v="${v}">C'est parti : ${big === "PLAN A" ? "Plan A" : "Plan B"}</button>`;
+    return `<div data-part="gplan" class="g-now-card ${cls === "good" ? "up" : cls === "bad" ? "roll" : "save"}">
+      <div class="g-title" style="margin:0">${G().stage && G().stage !== "2-1" ? "Choisis ton plan" : "Le choix du 2-1"} · coche ce que tu as</div>
+      <div class="f-checks">${PLAN_CHECKS.map(([k, l]) => `<button class="f-check ${checks.includes(k) ? "on" : ""}" data-act="gcheck" data-v="${k}"><span class="f-box">${checks.includes(k) ? "✓" : ""}</span>${l}</button>`).join("")}</div>
+      <div class="g-big">${big}</div><div class="g-sub">${sub}</div>${btns}
+      <button class="link-btn" data-act="go" data-v="#/fiche">Voir les plans A et B ›</button></div>`;
+  }
+  function planPill(gd) {
+    if (!gd.plan) return "";
+    const s = Number(gd.stage[0]) + Number(gd.stage[2]) / 10;
+    const other = gd.plan === "A" ? "B" : "A";
+    return `<div class="f-pill ${gd.plan === "A" ? "good" : "bad"}"><b>Plan ${gd.plan}</b>${s <= 3.2 ? ` · ${gd.plan === "A" ? "gagne" : "stabilise au 3-2"}` : ""}${s <= 3.2 ? ` · <button class="link-btn" data-act="gplanset" data-v="${other}">Plan ${other} ?</button>` : ""}</div>`;
   }
 
   // --- Questions de l'étape (une touche chacune) ------------------------------------------
@@ -172,7 +199,7 @@ export function makeGuide(ctx) {
     const open = !gd.chosen && s < 4.1;
     const cell = (id, target) => `<span class="g-s big">${U().portrait(id, { stars: owned.get(id) || 0 })}<span class="g-sn">${name(id)}</span>${target > 1 ? `<span class="g-st">${starsTxt(target)}</span>` : ""}</span>`;
     const units = open
-      ? `<div class="g-lab">Prends si tu vois <span class="dim">(utile à plusieurs compos)</span> et garde les paires</div><div class="g-sl">${gd.shop.slice(0, 5).map((e) => cell(e.id, 1)).join("")}</div>`
+      ? `<div class="g-lab">${gd.plan === "B" && s < 3.2 ? "Garde seulement les paires de" : "Prends si tu vois"} <span class="dim">(utile à plusieurs compos)</span>${gd.plan === "B" && s < 3.2 ? "" : " et garde les paires"}</div><div class="g-sl">${gd.shop.slice(0, 5).map((e) => cell(e.id, 1)).join("")}</div>`
       : buy ? `<div class="g-lab">${buy.text === "Achète en priorité" ? "Cherche" : "Prends si tu vois"} <span class="dim">(★ sous l'unité = objectif à atteindre)</span></div><div class="g-sl">${buy.targets.map((t) => cell(t.id, t.target)).join("")}</div>` : "";
     const itemRow = (x, i) => `<div class="g-craft">${U().itemIco(x.item, "lg")}<span class="grow">Fabrique <b>${esc(E().item(x.item)?.fr || x.item)}</b>${x.on ? ` → ${name(x.on)}` : ""} <span class="dim">(${x.recipe.map((r) => esc(E().item(r)?.fr || r)).join(" + ")})</span>${x.extra ? `<br><span class="dim">${esc(x.extra)}</span>` : craft.slam && x.why && (i === 0 || !x.tank) ? `<br><span class="dim">${esc(x.why)}</span>` : craft.slam && x.tank ? `<br><span class="dim">Tank : va partout.</span>` : ""}</span></div>`;
     const item = craft ? (craft.item
@@ -182,8 +209,8 @@ export function makeGuide(ctx) {
       ? `<div class="g-lab">Choisis ta compo maintenant <span class="dim">(selon tes objets et tes 2★)</span></div>${gd.options.map((c) => `<button class="g-opt" data-act="gplay" data-v="${c.id}">${U().portrait(c.carry.u, { size: "sm" })}<span class="grow"><b>${esc(c.name)}</b></span><span class="badge tier-${c.tier}">${c.tier}</span></button>`).join("")}` : "";
     const hp = s >= 3.2 ? `<div class="g-hp"><span class="g-lab">Tes PV</span>${HPS.map(([v, l]) => `<button class="pseg ${hpB(g.hp) === v ? "on" : ""}" data-act="php" data-v="${v}">${l}</button>`).join("")}</div>` : "";
     return `<div data-part="gnow" class="g-now-card ${BIG[eco.action] || "save"}">
-      <div class="g-big">${esc(bigWord(eco, gd))}</div>
-      <div class="g-sub">${esc(eco.text)}${eco.rescue && eco.why ? `<br>${esc(eco.why)}` : ""}</div>
+      ${planPill(gd)}<div class="g-big">${esc(bigWord(eco, gd))}</div>
+      <div class="g-sub">${esc(eco.text)}${(eco.rescue || eco.plan) && eco.why ? `<br>${eco.plan ? esc(eco.why).replace(/\. /g, ".<br>") : esc(eco.why)}` : ""}</div>
       ${hp}${choose}${choose ? "" : units}${item}
       ${lock ? `<div class="g-craft">${U().portrait(lock.unit, { size: "sm", showLock: true })}<span>Débloque <b>${name(lock.unit)}</b> : <span class="dim">${esc(lock.cond)}</span>${lock.tip && /^Garde ta/.test(lock.tip) ? `<br><b>${esc(lock.tip)}</b>` : ""}</span></div>` : ""}
     </div>`;
@@ -238,7 +265,7 @@ export function makeGuide(ctx) {
     if (!gd.chosen && !G().undecided) return `<div class="play guide">${partPick(gd)}${partAsk(gd)}${partSheet()}</div>`;
     const more = view.gdetails;
     const next = gd.next ? `<button class="btn g-next" data-act="gstage" data-v="${gd.next}">Suivant : ${esc(gd.next)} ▸</button>` : `<button class="btn ghost g-next" data-act="pnew">Nouvelle partie</button>`;
-    return `<div class="play guide">${partTop(gd)}${partNow(gd)}
+    return `<div class="play guide">${partTop(gd)}${gd.askPlan ? partPlan() : partNow(gd)}
       <button class="g-more g-card" data-act="gdetails" aria-expanded="${!!more}"><span>Détails : plateau, objets, rythme, conseil</span><span class="chev">${more ? "▾" : "›"}</span></button>
       ${more ? `${partPath(gd)}${partBoard(gd)}${partItems(gd)}${partTips(gd)}${partActions(gd)}${partAsk(gd)}` : ""}
       ${partBottom(gd)}${next}${partSheet()}</div>`;
@@ -253,12 +280,20 @@ export function makeGuide(ctx) {
       case "gresult": mutate((g) => { g.state = g.state === v ? null : v; }); break;
       case "gcomp": mutate((g) => { g.components = [...g.components, v]; }); break;
       case "gmore": view.gmore = !view.gmore; break;
+      case "gcheck": mutate((g) => { const c = g.planChecks || []; g.planChecks = c.includes(v) ? c.filter((x) => x !== v) : [...c, v]; }); break;
+      case "gplanset": mutate((g) => { g.plan = v; }); store.ui.ficheTab = null; store.saveUi(); if (location.hash === "#/fiche") { location.hash = "#/play"; return true; } window.scrollTo(0, 0); ctx.toast(`Plan ${v} · ↶ pour annuler`); break;
       case "gdetails": view.gdetails = !view.gdetails; break;
       case "gcomps": view.gdetails = true; view.gmore = true; break;
       case "gundecided": mutate((g) => { g.undecided = true; g.compId = null; }); window.scrollTo(0, 0); break;
       case "glvl": view.glvl = v === "early" ? "early" : Number(v); break;
       case "gcomp-clear": mutate((g) => { g.components = []; }); break;
-      case "gplay": view.glvl = null; window.scrollTo(0, 0); mutate((g) => { g.compId = v; g.style = null; g.done = []; }); ctx.toast(`${E().comp(v).name} est ta compo · ↶ pour annuler`); break;
+      case "gplay": {
+        const reroll = E().comp(v).style.startsWith("reroll");
+        view.glvl = null; window.scrollTo(0, 0);
+        mutate((g) => { g.compId = v; g.style = null; g.done = []; if (reroll) g.plan = null; });
+        ctx.toast(reroll ? `${E().comp(v).name} · reroll : son rythme remplace le plan A/B` : `${E().comp(v).name} est ta compo · ↶ pour annuler`);
+        break;
+      }
       case "gswap": mutate((g) => { g.contested = [...new Set([...(g.contested || []), el.dataset.from])]; g.compId = v; g.style = null; g.done = []; }); view.sheet = null; ctx.toast(`Tu joues ${E().comp(v).name} · ↶ pour annuler`); break;
       default: return play.handle(act, el);
     }

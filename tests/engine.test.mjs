@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
-import { createEngine, STAGES } from "../js/engine.js";
+import { createEngine, STAGES, planVerdict, planPath } from "../js/engine.js";
 
 const load = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url)));
 const db = { champions: load("champions.json"), traits: load("traits.json"), items: load("items.json"), augments: load("augments.json"), comps: load("comps.json").comps };
@@ -544,6 +544,51 @@ t("Contesté : plan de changement complet et dans l'or connu", () => {
   assert.match(early.when, /douceur/);
   const broke = E.swapPlan("foxtrot-ahri", { stage: "4-2", gold: 5 });
   assert.ok(!broke.to && broke.stay.decision && broke.tips.length, "sans or : rester et stabiliser");
+});
+
+t("Plan du 2-1 : 2-3 oui → A, 1 → attendre, 0 → B ; question au stage 2 des compos fast", () => {
+  assert.equal(planVerdict(["duo", "item"]), "A"); assert.equal(planVerdict(["aug"]), "wait"); assert.equal(planVerdict([]), "B");
+  assert.ok(E.guide({ stage: "2-1" }).askPlan);
+  assert.ok(!E.guide({ stage: "2-1", plan: "A" }).askPlan);
+  assert.ok(E.guide({ stage: "2-5" }).askPlan, "Suivant sans plan : on redemande au 2-5");
+  assert.ok(!E.guide({ stage: "3-2" }).askPlan);
+  assert.ok(!E.guide({ stage: "2-1", compId: "hyperpop-reroll" }).askPlan, "reroll : pas de plan");
+  assert.deepEqual(planPath("fast8", "B").slice(0, 5), [3, 4, 6, 7, 8]);
+});
+t("Plan A : niveau 4 au 2-1 ; série cassée au 3-2 : on ne repart pas en défaites", () => {
+  const eco = (i) => E.guide(i).actions.find((a) => a.kind === "eco");
+  assert.equal(eco({ stage: "2-1", plan: "A" }).big, "NIVEAU 4");
+  assert.equal(E.guide({ stage: "2-1", plan: "A" }).level, 4);
+  assert.match(eco({ stage: "3-2", plan: "A", state: "lose", hp: 80 }).why, /ne repars pas/);
+  assert.notEqual(eco({ stage: "2-5", plan: "A", state: "lose", hp: 90 }).big, "ÉCO", "pas d'éco de série de défaites en plan A");
+});
+t("Plan B : éco au stage 2, niveau 6 + roll au 3-2 (or par tranche), roll au 7 au 4-1 à 50 PV", () => {
+  const eco = (i) => E.guide(i).actions.find((a) => a.kind === "eco");
+  const b21 = E.guide({ stage: "2-1", plan: "B" });
+  assert.equal(b21.level, 3); assert.equal(eco({ stage: "2-1", plan: "B" }).big, "ÉCO");
+  const b32 = eco({ stage: "3-2", plan: "B", hp: 55 });
+  assert.equal(b32.big, "NIVEAU 6 + ROLL"); assert.match(b32.why, /25-40 or/);
+  const g32 = E.guide({ stage: "3-2", plan: "B", hp: 55, compId: "foxtrot-ahri" });
+  assert.ok(g32.actions.find((a) => a.kind === "buy").targets.every((x) => E.unit(x.id).cost <= 3), "stabiliser avec des unités bon marché");
+  assert.equal(eco({ stage: "4-1", plan: "B", hp: 25, compId: "foxtrot-ahri" }).big, "ROLL AU 7");
+  assert.equal(E.guide({ stage: "4-1", plan: "B", hp: 25, compId: "foxtrot-ahri" }).level, 7);
+  assert.equal(eco({ stage: "4-1", plan: "B", hp: 50, compId: "foxtrot-ahri" }).big, "NIVEAU 8 + ROLL", "seuil = bouton PV < 35");
+  assert.equal(eco({ stage: "4-1", plan: "B", hp: 80, compId: "foxtrot-ahri" }).big, "NIVEAU 8 + ROLL");
+  assert.equal(eco({ stage: "3-5", plan: "B", hp: 30, compId: "foxtrot-ahri" }).rescue, true, "PV bas : le sauvetage passe devant le plan");
+});
+t("Bêta-test plan : roll au 4-2 en A, pas de fast 9 en B, 4-2 après le roll au 7, objets gardés en B", () => {
+  const eco = (i) => E.guide(i).actions.find((a) => a.kind === "eco");
+  assert.equal(eco({ stage: "4-2", plan: "A", state: "win", hp: 80 }).big, "NIVEAU 8 + ROLL", "plan A sans compo : roll au 4-2");
+  const b = E.guide({ stage: "4-2", plan: "B" });
+  assert.ok(b.options.every((c) => c.style !== "fast9"), "plan B : pas de piste fast 9");
+  assert.ok(!E.guide({ stage: "5-1", plan: "B", hp: 80 }).actions.some((a) => a.kind === "eco" && /9/.test(a.big || a.text)), "plan B sans compo : pas de niveau 9 au 5-1");
+  assert.match(eco({ stage: "4-2", plan: "B", hp: 25 }).big, /NIVEAU 8/, "resté au 7 : on remonte au 8");
+  assert.match(eco({ stage: "4-2", plan: "B", hp: 50, state: "lose" }).text, /resté au 7/);
+  const g25 = E.guide({ stage: "2-5", plan: "B", hp: 80, components: ["Chain Vest", "Giant's Belt", "B.F. Sword"] });
+  assert.ok(g25.actions.some((a) => a.kind === "craft" && /Garde tes composants/.test(a.text)), "plan B : composants gardés");
+  assert.equal(eco({ stage: "3-2", plan: "B", state: "win" }).big, "NIVEAU 6", "plan B qui gagne : pas de gros roll");
+  assert.match(eco({ stage: "3-2", plan: "B", level: 5, hp: 80 }).big, /ROLL/, "niveau saisi : le plan reste");
+  assert.match(eco({ stage: "2-5", plan: "A", state: "lose" }).why, /Plan B/);
 });
 
 console.log(`\n${n} tests OK`);

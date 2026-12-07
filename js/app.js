@@ -3,12 +3,13 @@ import { makeUi, esc, starsTxt } from "./ui.js";
 import { store, newGame } from "./store.js";
 import { makePlay } from "./play.js";
 import { makeGuide } from "./guide.js";
+import { viewFiche } from "./fiche.js";
 
 const $app = document.getElementById("app");
 const DATA_FILES = ["meta", "champions", "traits", "items", "augments", "comps"];
 let db, E, U;
 const view = { compLevel: {}, augQuery: "", pivotFrom: null, returnTo: {}, scroll: {}, restore: false };
-const PARENT = { comp: "#/comps", aug: "#/plus", pivot: "#/coach", coach: "#/play", outils: "#/play" };
+const PARENT = { fiche: "#/play", comp: "#/comps", aug: "#/plus", pivot: "#/coach", coach: "#/play", outils: "#/play" };
 const dataState = { source: "network", offlineReady: false, error: null };
 const SNAPSHOT_KEY = "tqc:data-snapshot";
 
@@ -739,6 +740,7 @@ function render({ keepScroll = false } = {}) {
   else if (name === "plus") html = viewPlus();
   else if (name === "flex") html = viewFlex();
   else if (name === "outils") html = play.viewPlay();
+  else if (name === "fiche") html = viewFiche(G(), store.ui);
   else html = guide.viewGuide();
   // Garder le focus clavier sur le même bouton après une mise à jour
   const f = document.activeElement;
@@ -754,7 +756,7 @@ function render({ keepScroll = false } = {}) {
     } else $app.innerHTML = `<div class="view">${html}</div>`;
   } else $app.innerHTML = `<div class="view${fresh ? " fade" : ""}">${html}</div>`;
   if (focusKey && !$app.contains(document.activeElement)) $app.querySelector(focusKey)?.focus({ preventScroll: true });
-  const tab = { comp: "comps", aug: "plus", pivot: "play", coach: "play", outils: "play" }[name] || name;
+  const tab = { comp: "comps", aug: "plus", pivot: "play", coach: "play", outils: "play", fiche: "play" }[name] || name;
   document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("on", a.dataset.tab === tab));
   if (keepScroll) window.scrollTo(0, y);
   else if (view.restore) { window.scrollTo(0, view.scroll[location.hash || "#/play"] || 0); view.restore = false; }

@@ -1,5 +1,26 @@
 # Passation — TFT Quick Coach
 
+## État de reprise — 07/12/2026, Claude Code (Opus 5.5) : Plan A/B du 2-1 et antisèche
+
+- **Pourquoi** : Jérémy est redescendu en Gold III. Il perd trop de PV en stage 2-3 parce qu'il ne sait pas choisir entre éco, roll et niveau. Recherche faite : 17 vidéos YouTube lues via leurs sous-titres et une quinzaine de guides web. Guide complet et antisèche publiés en Artifacts (claude.ai/artifact/1rzBeksX8JgVJQMw5rSXoS et claude.ai/artifact/1DumRyEJPTgSV77qTpHzzA).
+- **Fait** :
+  - `engine.js` :
+    - `PLAN_CHECKS`, `planVerdict` (2-3 oui → A, 1 → attendre, 0 → B), `planPath` (B : 3, 4, 6, 7, 8…) et `planEco`, qui donne l'action de chaque stage selon le plan.
+    - Le sauvetage par PV passe devant le plan, sauf au 3-2 du plan B.
+    - Plan B : pas de fast 9 (`scoreComps`), composants gardés tant que les PV sont au-dessus de 65, niveau 8 et top 4 au stage 5.
+    - PV < 35 au 4-1 : on reste au 7, puis on remonte au 8 au 4-2.
+    - Sans compo mais avec un plan, le style reste fast 8 après le 4-2.
+  - `guide.js` :
+    - Carte « Le choix du 2-1 » : 3 cases puis Valider. Elle est redemandée au 2-5 si on a fait Suivant sans choisir.
+    - Pastille du plan, avec changement possible jusqu'au 3-2.
+    - Choisir une compo reroll efface le plan.
+  - `js/fiche.js` : nouvelle route `#/fiche`, l'antisèche en 5 onglets (2-1, Plan A, Plan B, PV · Roll, Objets). On l'ouvre avec le bouton 📋 en haut du guide.
+  - `store.js` : `plan`, `planChecks`. `sw.js` : tqc-v19 (+ fiche.js).
+- **Tests** : `npm test` 65/65. Bêta-test par deux agents (joueur Gold, coach Master) ; tous les points bloquants et importants sont corrigés.
+- **Limites** :
+  - Les seuils de PV suivent les boutons < 35 / 35-65 / > 65 (pas de seuil à 50).
+  - Les chiffres de dégâts viennent du Set 18 (Riot n'a pas publié ceux du Set 19).
+
 ## État de reprise — 04/12/2026 (soir), Claude Code (Opus 5.5) : corrections après bêta-test
 
 - **Retour de Jérémy** (test sans partie) : un seul objet proposé avec 10 composants ; K/DA Kai'Sa (C) en tête au 4-1 avec un stock AD. Il demande que chaque mise à jour soit testée par des agents « bêta-testeurs joueurs TFT » avant le déploiement.

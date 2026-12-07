@@ -19,6 +19,16 @@ export const LEVEL_PATH = {
   fast8: [4, 5, 6, 7, 7, 8, 8, 8, 9],
   fast9: [4, 5, 6, 7, 7, 8, 8, 9, 9],
 };
+// Plan du 2-1 (compos fast) : A = série de victoires (parcours habituel), B = série de défaites
+// volontaire puis stabilisation au 3-2 (BunnyMuffins, TFTSense : niv. 5 au 2-7, 6 au 3-2, 7 au 3-5, 8 au 4-1).
+export const planPath = (style, plan) => plan === "B" ? [3, 4, 6, 7, 8, ...LEVEL_PATH[style].slice(5)] : LEVEL_PATH[style];
+// Les 3 questions du 2-1 : 2 ou 3 oui → A, 1 → attendre un round au niveau 3, 0 → B
+export const PLAN_CHECKS = [
+  ["duo", "Un 2★ devant (tank) et un 2★ derrière (dégâts)"],
+  ["item", "Un objet complet qui va sur ce 2★"],
+  ["aug", "Un augment fort maintenant (combat ou objet), ou un lobby faible (regarde 2-3 plateaux)"],
+];
+export const planVerdict = (checks = []) => (checks.length >= 2 ? "A" : checks.length === 1 ? "wait" : "B");
 // Premier stage du parcours où la compo roule (niveau de roll atteint, stage de roll passé)
 export const rollStage = (style) => STAGES.find((st, i) => LEVEL_PATH[style][i] >= STYLES[style].rollLevel && stageNum(st) >= STYLES[style].rollFrom);
 export const DIRECTIONS = [
@@ -220,6 +230,7 @@ export function createEngine(db) {
     const results = [];
     for (const c of db.comps) {
       if (contested.has(c.id)) continue;
+      const planB9 = input.plan === "B" && c.style === "fast9";
       const reasons = [];
       // Le rang pèse davantage qu'en pivot : avec beaucoup de composants, presque toutes les compos « collent »
       let score = TIER_SCORE[c.tier] || 0;
@@ -286,6 +297,7 @@ export function createEngine(db) {
       if (c.style.startsWith("reroll") && lvl != null && lvl > STYLES[c.style].rollLevel + 1 && !ownsCore) { score -= 1.5; blockers.push("niveau déjà au-delà du reroll"); }
       if (c.style === "fast8" && s != null && s >= 4.2 && lvl != null && lvl < 7 && gold != null && gold < 20) { score -= 1.5; blockers.push("atteindre le niveau 8"); }
       if (low && c.diff === "difficile") score -= 1.5;
+      if (planB9) { score -= 3; blockers.push("finir en fast 9 après un Plan B (série de défaites)"); }
       const playable = blockers.length === 0;
 
       results.push({ comp: c, score, reasons, usefulComponents: useful, itemsHit: ownedItemsHit, itemsDetail, kept, playable, blockers });
@@ -957,6 +969,39 @@ export function createEngine(db) {
     return { kind: "eco", action: d.action, text, why: d.why[0] || "" };
   }
 
+  // Action « niveau et or » du plan A ou B pour les stages clés (null : rythme habituel)
+  function planEco(plan, stage, input, rescue, style) {
+    const hp = input.hp;
+    const st = input.state;
+    if (plan === "A") {
+      if (stage === "2-1") return { action: "LEVEL UP", big: "NIVEAU 4", text: "Monte niveau 4, slamme tes objets sur ton 2★", why: "Plan A : joue ton plateau le plus fort et gagne chaque round. Garde la série : dépenser 10 à 30 or pour ne pas la casser se rentabilise." };
+      if (stage === "2-5") return { action: "LEVEL UP", big: "NIVEAU 5", text: "Monte niveau 5 après le carrousel", why: st === "lose" ? "Tu perds : si ton plateau ne gagne plus, passe en Plan B tout de suite (pas d'XP, éco)." : "Plan A : garde ton plateau le plus fort pour tenir la série." };
+      if (stage === "3-2") return { action: "LEVEL UP", big: "NIVEAU 6", text: st === "win" ? "Monte niveau 6 (déjà au 3-1 si la série tient), quelques actualisations si tu as plein de paires" : "Monte niveau 6", why: st === "lose" ? "Série cassée : ne repars pas en série de défaites, renforce ton plateau pour regagner." : "Plan A : niveau 6 au 3-1 ou au 3-2." };
+      if (stage === "3-5") return { action: "LEVEL UP", big: "NIVEAU 7", text: "Monte niveau 7 si tu gardes 30 or ou plus après", why: "Sinon reste niveau 6 et économise pour le niveau 8 au 4-2." };
+      if (stage === "4-2" && style !== "fast9") return { action: "ROLL", big: "NIVEAU 8 + ROLL", text: "Monte niveau 8 et roule jusqu'à un plateau stable", why: "Stable = carry et tank en 2★ avec leurs objets. Garde 20 à 30 or si possible, puis économise." };
+      return null;
+    }
+    if (stage === "2-1") return { action: "SAVE GOLD", big: "ÉCO", text: "Pas d'XP : augment économie, garde tes paires", why: "Plan B : perds par peu avec des unités vivantes (ne vends pas ton plateau). Niveau 4 au 2-3 seulement s'il te reste 10 or en trop." };
+    if (stage === "2-5") return { action: "SAVE GOLD", big: "ÉCO", text: "Carrousel : prends le composant qui manque. Niveau 5 au 2-7", why: st === "win" ? "Tu gagnes sans le vouloir : si ça continue, passe en Plan A." : "Reste sur les dizaines (10, 20, 30…). Achète seulement les paires. Tu dois arriver au 3-2 avec 40 à 50 or." };
+    if (stage === "3-2") {
+      if (st === "win") return { action: "LEVEL UP", big: "NIVEAU 6", text: "Tu gagnes déjà : monte niveau 6 et roule peu", why: "Ton plateau tient : garde ton or pour le niveau 7." };
+      if (hp != null && hp <= 35) return { action: "ROLL", big: "NIVEAU 6 + ROLL", text: "PV bas : monte niveau 6 et roule jusqu'à 0-10 or", why: "Tu ne peux plus perdre beaucoup : achète tous les 2★ possibles. Augment : combat ou objet.", rescue: true };
+      return { action: "ROLL", big: "NIVEAU 6 + ROLL", text: "Le tournant : monte niveau 6 puis roule jusqu'à un plateau qui gagne", why: "40-50 or : roule jusqu'à 20-30. 25-40 or : jusqu'à 10 si tu as des paires. Moins de 25 or : niveau 6 seulement. Augment : combat ou objet.", rescue: !!rescue };
+    }
+    if (stage === "3-5") return { action: "LEVEL UP", big: "NIVEAU 7", text: "Monte niveau 7 si tu as 40 or ou plus", why: `Débloque un 4-coûts qui te stabilise (Jinx, Kayle, Alune) et joue-le tout de suite.${st === "lose" ? " Tu perds encore : dépense maintenant, n'attends pas le stage 4." : ""}` };
+    if (stage === "4-1") return hp != null && hp <= 35
+      ? { action: "ROLL", big: "ROLL AU 7", text: "Reste niveau 7 et roule pour tes 2★", why: "PV bas : stabilise d'abord, tu monteras au 8 au 4-2.", level: 7 }
+      : { action: "ROLL", big: "NIVEAU 8 + ROLL", text: "Monte niveau 8 et roule jusqu'à un plateau stable", why: "Plan B : ta série de défaites est finie, gagne le stage 4." };
+    if (stage === "4-2") return st === "win"
+      ? { action: "SAVE GOLD", big: "ÉCO", text: "Tu gagnes : n'actualise plus, remonte à 30-50 or", why: "Ton plateau tient : garde l'or pour le niveau suivant." }
+      : { action: "ROLL", big: "ROLL → STABLE", text: "Monte niveau 8 si tu es resté au 7, puis roule jusqu'à un plateau stable", why: "Stable = carry et tank en 2★ avec leurs objets. Garde 20 or si possible, puis économise." };
+    // Après une série de défaites : le niveau 9 est un luxe, on joue le top 4 au niveau 8
+    if (stageNum(stage) >= 5 && style !== "fast9") return st === "lose"
+      ? { action: "ROLL", big: "ROLL AU 8", text: "Reste niveau 8 et roule pour tes 2★", why: "Plan B : vise le top 4, le niveau 9 attendra." }
+      : { action: "SAVE GOLD", big: "RESTE 8", text: "Reste niveau 8, garde ton or et roule seulement si tu perds", why: "Plan B : vise le top 4. Niveau 9 seulement si tu es parmi les deux premiers." };
+    return null;
+  }
+
   function guide(input = {}) {
     const stage = input.stage || "2-1";
     const s = stageNum(stage);
@@ -970,12 +1015,17 @@ export function createEngine(db) {
     const avail = availability(input);
     // Niveau : saisi, sinon le parcours du style (niveau d'arrivée = celui visé au stage précédent)
     // Compo pas encore choisie : rythme fast 8 standard, sans suivre le style de la piste
-    const style = chosen || s >= 4.2 ? c.style : "fast8";
-    const path = LEVEL_PATH[style];
+    const plan0 = ["A", "B"].includes(input.plan) ? input.plan : null;
+    const style = chosen || (s >= 4.2 && !plan0) ? c.style : "fast8";
+    // Plan A/B : seulement pour les compos fast (un reroll suit déjà son propre rythme)
+    const plan = !style.startsWith("reroll") ? plan0 : null;
+    const path = planPath(style, plan);
     const onPath = input.level == null && idx >= 0;
     // Niveau saisi : pas de montée proposée, mais les règles de PV s'appliquent à ce niveau
     const target = onPath ? path[idx] : input.level ?? null;
-    const arrive = onPath ? (idx ? path[idx - 1] : 3) : target;
+    // PV bas au 4-1 : le joueur est resté niveau 7 (« roll au 7 »), il monte au 8 au 4-2
+    const stayed7 = !style.startsWith("reroll") && stage === "4-2" && input.hp != null && input.hp <= 35;
+    const arrive = onPath ? (stayed7 ? Math.min(path[idx - 1], 7) : idx ? path[idx - 1] : 3) : target;
     // PV saisis : stabiliser au lieu de suivre le parcours (compos fast ; les reroll roulent déjà)
     const hp = input.hp;
     const fast = !style.startsWith("reroll");
@@ -988,9 +1038,11 @@ export function createEngine(db) {
       else if (s >= 4.2 && hp <= 65 && target >= 9 && arrive < 9 && input.state !== "win") rescue = { big: "ROLL AU 8", text: "Reste niveau 8 et roule : pas de niveau 9", why: "PV moyens : le niveau 9 attendra, stabilise au 8.", level: 8 };
       else if (!fast && s >= 3.2 && s < STYLES[style].rollFrom && hp <= 35) rescue = { big: "STABILISE", text: "Roule un peu pour passer tes paires en 2★, garde 20 or", why: "PV bas avant ton stage de reroll : sans plateau, tu n'arriveras pas au roll.", level: target };
     }
+    // Plan choisi au 2-1 : conseil propre au plan ; les PV bas passent devant (sauf au 3-2 du plan B, qui roule déjà)
+    const pe = plan && idx >= 0 && (input.level == null || input.level <= path[idx]) && (!rescue || (plan === "B" && stage === "3-2")) ? planEco(plan, stage, input, rescue, style) : null;
     // Série de défaites volontaire (PV hauts) avant le stage 4 : on ne monte pas, sauf au 3-2
-    const holdLoss = onPath && !rescue && input.state === "lose" && (hp == null || hp > 65) && s < 4.1 && stage !== "3-2" && target > arrive && fast;
-    const lvl = input.level ?? rescue?.level ?? (holdLoss ? arrive : target) ?? defaultLevel(s, style);
+    const holdLoss = onPath && !rescue && !plan && input.state === "lose" && (hp == null || hp > 65) && s < 4.1 && stage !== "3-2" && target > arrive && fast;
+    const lvl = input.level ?? pe?.level ?? (pe ? null : rescue?.level) ?? (holdLoss ? arrive : target) ?? defaultLevel(s, style);
     const comps0 = input.components || [];
 
     const ask = [];
@@ -1017,7 +1069,8 @@ export function createEngine(db) {
     // 2. Niveau et or
     const d = rollLevel({ ...input, stage, style, compId: chosen ? c.id : null, level: lvl });
     const isRollStage = onPath && stage === rollStage(style);
-    if (holdLoss) actions.push({ kind: "eco", action: "SAVE GOLD", big: "ÉCO", text: "Série de défaites : ne monte pas, garde ton or", why: `Tes PV sont hauts : économise pour les intérêts et la série. Tu monteras niveau ${target} au stage suivant.` });
+    if (pe) actions.push({ kind: "eco", ...pe, plan: true });
+    else if (holdLoss) actions.push({ kind: "eco", action: "SAVE GOLD", big: "ÉCO", text: "Série de défaites : ne monte pas, garde ton or", why: `Tes PV sont hauts : économise pour les intérêts et la série. Tu monteras niveau ${target} au stage suivant.` });
     else if (rescue) actions.push({ kind: "eco", action: rescue.big === "STABILISE" ? "STABILISE" : "ROLL", big: rescue.big, text: rescue.text, why: rescue.why, rescue: true });
     else if (onPath && (target > arrive || isRollStage)) {
       const up = target > arrive ? `Monte niveau ${target}` : "";
@@ -1029,17 +1082,18 @@ export function createEngine(db) {
     else if (s < 3 && d.action === "SAVE GOLD") actions.push({ kind: "eco", action: "SAVE GOLD", text: "N'actualise pas : garde ton or pour les intérêts", why: "Stage 2 : chaque tranche de 10 or rapporte 1 or par round." });
     else actions.push(ecoAction(d, lvl));
     // 3. Achats : ouverture avant le stage 4 (unités à 3★ d'abord en reroll), cibles de roll ensuite
-    const rolling = !!rescue || isRollStage || ["ROLL", "SLOW ROLL", "STABILISE"].includes(d.action) || s >= 4.1;
+    const stab = (!!rescue || pe?.action === "ROLL") && s < 4.1;
+    const rolling = !!rescue || pe?.action === "ROLL" || isRollStage || ["ROLL", "SLOW ROLL", "STABILISE"].includes(d.action) || s >= 4.1;
     if (rolling) {
       const r = rollPlan({ ...input, stage, compId: c.id, level: lvl });
       let targets = r.targets;
       // Stabiliser au stage 3 : des 2★ d'unités à 1-3 or, pas les 4-coûts de la compo finale
-      if (rescue && s < 4.1) {
+      if (stab) {
         const owned = starsMap(input);
         const cheap = [...new Set([...boardAtLevel(c, lvl, avail).units, ...earlyBoard(c)])].filter((id) => avail(id) && unit(id).cost <= 3 && (owned.get(id) || 0) < 2);
         targets = cheap.slice(0, 4).map((id) => ({ id, have: owned.get(id) || 0, target: 2, kind: owned.has(id) ? "upgrade" : "first" }));
       }
-      if (targets.length) actions.push({ kind: "buy", text: "Achète en priorité", targets, stop: rescue && s < 4.1 ? "Arrête dès que ton plateau gagne ou à 20 or." : r.stop.board });
+      if (targets.length) actions.push({ kind: "buy", text: "Achète en priorité", targets, stop: stab ? "Arrête dès que ton plateau gagne ou à 20 or." : r.stop.board });
     } else {
       const owned = starsMap(input);
       const pool = c.style.startsWith("reroll") ? c.board.filter((id) => isStar3(c, id) && unit(id).cost <= ROLL_CAP2[Math.min(lvl + 1, 11)]) : [];
@@ -1056,9 +1110,11 @@ export function createEngine(db) {
       if (ids.length) actions.push({ kind: "buy", text: pool.length ? "Garde toutes les copies de" : "Achète et garde les paires de", targets: ids.map((id) => ({ id, have: owned.get(id) || 0, target: isStar3(c, id) && c.style.startsWith("reroll") ? 3 : unit(id).cost <= ROLL_CAP2[L] || owned.has(id) ? 2 : 1, kind: owned.has(id) ? "upgrade" : "first" })) });
     }
     // 4. Objets : sans compo avant le 4-1, l'objet le plus polyvalent ; sinon la recette de la compo
-    const slams = !chosen && s < 4.1 ? slamAll(comps) : [];
+    const holdItems = plan === "B" && s < 3.2 && (hp == null || hp > 65);
+    if (holdItems && comps.length) actions.push({ kind: "craft", slam: true, text: "Garde tes composants", item: null, why: "Plan B : tu perds exprès. Fabrique tout au 3-2, objet de tank d'abord." });
+    const slams = !chosen && s < 4.1 && !holdItems ? slamAll(comps) : [];
     const slam = slams[0] || null;
-    if (!chosen && s < 4.1) {
+    if (!chosen && s < 4.1 && !holdItems) {
       if (slam) actions.push({ kind: "craft", slam: true, text: `Fabrique ${slam.item.name}`, item: slam.item.name, recipe: slam.recipe, on: null, profile: slam.tank ? "ton unité de devant la plus solide" : "ta meilleure unité", why: slam.why,
         list: slams.map((p) => ({ item: p.item.name, recipe: p.recipe, on: null, tank: p.tank, why: p.why })) });
       else if (s <= 3.2) actions.push({ kind: "craft", slam: true, text: "Fabrique un objet ce round", item: null, why: "Un objet de tank (Warmog, Gargouille, Vœu du protecteur, Gilet épineux, Griffe du dragon) va dans toutes les compos. Ajoute tes composants (Détails › Affiner) pour savoir lequel." });
@@ -1068,7 +1124,7 @@ export function createEngine(db) {
     const crafts = cp ? [...cp.plan.filter((p) => p.from === "craft"),
       ...slamAll(cp.leftover).filter((p) => p.tank || p.dir === "MIX" || (c.tags || []).includes(p.dir)).map((p) => ({ name: p.item.name, recipe: p.recipe, on: null, for: null, extra: p.tank ? "objet de tank, sur ton unité de devant" : "objet en plus, sur ta meilleure unité" }))] : [];
     const craft = crafts[0];
-    if (slam || (!chosen && s < 4.1)) { /* conseil d'objet déjà donné */ }
+    if (slam || (!chosen && s < 4.1) || holdItems) { /* conseil d'objet déjà donné */ }
     else if (craft) actions.push({ kind: "craft", text: crafts.length > 1 ? `Fabrique ${crafts.length} objets` : `Fabrique ${craft.name}`, item: craft.name, recipe: craft.recipe, on: craft.on, for: craft.for,
       list: crafts.map((p) => ({ item: p.name, recipe: p.recipe, on: p.on, for: p.for, extra: p.extra || null })) });
     else if (comps.length >= 2) {
@@ -1081,7 +1137,7 @@ export function createEngine(db) {
       if (best && best.verdict === "maintenant") actions.push({ kind: "craft", text: `Fabrique ${best.item.name}`, item: best.item.name, recipe: best.recipe, on: best.holderNow, for: best.transfer ? best.finalHolder : null, why: best.reason, profile: best.profile });
       else actions.push({ kind: "craft", text: "Garde tes composants pour l'instant", item: null, why: best?.reason || "" });
     }
-    if (comps.length === 1 && !actions.some((a) => a.kind === "craft" && a.item)) {
+    if (comps.length === 1 && !holdItems && !actions.some((a) => a.kind === "craft" && a.item)) {
       const i = actions.findIndex((a) => a.kind === "craft");
       const one = { kind: "craft", slam: !chosen, text: "Garde ton composant", item: null, why: "Un seul composant : fabrique l'objet dès que tu as le 2e (carrousel ou round PvE)." };
       if (i >= 0) actions[i] = one; else actions.push(one);
@@ -1092,6 +1148,7 @@ export function createEngine(db) {
       actions.push({ kind: "streak", text: input.state === "win" ? "Tu gagnes : renforce ton plateau pour garder la série" : input.state === "lose" ? "Tu perds : garde ton or (intérêts), roule seulement si tes PV sont bas" : "Plateau stable : économise" });
     }
     return { stage, prev: STAGES[idx - 1] || null, next: STAGES[idx + 1] || null, comp: c, chosen: !!chosen, options, ask, actions, decision: d, level: lvl,
+      plan, askPlan: !style.startsWith("reroll") && !plan && s < 3.1,
       path: STAGES.map((st, i) => ({ stage: st, level: path[i], roll: st === rollStage(style) })),
       shop: shopList(chosen ? [c] : options.length ? options : [c], lvl, avail, rolling) };
   }
