@@ -1,5 +1,19 @@
 # Passation — TFT Quick Coach
 
+## État de reprise — 11/12/2026, Claude Code (Opus 5.5) : onglet « Fin » de l'antisèche
+
+- **Pourquoi** : Jérémy est monté Platine III. Il veut transformer ses 2e et 3e places en 1res.
+- **Fait** :
+  - `fiche.js` : nouvel onglet « Fin » (`tabFin`) avec 4 blocs :
+    - niveau 9 ou roll au 8 selon les PV (≤ 35, 36-65, > 65, mêmes seuils que le moteur au stage 5) ;
+    - top 1 ou top 4 ;
+    - placement des 3 derniers (Zephyr, assassins, finale à 2) ;
+    - plateau final.
+  - L'onglet « PV · Roll » est renommé « PV » pour que les 6 onglets tiennent sur une ligne.
+  - Sources : guides Mobalytics de montée de niveau, tft.ninja et tftschool (placement), Dignitas (plateau final), r/CompetitiveTFT. Aucune source propre au Set 19.
+  - Bêta-test par un agent joueur Platine. Corrigé : seuils de PV alignés sur le moteur, Plan B qui reste au 8, top 3 et finale avec peu de PV, Zephyr (case en face du porteur), « 5-1 ou 5-2 » qui se coupait à la ligne.
+  - `sw.js` passe en tqc-v20.
+
 ## État de reprise — 07/12/2026, Claude Code (Opus 5.5) : Plan A/B du 2-1 et antisèche
 
 - **Pourquoi** : Jérémy est redescendu en Gold III. Il perd trop de PV en stage 2-3 parce qu'il ne sait pas choisir entre éco, roll et niveau. Recherche faite : 17 vidéos YouTube lues via leurs sous-titres et une quinzaine de guides web. Guide complet et antisèche publiés en Artifacts (claude.ai/artifact/1rzBeksX8JgVJQMw5rSXoS et claude.ai/artifact/1DumRyEJPTgSV77qTpHzzA).
